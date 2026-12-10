@@ -49,6 +49,7 @@ export class IngestConnection {
   private isReady = false;
   private isClosedByUs = false;
   private attempts = 0;
+  private lastEndMessage: string | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(url: string, token: string, handlers: IngestConnectionHandlers) {
@@ -98,6 +99,7 @@ export class IngestConnection {
       this.attempts = 0;
       this.handlers.onReady();
     } else if (message.type === "status") {
+      this.lastEndMessage = message.session.endReason?.message ?? null;
       this.handlers.onSession(message.session);
     }
   }
@@ -107,7 +109,12 @@ export class IngestConnection {
     this.isReady = false;
     const finalReason = FINAL_CLOSE_CODES[code];
     if (finalReason) {
-      this.handlers.onFailed(finalReason, FAILURE_MESSAGES[finalReason]);
+      /* A relay that stops a stream for a plan limit says why in its last status, which reads better than the generic line. */
+      this.handlers.onFailed(
+        finalReason,
+        (finalReason === "session_ended" ? this.lastEndMessage : null) ??
+          FAILURE_MESSAGES[finalReason],
+      );
       return;
     }
     if (this.attempts >= RECONNECT_DELAYS_MS.length) {

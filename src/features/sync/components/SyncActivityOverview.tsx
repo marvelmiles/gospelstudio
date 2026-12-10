@@ -67,7 +67,7 @@ export const SyncActivityOverview = ({
         {itemCount > 0 && (
           <Button
             variant="ghost"
-            className="enabled:hover:text-destructive"
+            className="enabled:hover:text-destructive-soft"
             onClick={onStopAll}
           >
             <CircleStop size={15} />

@@ -1,6 +1,10 @@
 import { now } from "../../../lib/id";
 import type { ImportedProduction } from "../../../lib/schema";
-import type { Layer, LayerType } from "../types/layer";
+import {
+  CAMERA_FIT_REVISION,
+  type Layer,
+  type LayerType,
+} from "../types/layer";
 import type { MediaSource } from "../types/mediaSource";
 import type { Production } from "../types/production";
 import type { Scene, SceneLayout } from "../types/scene";
@@ -23,9 +27,18 @@ const isKnownType = (type: unknown): type is LayerType =>
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/* Camera layers used to fill their box, cropping the picture. Stored ones move once to showing the whole picture, the view the camera operator sees; a fit chosen after that is kept. */
+const isOlderCameraLayer = (type: LayerType, stored: StoredLayer): boolean =>
+  type === "camera" &&
+  (stored as { fitRevision?: unknown }).fitRevision !== CAMERA_FIT_REVISION;
+
 const completeLayer = (type: LayerType, stored: StoredLayer): Layer => {
   const defaults: Record<string, unknown> = { ...createLayer(type) };
   const completed: Record<string, unknown> = { ...defaults, ...stored };
+  if (isOlderCameraLayer(type, stored)) {
+    completed.fit = "contain";
+    completed.fitRevision = CAMERA_FIT_REVISION;
+  }
   for (const [key, fallback] of Object.entries(defaults)) {
     const value = completed[key];
     if (isPlainObject(fallback) && isPlainObject(value) && value !== fallback)

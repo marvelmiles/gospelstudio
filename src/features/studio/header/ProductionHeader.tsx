@@ -86,7 +86,7 @@ const SaveStatus = ({ saveState }: { saveState: SaveState }) => {
       <button
         type="button"
         onClick={() => void flushSave()}
-        className="inline-flex items-center gap-1 rounded-md text-[12px] font-semibold text-destructive underline-offset-4 hover:underline"
+        className="inline-flex items-center gap-1 rounded-md text-[12px] font-semibold text-destructive-soft underline-offset-4 hover:underline"
       >
         <TriangleAlert size={14} />
         Not saved. Try again

@@ -138,14 +138,14 @@ export const DestinationForm = ({
         </ToggleGroup>
       </fieldset>
 
-      <div className="mb-4 rounded-xl border border-info/30 bg-info/8 px-3 py-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
+      <div className="mb-4 rounded-xl border border-info bg-foreground/8 px-3 py-2.5 text-[12.5px] leading-relaxed text-muted-foreground">
         {platform.keyInstructions}
         {platform.setupUrl && (
           <a
             href={platform.setupUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-1 inline-flex items-center gap-1 font-semibold text-primary-soft underline-offset-4 hover:underline"
+            className="ml-1 inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline"
           >
             Open {platform.name}
             <ExternalLink size={12} aria-hidden />

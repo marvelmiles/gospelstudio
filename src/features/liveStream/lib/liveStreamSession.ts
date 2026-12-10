@@ -1,8 +1,13 @@
 import type { LiveStreamFailureReason } from "../../../lib/analytics/eventProps";
 import { trackEvent } from "../../../lib/analytics/trackEvent";
-import { ApiRequestError } from "../../../lib/jsonApi";
+import { API_ERROR_CODES } from "@/contracts/apiErrors";
+import type { StreamQuality } from "@/contracts/billingContract";
+import { isAccountsAvailable } from "../../../lib/apiServer";
+import { ApiRequestError, REQUEST_FAILURE_CODES } from "../../../lib/jsonApi";
 import { relayServerUrl } from "../../../lib/relayServer";
 import { useStore } from "../../../store/useStore";
+import { signedInAccount } from "../../account/session/authStore";
+import { requestStreamingPass } from "../../billing/api/billingApi";
 import { toLandscapeTrack } from "../../studio/capture/landscapeTrack";
 import {
   acquireProgramCapture,
@@ -186,6 +191,32 @@ const waitUntilConnected = (current: LiveRuntime): Promise<void> =>
     };
   });
 
+/* The API answers these when it has no streaming plans to enforce, and the relay then runs without passes. */
+const PASS_NOT_NEEDED_CODES: ReadonlySet<string> = new Set([
+  API_ERROR_CODES.streamingUnavailable,
+  REQUEST_FAILURE_CODES.notConfigured,
+]);
+
+const passQualityOf = (quality: LiveQualityId): StreamQuality =>
+  quality === "fullHd" ? "fullHd" : "hd";
+
+/* Asks the API for the account's streaming pass. A plan limit, such as streaming time used up, stops the start here with the API's own words. */
+const streamingPassFor = async (
+  quality: LiveQualityId,
+): Promise<string | null> => {
+  if (!isAccountsAvailable() || !signedInAccount()) return null;
+  try {
+    return (await requestStreamingPass(passQualityOf(quality))).pass;
+  } catch (error) {
+    if (
+      error instanceof ApiRequestError &&
+      PASS_NOT_NEEDED_CODES.has(error.code)
+    )
+      return null;
+    throw error;
+  }
+};
+
 const prepareEncoder = async (quality: LiveQualityId) => {
   const profile = liveQualityProfile(quality);
   const [videoCodec, hasAac] = await Promise.all([
@@ -231,7 +262,8 @@ export const startLiveStream = async ({
   let current: LiveRuntime | null = null;
   try {
     const { profile, videoCodec } = await prepareEncoder(quality);
-    session = await createRelaySession(relayUrl);
+    const pass = await streamingPassFor(quality);
+    session = await createRelaySession(relayUrl, pass);
     const included = new Map(
       destinations.map((destination) => [
         destination.id,

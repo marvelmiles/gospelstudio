@@ -14,10 +14,7 @@ export const RankBar = ({ value, max, rank, className }: RankBarProps) => (
         width: `${(value / max) * 100}%`,
         opacity: Math.max(0.35, 1 - rank * 0.16),
       }}
-      className={cn(
-        "h-full rounded-full bg-linear-to-r from-primary to-primary-soft",
-        rank === 0 && "shadow-[0_0_10px_rgb(37_99_235/0.35)]",
-      )}
+      className={cn("h-full rounded-full bg-primary")}
     />
   </div>
 );

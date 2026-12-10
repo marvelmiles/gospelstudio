@@ -76,11 +76,22 @@ const destinationSnapshotSchema = z.object({
 
 export type DestinationSnapshot = z.infer<typeof destinationSnapshotSchema>;
 
+export const sessionEndReasonSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+});
+
+export type SessionEndReason = z.infer<typeof sessionEndReasonSchema>;
+
 export const sessionSnapshotSchema = z.object({
   sessionId: sessionIdSchema,
   ingest: z.enum(INGEST_STATES),
   receivedKbps: z.number().nonnegative(),
   destinations: z.array(destinationSnapshotSchema),
+  /* Streaming time left on the account's plan or extra time; null when this relay runs without passes. */
+  remainingSeconds: z.number().int().nonnegative().nullable().optional(),
+  /* Why the relay ended the session, such as the plan's hours running out. */
+  endReason: sessionEndReasonSchema.nullable().optional(),
 });
 
 export type SessionSnapshot = z.infer<typeof sessionSnapshotSchema>;
@@ -113,6 +124,9 @@ export type RelayErrorCode =
   | "unsupported_media_type"
   | "destination_not_allowed"
   | "session_ended"
+  | "pass_required"
+  | "plan_limit"
+  | "streaming_time_used_up"
   | "internal_error";
 
 export const INGEST_CLOSE_CODES = {

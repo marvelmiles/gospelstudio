@@ -36,7 +36,7 @@ const LiveStreamLine = ({ liveStream }: { liveStream: LiveStreamActivity }) => {
 
   return (
     <span className="flex flex-col gap-0.5">
-      <span className="inline-flex items-center gap-1.5 font-semibold text-destructive">
+      <span className="inline-flex items-center gap-1.5 font-semibold text-destructive-soft">
         <Radio size={13} aria-hidden className="shrink-0" />
         <span className="tabular-nums">{text}</span>
       </span>

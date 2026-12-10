@@ -3,6 +3,8 @@ import {
   churchNameSchema,
   emailSchema,
   newPasswordSchema,
+  passwordChangeLink,
+  verificationCodeSchema,
 } from "./accountContract";
 import { refreshTokenSchema, passwordResetLink } from "./authContract";
 
@@ -31,9 +33,22 @@ describe("account contract", () => {
     expect(refreshTokenSchema.safeParse(`${token}x`).success).toBe(false);
   });
 
-  it("puts the reset token in the link fragment so it never reaches a server log", () => {
-    expect(passwordResetLink("https://gospelstudio.app", "abc")).toBe(
-      "https://gospelstudio.app/reset-password#token=abc",
+  it("puts the email in the reset link fragment so it never reaches a server log", () => {
+    expect(
+      passwordResetLink("https://gospelstudio.app", "media+av@gracechapel.org"),
+    ).toBe(
+      "https://gospelstudio.app/reset-password#email=media%2Bav%40gracechapel.org",
     );
+    expect(passwordChangeLink("https://gospelstudio.app")).toBe(
+      "https://gospelstudio.app/account#password",
+    );
+  });
+
+  it("takes a six digit code, even when copied with a space or dash", () => {
+    expect(verificationCodeSchema.parse(" 123 456 ")).toBe("123456");
+    expect(verificationCodeSchema.parse("123-456")).toBe("123456");
+    expect(verificationCodeSchema.safeParse("12345").success).toBe(false);
+    expect(verificationCodeSchema.safeParse("12345a").success).toBe(false);
+    expect(verificationCodeSchema.safeParse("1234567").success).toBe(false);
   });
 });

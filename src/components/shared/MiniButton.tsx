@@ -29,7 +29,7 @@ export const MiniButton = ({
     aria-pressed={active}
     className={cn(
       "size-7 [&_svg:not([class*='size-'])]:size-3.75",
-      danger && "text-destructive enabled:hover:text-destructive",
+      danger && "text-destructive-soft enabled:hover:text-destructive-soft",
       className,
     )}
     {...props}

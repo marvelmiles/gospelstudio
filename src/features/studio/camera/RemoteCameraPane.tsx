@@ -4,6 +4,7 @@ import { usePairingMode } from "../../pairing/lib/usePairingMode";
 import { keepRemoteCamera, releaseRemoteCamera } from "../lib/remoteCameras";
 import { useSourceState } from "../store/cameraStore";
 import { saveRemoteCamera } from "../store/productionActions";
+import { AccountDevices } from "./AccountDevices";
 import { CodePairing } from "./CodePairing";
 import { NearbyDevices } from "./NearbyDevices";
 
@@ -54,14 +55,19 @@ export const RemoteCameraPane = ({
     return () => window.clearTimeout(timer);
   }, [status, deviceName]);
 
-  return mode === "auto" ? (
-    <NearbyDevices pairingId={pairingId} onUseCode={switchToCode} />
-  ) : (
-    <CodePairing
-      key={resetCount}
-      pairingId={pairingId}
-      onRestart={reset}
-      onUseOneTap={switchToOneTap}
-    />
+  return (
+    <div className="flex flex-col gap-4">
+      <AccountDevices pairingId={pairingId} />
+      {mode === "auto" ? (
+        <NearbyDevices pairingId={pairingId} onUseCode={switchToCode} />
+      ) : (
+        <CodePairing
+          key={resetCount}
+          pairingId={pairingId}
+          onRestart={reset}
+          onUseOneTap={switchToOneTap}
+        />
+      )}
+    </div>
   );
 };

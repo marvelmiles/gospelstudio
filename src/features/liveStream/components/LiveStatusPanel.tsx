@@ -1,4 +1,7 @@
+import { Link } from "react-router-dom";
 import { cn } from "../../../lib/utils";
+import routes from "../../../routes";
+import { formatStreamingTime } from "../../billing/lib/billingFormat";
 import { HEALTH_TONE_CLASS, useStreamHealth } from "../hooks/useStreamHealth";
 import type { SessionSnapshot } from "@/contracts/liveRelay";
 import { useLiveStreamStore } from "../lib/liveStreamStore";
@@ -6,6 +9,33 @@ import { LiveClock } from "./LiveClock";
 
 const formatMegabits = (kbps: number): string =>
   `${(kbps / 1000).toFixed(kbps >= 10_000 ? 0 : 1)} Mbps`;
+
+/* Under this much time left, the panel offers extra time before the stream is stopped. */
+const LOW_TIME_SECONDS = 15 * 60;
+
+const RemainingTime = ({ seconds }: { seconds: number }) => {
+  const low = seconds <= LOW_TIME_SECONDS;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-[12px] tabular-nums",
+        low ? "font-semibold text-warning-foreground" : "text-muted-foreground",
+      )}
+    >
+      {formatStreamingTime(seconds)} of streaming time left
+      {low && (
+        <Link
+          to={`${routes.usage()}?meter=extra`}
+          target="_blank"
+          rel="noopener"
+          className="text-primary underline underline-offset-2"
+        >
+          Get more
+        </Link>
+      )}
+    </span>
+  );
+};
 
 const relayMessage = (relay: SessionSnapshot | null): string => {
   const destinations = relay?.destinations ?? [];
@@ -54,6 +84,9 @@ export const LiveStatusPanel = () => {
           <span className="text-[12px] text-muted-foreground tabular-nums">
             Sending {formatMegabits(sentKbps)}
           </span>
+        )}
+        {typeof relay?.remainingSeconds === "number" && (
+          <RemainingTime seconds={relay.remainingSeconds} />
         )}
         <span
           aria-live="polite"

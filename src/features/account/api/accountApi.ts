@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import {
   ACCOUNT_EMAIL_PATH,
+  ACCOUNT_PASSWORD_CODE_PATH,
   ACCOUNT_PASSWORD_PATH,
   ACCOUNT_PATH,
   ACCOUNT_SESSIONS_PATH,
@@ -8,9 +9,11 @@ import {
   accountSchema,
   accountSessionPath,
   accountSessionsSchema,
+  codeSentSchema,
   type Account,
   type AccountDetails,
   type AccountSession,
+  type CodeSent,
   type changeEmailRequestSchema,
   type changePasswordRequestSchema,
 } from "@/contracts/accountContract";
@@ -36,6 +39,13 @@ export const changeEmail = (change: EmailChange): Promise<Account> =>
     method: "PUT",
     body: change,
     dataSchema: accountSchema,
+  });
+
+export const requestPasswordChangeCode = (): Promise<CodeSent> =>
+  callAccountApi({
+    path: ACCOUNT_PASSWORD_CODE_PATH,
+    method: "POST",
+    dataSchema: codeSentSchema,
   });
 
 export const changePassword = (change: PasswordChange): Promise<void> =>

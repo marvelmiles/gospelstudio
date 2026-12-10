@@ -1,15 +1,14 @@
 import { z } from "zod";
 
-const MAX_EMAIL_LENGTH = 254;
-
+/* Sign in hands the email it already has to Forgot password, and Forgot password hands it to the code page, through router state, so it never shows in the address bar or history. */
 const forgotPasswordStateSchema = z.object({
-  email: z.string().max(MAX_EMAIL_LENGTH),
+  email: z.string().max(254),
 });
 
 export type ForgotPasswordState = z.infer<typeof forgotPasswordStateSchema>;
 
 export const forgotPasswordStateOf = (email: string): ForgotPasswordState => ({
-  email: email.trim().slice(0, MAX_EMAIL_LENGTH),
+  email: email.trim(),
 });
 
 export const emailFromForgotPasswordState = (state: unknown): string => {

@@ -1,24 +1,21 @@
+import type { SignalingScope } from "@/contracts/signalingContract";
 import {
-  child,
-  onDisconnect,
-  onValue,
-  ref,
-  remove,
-  serverTimestamp,
-  set,
-  type Database,
-  type DatabaseReference,
-} from "firebase/database";
-import { getSignalingDb } from "../../../lib/signalingDb";
+  joinAsPeer,
+  sendSignal,
+  signalingConfigured,
+  watchPeers,
+} from "../../../lib/signalingClient";
 
-const ROOT_PATH = "signal";
-const SHARE_PATH = "share";
-
-const STALE_PRESENCE_MS = 2 * 60 * 1000;
-const PRESENCE_HEARTBEAT_MS = 30 * 1000;
 const FALLBACK_DEVICE_NAME = "Device";
 
-const roomPath = (room: string): string => `${ROOT_PATH}/${room}/${SHARE_PATH}`;
+const shareScope = (room: string): SignalingScope => ({
+  room,
+  channel: "share",
+});
+
+const requireSignaling = (): void => {
+  if (!signalingConfigured) throw new Error("Signalling is not configured.");
+};
 
 export interface ShareDevice {
   id: string;
@@ -33,35 +30,6 @@ export interface IncomingCall {
   offerSdp: string;
 }
 
-const devicesRef = (database: Database, room: string): DatabaseReference =>
-  ref(database, `${roomPath(room)}/devices`);
-
-const deviceRef = (
-  database: Database,
-  room: string,
-  deviceId: string,
-): DatabaseReference => ref(database, `${roomPath(room)}/devices/${deviceId}`);
-
-const inboxRef = (
-  database: Database,
-  room: string,
-  deviceId: string,
-): DatabaseReference => ref(database, `${roomPath(room)}/calls/${deviceId}`);
-
-const callRef = (
-  database: Database,
-  room: string,
-  targetId: string,
-  callerId: string,
-): DatabaseReference =>
-  ref(database, `${roomPath(room)}/calls/${targetId}/${callerId}`);
-
-const requireDatabase = (): Database => {
-  const database = getSignalingDb();
-  if (!database) throw new Error("Signalling is not configured.");
-  return database;
-};
-
 export interface SharePresence {
   close: () => Promise<void>;
 }
@@ -71,35 +39,13 @@ export const publishShareDevice = (
   deviceId: string,
   name: string,
 ): SharePresence => {
-  const database = requireDatabase();
-  const presence = deviceRef(database, room, deviceId);
-  const inbox = inboxRef(database, room, deviceId);
-
-  const announce = () => {
-    void onDisconnect(presence).remove();
-    void onDisconnect(inbox).remove();
-    void set(presence, { name, ts: serverTimestamp() });
-  };
-
-  const stopConnectionListener = onValue(
-    ref(database, ".info/connected"),
-    (snapshot) => {
-      if (snapshot.val() === true) announce();
-    },
-  );
-  const heartbeat = window.setInterval(
-    () => void set(child(presence, "ts"), serverTimestamp()).catch(() => {}),
-    PRESENCE_HEARTBEAT_MS,
-  );
-
+  requireSignaling();
+  const leave = joinAsPeer(shareScope(room), deviceId, {
+    name: name || FALLBACK_DEVICE_NAME,
+    studio: null,
+  });
   return {
-    close: async () => {
-      window.clearInterval(heartbeat);
-      stopConnectionListener();
-      void onDisconnect(presence).cancel();
-      void onDisconnect(inbox).cancel();
-      await Promise.all([remove(presence), remove(inbox)]).catch(() => {});
-    },
+    close: async () => leave(),
   };
 };
 
@@ -107,23 +53,16 @@ export const watchShareDevices = (
   room: string,
   onDevices: (devices: ShareDevice[]) => void,
 ): (() => void) => {
-  const database = getSignalingDb();
-  if (!database) return () => {};
-  return onValue(devicesRef(database, room), (snapshot) => {
-    const now = Date.now();
-    const devices: ShareDevice[] = [];
-    snapshot.forEach((entry) => {
-      const value = entry.val() as { name?: string; ts?: number } | null;
-      const isStale =
-        typeof value?.ts === "number" && now - value.ts > STALE_PRESENCE_MS;
-      if (isStale || !entry.key) return;
-      devices.push({
-        id: entry.key,
-        name: value?.name || FALLBACK_DEVICE_NAME,
-        lastSeen: typeof value?.ts === "number" ? value.ts : 0,
-      });
-    });
-    onDevices(devices);
+  if (!signalingConfigured) return () => {};
+  return watchPeers(shareScope(room), (peers) => {
+    const seenAt = Date.now();
+    onDevices(
+      peers.map((peer) => ({
+        id: peer.peerId,
+        name: peer.name || FALLBACK_DEVICE_NAME,
+        lastSeen: seenAt,
+      })),
+    );
   });
 };
 
@@ -139,28 +78,31 @@ export const callShareDevice = (
   callerName: string,
   offerSdp: string,
 ): ShareCall => {
-  const database = requireDatabase();
-  const call = callRef(database, room, targetId, callerId);
-  let stopAnswerListener: (() => void) | null = null;
+  requireSignaling();
+  const scope = shareScope(room);
+  let answerHandler: ((answerSdp: string) => void) | null = null;
+  let pendingAnswer: string | null = null;
 
-  void onDisconnect(call).remove();
-  void set(call, {
-    offer: offerSdp,
+  const leave = joinAsPeer(scope, callerId, null, (from, message) => {
+    if (from !== targetId || message.type !== "answer") return;
+    if (answerHandler) answerHandler(message.sdp);
+    else pendingAnswer = message.sdp;
+  });
+  sendSignal(scope, callerId, targetId, {
+    type: "offer",
+    sdp: offerSdp,
     name: callerName,
-    ts: serverTimestamp(),
   });
 
   return {
     onAnswer: (handler) => {
-      stopAnswerListener = onValue(child(call, "answer"), (snapshot) => {
-        const answer: unknown = snapshot.val();
-        if (typeof answer === "string" && answer) handler(answer);
-      });
+      answerHandler = handler;
+      if (pendingAnswer) handler(pendingAnswer);
+      pendingAnswer = null;
     },
     close: async () => {
-      stopAnswerListener?.();
-      void onDisconnect(call).cancel();
-      await remove(call).catch(() => {});
+      answerHandler = null;
+      leave();
     },
   };
 };
@@ -170,21 +112,13 @@ export const watchIncomingCalls = (
   deviceId: string,
   onCall: (call: IncomingCall) => void,
 ): (() => void) => {
-  const database = getSignalingDb();
-  if (!database) return () => {};
-  return onValue(inboxRef(database, room, deviceId), (snapshot) => {
-    snapshot.forEach((entry) => {
-      const value = entry.val() as {
-        offer?: string;
-        name?: string;
-        answer?: string;
-      } | null;
-      if (!entry.key || !value?.offer || value.answer) return;
-      onCall({
-        callerId: entry.key,
-        callerName: value.name || FALLBACK_DEVICE_NAME,
-        offerSdp: value.offer,
-      });
+  if (!signalingConfigured) return () => {};
+  return joinAsPeer(shareScope(room), deviceId, null, (from, message) => {
+    if (message.type !== "offer") return;
+    onCall({
+      callerId: from,
+      callerName: message.name || FALLBACK_DEVICE_NAME,
+      offerSdp: message.sdp,
     });
   });
 };
@@ -195,19 +129,9 @@ export const answerShareCall = async (
   callerId: string,
   answerSdp: string,
 ): Promise<void> => {
-  const database = requireDatabase();
-  await set(
-    child(callRef(database, room, deviceId, callerId), "answer"),
-    answerSdp,
-  );
-};
-
-export const clearShareCall = async (
-  room: string,
-  deviceId: string,
-  callerId: string,
-): Promise<void> => {
-  const database = getSignalingDb();
-  if (!database) return;
-  await remove(callRef(database, room, deviceId, callerId)).catch(() => {});
+  requireSignaling();
+  sendSignal(shareScope(room), deviceId, callerId, {
+    type: "answer",
+    sdp: answerSdp,
+  });
 };

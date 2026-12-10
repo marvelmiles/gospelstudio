@@ -117,10 +117,15 @@ interface LayerBase {
   animation: LayerAnimation;
 }
 
+/* Raised when the default fit of camera layers changes, so stored layers made under the old default move to the new one once. */
+export const CAMERA_FIT_REVISION = 2;
+
 export interface CameraLayer extends LayerBase {
   type: "camera";
   sourceId: string | null;
+  /** "contain" by default, so the audience sees exactly what the camera operator frames. */
   fit: MediaFit;
+  fitRevision?: number;
   mirror: boolean;
   muted: boolean;
   keepAspect: boolean;

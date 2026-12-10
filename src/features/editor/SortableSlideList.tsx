@@ -67,7 +67,7 @@ const ShortcutBadge = ({
       className={cn(
         "inline-flex items-center rounded-[3px] border border-b-2 px-1 py-px font-mono text-[8px] leading-[1.4] font-extrabold tracking-[0.2px]",
         highlight
-          ? "border-primary/50 bg-primary/20 text-primary"
+          ? "border-primary bg-foreground/8 text-primary"
           : "border-white/30 bg-white/15 text-white",
       )}
     >
@@ -139,7 +139,7 @@ const SortableRow = ({
         className={cn(
           "mb-2 flex cursor-pointer scroll-mt-16 items-stretch gap-2.25 rounded-[11px] border p-1.75",
           selected
-            ? "border-primary/35 bg-primary/12"
+            ? "border-primary bg-foreground/8"
             : "border-transparent bg-transparent",
           isDragging && "opacity-40",
         )}
@@ -173,7 +173,7 @@ const SortableRow = ({
             <div
               className={cn(
                 "min-w-0 truncate text-[11px]",
-                selected ? "text-primary-soft" : "text-muted-foreground",
+                selected ? "text-primary" : "text-muted-foreground",
               )}
             >
               {slide.label}

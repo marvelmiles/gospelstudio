@@ -51,7 +51,7 @@ export const NearbySharePanel = ({
   const senderRef = useRef<SenderHandle | null>(null);
   const getSender = useCallback(() => senderRef.current, []);
   const camera = useSharingCamera(getSender);
-  const { attachStream, stopCapture, streamRef } = camera;
+  const { attachStream, stopCapture, streamRef, adoptSender } = camera;
   useBroadcastAnalytics({
     isLive: phase === "live",
     hasFailed: phase === "failed",
@@ -97,6 +97,7 @@ export const NearbySharePanel = ({
         },
       });
       senderRef.current = sender;
+      adoptSender(sender);
       await broadcast.sendAnswer(sender.reply);
     };
 
@@ -163,7 +164,7 @@ export const NearbySharePanel = ({
       senderRef.current?.close();
       stopCapture();
     };
-  }, [attachStream, stopCapture, streamRef, studioLink]);
+  }, [attachStream, stopCapture, streamRef, adoptSender, studioLink]);
 
   useEffect(() => {
     if (phase === "live") void broadcastRef.current?.clearCall();
@@ -209,6 +210,9 @@ export const NearbySharePanel = ({
         facing={camera.facing}
         hasMultipleCameras={camera.hasMultipleCameras}
         onFlip={() => void camera.flipCamera()}
+        zoom={camera.zoom}
+        zoomRange={camera.zoomRange}
+        onZoom={camera.setZoom}
         onStop={onBack}
       />
       <QuickConnectNote />

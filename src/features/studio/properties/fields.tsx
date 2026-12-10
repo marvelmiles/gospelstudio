@@ -36,7 +36,7 @@ export const PropertySection = ({
       className="border-t border-border py-3 first:border-t-0 first:pt-0"
     >
       <div className="flex items-center gap-1">
-        <CollapsibleTrigger className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+        <CollapsibleTrigger className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
           <span className="section-label">{title}</span>
           <ChevronDown
             size={15}

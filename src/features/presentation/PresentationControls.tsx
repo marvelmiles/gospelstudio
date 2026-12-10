@@ -161,12 +161,12 @@ export const PresentationControls = ({
               <DropdownMenuRadioItem
                 key={option.value}
                 value={option.value}
-                className="group data-[state=checked]:bg-primary/16 data-[state=checked]:text-primary-soft"
+                className="group data-[state=checked]:bg-foreground/8 data-[state=checked]:text-primary"
               >
-                <option.icon className="group-data-[state=checked]:text-primary-soft!" />
+                <option.icon className="group-data-[state=checked]:text-primary!" />
                 <span className="flex-1">
                   <span className="block font-semibold">{option.label}</span>
-                  <span className="text-[11.5px] text-muted-foreground group-data-[state=checked]:text-primary-soft">
+                  <span className="text-[11.5px] text-muted-foreground group-data-[state=checked]:text-primary">
                     {option.hint}
                   </span>
                 </span>

@@ -31,7 +31,7 @@ const FeatureRows = ({ feature }: { feature: FeatureReport }) => {
               .map((_, index) => eventRowId(index))
               .join(" ")}
             onClick={() => setIsOpen((open) => !open)}
-            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left font-semibold text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left font-semibold text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight
               size={15}

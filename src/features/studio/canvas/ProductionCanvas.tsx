@@ -1,7 +1,18 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
+import { Copy, Plus, SlidersHorizontal } from "lucide-react";
+import { ActionContextMenu } from "@/components/shared/ContextMenu";
+import type { MenuItem } from "@/components/shared/menuItem";
 import type { Layer, LayerFrame } from "../types/layer";
 import { frameOf } from "../lib/canvasCoordinates";
-import { selectLayer, useEditorStore } from "../store/editorStore";
+import {
+  selectLayer,
+  showSidebarView,
+  useEditorStore,
+} from "../store/editorStore";
+import { duplicateScene } from "../store/sceneActions";
+import { useLayerMenu } from "../layers/useLayerMenu";
+import { saveOfflineMenuItem } from "../../offline/offlineMenuItem";
+import { saveSceneForOffline } from "../../offline/saveForOffline";
 import { usePreviewScene, useProductionStore } from "../store/productionStore";
 import { RenderSurfaceContext } from "../render/renderSurface";
 import { ScaledStage } from "../render/ScaledStage";
@@ -12,6 +23,7 @@ import { EditableLayer } from "./EditableLayer";
 export const ProductionCanvas = () => {
   const scene = usePreviewScene();
   const selectedLayerId = useEditorStore((state) => state.selectedLayerId);
+  const productionId = useProductionStore((state) => state.production?.id);
   const snapEnabled = useProductionStore(
     (state) => state.production?.settings.snapToGuides ?? true,
   );
@@ -29,7 +41,43 @@ export const ProductionCanvas = () => {
     [],
   );
 
+  const layerMenu = useLayerMenu();
+  const buildLayerMenu = layerMenu.menuItems;
+  const layerMenuItems = useCallback(
+    (layer: Layer): MenuItem[] =>
+      buildLayerMenu(layer, layersRef.current, { onCanvas: true }),
+    [buildLayerMenu],
+  );
+
   if (!scene) return null;
+  const sceneId = scene.id;
+  const sceneMenuItems = (): MenuItem[] => [
+    {
+      label: "Add to this scene",
+      icon: Plus,
+      onClick: () => showSidebarView("add"),
+    },
+    {
+      label: "Scene settings",
+      icon: SlidersHorizontal,
+      title: "Scene name, colour and transition",
+      onClick: () => showSidebarView("scene"),
+    },
+    { divider: true },
+    {
+      label: "Duplicate scene",
+      icon: Copy,
+      onClick: () => duplicateScene(sceneId),
+    },
+    ...(productionId
+      ? [
+          saveOfflineMenuItem(
+            () => void saveSceneForOffline(productionId, sceneId),
+            "Keep a copy of this scene and what it shows in this browser, ready to bring back without the internet",
+          ),
+        ]
+      : []),
+  ];
   const isEmpty = scene.layers.length === 0;
 
   return (
@@ -39,11 +87,16 @@ export const ProductionCanvas = () => {
         className="aspect-video w-full rounded-xl ring-1 ring-border"
         overlay={isEmpty ? <CanvasEmptyState sceneId={scene.id} /> : undefined}
       >
-        <div
-          aria-hidden
-          onPointerDown={() => selectLayer(null)}
-          className="absolute inset-0"
-        />
+        <ActionContextMenu
+          items={sceneMenuItems}
+          onOpen={() => selectLayer(null)}
+        >
+          <div
+            aria-hidden
+            onPointerDown={() => selectLayer(null)}
+            className="absolute inset-0"
+          />
+        </ActionContextMenu>
         {scene.layers.map((layer, order) =>
           layer.visible ? (
             <EditableLayer
@@ -53,11 +106,13 @@ export const ProductionCanvas = () => {
               isSelected={layer.id === selectedLayerId}
               snapEnabled={snapEnabled}
               snapTargets={snapTargets}
+              menuItems={layerMenuItems}
             />
           ) : null,
         )}
         <AlignmentGuides />
       </ScaledStage>
+      {layerMenu.dialogs}
     </RenderSurfaceContext.Provider>
   );
 };

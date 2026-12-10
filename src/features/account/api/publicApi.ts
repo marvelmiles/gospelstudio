@@ -15,6 +15,7 @@ export interface ApiCall {
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  keepalive?: boolean;
 }
 
 export interface JsonApiCall<S extends z.ZodTypeAny> extends ApiCall {
@@ -38,11 +39,13 @@ export const requestOf = ({
   body,
   headers = {},
   signal,
+  keepalive,
 }: ApiCall) => ({
   url: apiUrl(path),
   init: {
     method,
     signal,
+    keepalive,
     headers: {
       ...(body !== undefined && { "Content-Type": "application/json" }),
       ...headers,

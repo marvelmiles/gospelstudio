@@ -14,8 +14,8 @@ interface VerseRowProps {
 type VerseTone = "reading" | "selected" | "plain";
 
 const ROW_TONE: Record<VerseTone, string> = {
-  reading: "border-primary bg-primary/30 ring-1 ring-primary/60",
-  selected: "border-primary/35 bg-primary/13",
+  reading: "border-primary bg-foreground/8 ring-1 ring-primary",
+  selected: "border-primary bg-foreground/8",
   plain: "border-transparent bg-transparent",
 };
 

@@ -8,34 +8,35 @@
 :root {
   --radius: 0.625rem;
 
-  --background: #18181b;
-  --foreground: #fafafa;
-  --card: #25262b;
-  --card-foreground: #fafafa;
-  --popover: #25262b;
-  --popover-foreground: #fafafa;
+  /* A calm dark palette: neutral grey surfaces and one solid blue for text accents, borders and main buttons. No gradients and no see-through blue. */
+  --background: #161719;
+  --foreground: #f4f5f7;
+  --card: #1d1e21;
+  --card-foreground: #f4f5f7;
+  --popover: #202124;
+  --popover-foreground: #f4f5f7;
   --primary: #2563eb;
   --primary-foreground: #ffffff;
-  --primary-soft: #3b82f6;
-  --secondary: #2d2f36;
-  --secondary-foreground: #fafafa;
-  --muted: #35363d;
-  --muted-foreground: #b3b3b8;
-  --subtle-foreground: #8e8f99;
-  --accent: #2d2f36;
+  --secondary: #25262a;
+  --secondary-foreground: #f4f5f7;
+  --muted: #2d2e32;
+  --muted-foreground: #b3b6bd;
+  --subtle-foreground: #9a9da6;
+  --accent: #28292d;
   --accent-foreground: #fafafa;
   --destructive: #dc2626;
   --destructive-foreground: color-mix(in srgb, #dc2626 28%, white);
-  --destructive-soft: color-mix(in srgb, #dc2626 55%, white);
+  /* Red for text and icons: light enough to read on the dark theme and on red-tinted panels. --destructive stays for fills. */
+  --destructive-soft: #fca5a5;
   --success: #16a34a;
   --success-foreground: color-mix(in srgb, #16a34a 28%, white);
   --warning: #f59e0b;
   --warning-foreground: color-mix(in srgb, #f59e0b 28%, white);
-  --info: #3b82f6;
-  --info-foreground: color-mix(in srgb, #3b82f6 28%, white);
-  --border: rgb(255 255 255 / 0.06);
-  --input: rgb(255 255 255 / 0.12);
-  --ring: #3b82f6;
+  --info: #2563eb;
+  --info-foreground: #2563eb;
+  --border: rgb(255 255 255 / 0.07);
+  --input: rgb(255 255 255 / 0.13);
+  --ring: #2563eb;
 
   --chart-1: #2563eb;
   --chart-2: #16a34a;
@@ -45,14 +46,14 @@
   --chart-6: #0891b2;
   --chart-7: #64748b;
 
-  --sidebar: #202124;
-  --sidebar-foreground: #fafafa;
+  --sidebar: #1a1b1d;
+  --sidebar-foreground: #f4f5f7;
   --sidebar-primary: #2563eb;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2d2f36;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: rgb(255 255 255 / 0.06);
-  --sidebar-ring: #3b82f6;
+  --sidebar-accent: #25262a;
+  --sidebar-accent-foreground: #f4f5f7;
+  --sidebar-border: rgb(255 255 255 / 0.07);
+  --sidebar-ring: #2563eb;
 
   --scrim: rgb(9 9 11 / 0.66);
   --scrim-strong: rgb(9 9 11 / 0.9);
@@ -75,7 +76,6 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-soft: var(--primary-soft);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -135,7 +135,6 @@
   --font-sans: Inter, system-ui, sans-serif;
 
   --shadow-glass: 0 4px 12px rgb(0 0 0 / 0.22);
-  --shadow-cta: 0 6px 20px rgb(37 99 235 / 0.32);
   --shadow-overlay: 0 16px 32px rgb(0 0 0 / 0.35);
 
   --breakpoint-laptop: 75.25rem;
@@ -167,7 +166,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   html,
@@ -191,7 +190,7 @@
   }
 
   ::selection {
-    @apply bg-primary/35;
+    @apply bg-primary text-primary-foreground;
   }
 
   ::-webkit-scrollbar {

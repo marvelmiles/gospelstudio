@@ -33,6 +33,23 @@ describe("stored productions", () => {
     expect(layer.type === "text" && layer.fill.gradient).toBeNull();
   });
 
+  it("shows the whole camera picture in camera items saved before that was the default", () => {
+    const { fitRevision: _revision, ...olderCamera } = createLayer("camera");
+    const [layer] = normalizeLayers([
+      storedAs({ ...olderCamera, fit: "cover" }),
+    ]);
+
+    expect(layer.type === "camera" && layer.fit).toBe("contain");
+  });
+
+  it("keeps a camera fit chosen after the default changed", () => {
+    const [layer] = normalizeLayers([
+      { ...createLayer("camera"), fit: "cover" } as Layer,
+    ]);
+
+    expect(layer.type === "camera" && layer.fit).toBe("cover");
+  });
+
   it("keeps what was saved over the defaults", () => {
     const saved = createLayer("text", { content: "Welcome home" });
     const [layer] = normalizeLayers([saved]);

@@ -27,7 +27,7 @@ const StatusBadge = ({ status }: { status: RowStatus }) => {
     <div
       className={cn(
         "grid size-6.5 shrink-0 place-items-center rounded-lg",
-        status === "saved" && "bg-primary/18 text-primary",
+        status === "saved" && "bg-foreground/8 text-primary",
         status === "waiting" && "text-subtle-foreground",
       )}
     >
@@ -140,7 +140,7 @@ export const UploadLabelModal = () => {
                   className="h-9.5 w-16 shrink-0 rounded-[7px] border border-border bg-cover bg-center"
                 />
               ) : (
-                <div className="grid h-9.5 w-11 shrink-0 place-items-center rounded-[7px] bg-primary/14 text-primary-soft">
+                <div className="grid h-9.5 w-11 shrink-0 place-items-center rounded-[7px] bg-foreground/7 text-primary">
                   {pending.kind === "video" ? (
                     <Film size={17} />
                   ) : (

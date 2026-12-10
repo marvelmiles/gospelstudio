@@ -31,7 +31,7 @@ export const SidebarPane = ({
         />
       )}
       {Icon && (
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary/14 text-primary-soft">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-foreground/7 text-primary">
           <Icon size={15} />
         </span>
       )}

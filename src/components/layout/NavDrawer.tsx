@@ -46,7 +46,7 @@ const NavSection = ({ title, items, pathname, onClose }: NavSectionProps) => (
             className={cn(
               "h-auto w-full justify-start gap-3 rounded-[11px] px-3 py-2.75 text-left whitespace-normal text-foreground [&_svg:not([class*='size-'])]:size-4.5",
               active &&
-                "border-primary/32 bg-primary/14 text-primary-soft enabled:hover:bg-primary/18 enabled:hover:text-primary-soft",
+                "border-primary bg-foreground/7 text-primary enabled:hover:bg-foreground/8 enabled:hover:text-primary",
             )}
           >
             <item.icon />

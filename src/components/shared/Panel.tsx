@@ -46,7 +46,7 @@ export const PanelTitle = ({
     )}
   >
     <span className="inline-flex min-w-0 items-center gap-2 text-base font-semibold text-foreground">
-      {Icon && <Icon size={17} className="text-primary-soft" />}
+      {Icon && <Icon size={17} className="text-primary" />}
       {title}
       {info && (
         <InfoTip title={title} align={centered ? "center" : "start"}>

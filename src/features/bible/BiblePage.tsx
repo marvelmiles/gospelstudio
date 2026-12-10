@@ -171,7 +171,7 @@ export const BiblePage = () => {
   const crumbClassName = (current: boolean) =>
     cn(
       "border-none bg-transparent px-0.5 py-1 text-[13.5px] font-semibold",
-      current ? "cursor-default text-primary-soft" : "text-muted-foreground",
+      current ? "cursor-default text-primary" : "text-muted-foreground",
     );
   const crumbSep = (
     <ChevronRight size={13} className="shrink-0 text-subtle-foreground" />

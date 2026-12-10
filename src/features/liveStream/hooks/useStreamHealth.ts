@@ -64,7 +64,7 @@ const BY_HEALTH: Record<StreamHealth, StreamHealthView> = {
 export const HEALTH_TONE_CLASS: Record<HealthTone, string> = {
   good: "text-success",
   warning: "text-warning",
-  bad: "text-destructive",
+  bad: "text-destructive-soft",
   neutral: "text-muted-foreground",
 };
 

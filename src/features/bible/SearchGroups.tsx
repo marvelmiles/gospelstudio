@@ -37,7 +37,7 @@ export const SearchNote = ({
   <p
     className={cn(
       "mt-0 mb-2 px-0.5 text-[13px]",
-      danger ? "text-destructive" : "text-subtle-foreground",
+      danger ? "text-destructive-soft" : "text-subtle-foreground",
     )}
   >
     {children}
@@ -99,7 +99,7 @@ export const BookTile = ({
     <span
       className={cn(
         "text-[11px] font-medium",
-        isActive ? "text-primary-soft" : "text-subtle-foreground",
+        isActive ? "text-primary" : "text-subtle-foreground",
       )}
     >
       {plural(book.chapters, "chapter")}

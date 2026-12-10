@@ -7,7 +7,7 @@ import type { Getter } from "./storeTypes";
 export const BLOCK_MSG =
   "Storage is full. Editing, creating, uploading and auto-save are paused until you free up space. Delete some manuscripts, media, audio or backgrounds.";
 export const WARN_MSG =
-  "Storage is getting full. Consider deleting unused manuscripts, media, audio or backgrounds so things keep running smoothly.";
+  "Storage is over 70% full, so Save for offline is turned off. Delete unused manuscripts, media, audio or backgrounds, or remove copies under Saved for offline in Settings, to turn it back on.";
 
 export const customBackgrounds = (items: Background[]) =>
   items.filter((b) => !b.builtIn);

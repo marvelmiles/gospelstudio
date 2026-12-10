@@ -151,12 +151,12 @@ const GalleryCard = ({
   onChoose,
   trailing,
 }: GalleryCardProps) => (
-  <div className="group relative flex flex-col gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:border-primary/45">
+  <div className="group relative flex flex-col gap-2 rounded-xl border border-border bg-background p-2 transition-colors hover:border-primary">
     <button
       type="button"
       onClick={onChoose}
       title={description}
-      className="flex flex-col gap-2 rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex flex-col gap-2 rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <LayoutDiagram layers={layers} background={background} />
       <span className="block truncate px-0.5 text-[13px] font-semibold text-foreground">

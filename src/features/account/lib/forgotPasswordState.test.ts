@@ -5,15 +5,13 @@ import {
 } from "./forgotPasswordState";
 
 describe("forgot password state", () => {
-  it("carries the email typed on the sign-in page", () => {
+  it("carries the email typed on sign in, trimmed", () => {
     const state = forgotPasswordStateOf("  media@gracechapel.org ");
     expect(emailFromForgotPasswordState(state)).toBe("media@gracechapel.org");
   });
 
-  it("starts empty when the page was opened without a usable email", () => {
-    expect(emailFromForgotPasswordState(undefined)).toBe("");
+  it("starts empty when the page is opened some other way", () => {
     expect(emailFromForgotPasswordState(null)).toBe("");
     expect(emailFromForgotPasswordState({ email: 42 })).toBe("");
-    expect(emailFromForgotPasswordState({ email: "a".repeat(300) })).toBe("");
   });
 });

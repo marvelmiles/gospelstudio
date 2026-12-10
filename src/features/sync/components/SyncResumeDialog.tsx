@@ -34,7 +34,7 @@ export const SyncResumeDialog = () => {
     <AlertDialog open onOpenChange={(isOpen) => !isOpen && notNow()}>
       <AlertDialogContent className="sm:max-w-120">
         <AlertDialogHeader>
-          <AlertDialogMedia className="size-11 bg-primary/14 text-primary-soft *:[svg:not([class*='size-'])]:size-5">
+          <AlertDialogMedia className="size-11 bg-foreground/7 text-primary *:[svg:not([class*='size-'])]:size-5">
             <CloudUpload />
           </AlertDialogMedia>
           <AlertDialogTitle>{title}</AlertDialogTitle>

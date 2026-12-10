@@ -208,7 +208,7 @@ const PickerTile = ({
   <button
     onClick={onPick}
     title={name}
-    className="overflow-hidden rounded-[11px] border border-border bg-secondary p-0 text-left hover:border-primary/50"
+    className="overflow-hidden rounded-[11px] border border-border bg-secondary p-0 text-left hover:border-primary"
   >
     <div className="relative aspect-video bg-black">
       <LazyMount>{children}</LazyMount>

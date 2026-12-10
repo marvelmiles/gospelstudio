@@ -3,7 +3,6 @@ import type { ShareConnector } from "./shareSession";
 import {
   answerShareCall,
   callShareDevice,
-  clearShareCall,
   type IncomingCall,
   type ShareDevice,
 } from "./shareSignaling";
@@ -36,7 +35,6 @@ export const connectToNetworkDevice =
 
     const release = async () => {
       await call.close();
-      await clearShareCall(room, target.id, fromId);
       link.close();
     };
 
@@ -67,7 +65,6 @@ export const connectFromNetworkCall =
 
     const release = async () => {
       link.close();
-      await clearShareCall(room, deviceId, call.callerId);
     };
 
     try {

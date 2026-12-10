@@ -84,7 +84,7 @@ export const ArrangeProperties = ({
               aria-label={quick.label}
               disabled={isLocked}
               onClick={() => setLayerFrame(layer.id, quick.frame(layer))}
-              className="grid h-9 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary-soft disabled:pointer-events-none disabled:opacity-50"
+              className="grid h-9 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50"
             >
               <quick.icon size={16} />
             </button>

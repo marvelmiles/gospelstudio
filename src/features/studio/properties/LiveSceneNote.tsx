@@ -8,7 +8,7 @@ export const LiveSceneNote = () => {
 
   return (
     <div className="mb-3 flex items-start gap-2 rounded-[10px] border border-destructive/30 bg-destructive/10 px-3 py-2 text-[12px] leading-snug text-destructive-foreground">
-      <Radio size={14} className="mt-px shrink-0 text-destructive" />
+      <Radio size={14} className="mt-px shrink-0 text-destructive-soft" />
       On the live screen. Press GO LIVE to show your changes.
     </div>
   );

@@ -18,6 +18,8 @@ import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
 import { MoreMenu } from "@/components/shared/MoreMenu";
 import { ShareModal } from "../share/ShareModal";
 import { useShareTarget } from "../share/lib/useShareTarget";
+import { saveOfflineMenuItem } from "../offline/offlineMenuItem";
+import { saveRecordsForOffline } from "../offline/saveForOffline";
 import { PinButton } from "@/components/shared/PinControl";
 import {
   CardActions,
@@ -126,6 +128,12 @@ export const SavedPassages = ({ trashView }: { trashView: boolean }) => {
                   passage.title,
                 )
               }
+              onSaveOffline={() =>
+                void saveRecordsForOffline(
+                  [{ collection: "scriptures", id: passage.id }],
+                  passage.title,
+                )
+              }
               onTrash={() => trashScripture(passage.id)}
               onRestore={() => restoreScripture(passage.id)}
               onDelete={() => deleteScripture(passage.id)}
@@ -155,6 +163,7 @@ interface PassageCardProps {
   onOpen: () => void;
   onPresent: (live: boolean) => void;
   onShare: () => void;
+  onSaveOffline: () => void;
   onTrash: () => void;
   onRestore: () => void;
   onDelete: () => void;
@@ -169,6 +178,7 @@ const PassageCard = ({
   onOpen,
   onPresent,
   onShare,
+  onSaveOffline,
   onTrash,
   onRestore,
   onDelete,
@@ -241,6 +251,7 @@ const PassageCard = ({
                     title: "Send this to another device on your WiFi",
                     onClick: onShare,
                   },
+                  saveOfflineMenuItem(onSaveOffline),
                 ]}
               />
             </>

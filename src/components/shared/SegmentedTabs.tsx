@@ -45,7 +45,7 @@ export const SegmentedTabs = <T extends string>({
           {tab.icon && <tab.icon />}
           <span className="truncate">{tab.label}</span>
           {tab.count !== undefined && (
-            <span className="min-w-5 shrink-0 rounded-full bg-foreground/8 px-1.5 py-px text-[11px] font-bold text-subtle-foreground tabular-nums group-data-[state=active]/tab:bg-primary-soft/22 group-data-[state=active]/tab:text-primary-soft">
+            <span className="min-w-5 shrink-0 rounded-full bg-foreground/8 px-1.5 py-px text-[11px] font-bold text-subtle-foreground tabular-nums group-data-[state=active]/tab:bg-foreground/8 group-data-[state=active]/tab:text-primary">
               {formatCount(tab.count)}
             </span>
           )}

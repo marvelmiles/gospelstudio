@@ -31,7 +31,7 @@ export const SelectionActionBar = ({
 }: SelectionActionBarProps) => (
   <div className="sticky bottom-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-2 rounded-[14px] border border-input bg-card/85 px-3 py-2 shadow-overlay backdrop-blur-sm sm:px-3.5 sm:py-2.5">
     <span className="flex min-w-0 flex-[1_1_auto] items-baseline gap-2.5">
-      <span className="truncate text-[13.5px] font-semibold text-primary-soft">
+      <span className="truncate text-[13.5px] font-semibold text-primary">
         {formatRange(range)}
       </span>
       <span className="shrink-0 text-xs text-subtle-foreground max-sm:hidden">

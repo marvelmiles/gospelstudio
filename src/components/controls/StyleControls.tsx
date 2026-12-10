@@ -69,7 +69,7 @@ const IconChoices = <T extends string>({
           className={cn(
             "grid flex-1 place-items-center rounded-[9px] border p-2.25",
             active
-              ? "border-primary/35 bg-primary/16 text-primary-soft"
+              ? "border-primary bg-foreground/7 text-primary"
               : "border-border bg-secondary text-muted-foreground",
           )}
         >

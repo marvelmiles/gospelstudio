@@ -1,10 +1,12 @@
 import { io, type Socket } from "socket.io-client";
 import type { z } from "zod";
+import type { AppArea } from "@/contracts/activityContract";
 import {
   REALTIME_ERRORS,
   REALTIME_EVENTS,
   REALTIME_PATH,
   accountChangedSchema,
+  incomingCameraSignalSchema,
   libraryChangedSchema,
   presenceSchema,
   realtimeReadySchema,
@@ -29,6 +31,7 @@ import {
 } from "./deviceActivitySharing";
 import { liveTransitionsOf } from "./deviceActivityText";
 import { emitRealtime } from "./realtimeEvents";
+import { setRealtimeSocket } from "./realtimeSocket";
 import { DISCONNECTED_REALTIME, useRealtimeStore } from "./realtimeStore";
 
 const FIRST_RETRY_MS = 1000;
@@ -39,6 +42,7 @@ let socket: Socket | null = null;
 let stopSharingActivity: (() => void) | null = null;
 let retryTimer: number | undefined;
 let retryCount = 0;
+let currentArea: AppArea | null = null;
 
 const setRealtime = useRealtimeStore.setState;
 
@@ -78,6 +82,7 @@ const onConnect = (): void => {
   retryCount = 0;
   setRealtime({ status: "connected" });
   sendActivity(currentDeviceActivity());
+  socket?.emit(REALTIME_EVENTS.setArea, { area: currentArea });
   emitRealtime("connected");
 };
 
@@ -129,7 +134,11 @@ const listenTo = (connection: Socket): void => {
   );
   connection.on(
     REALTIME_EVENTS.accountChanged,
-    handle(accountChangedSchema, ({ logoChanged }) => {
+    handle(accountChangedSchema, ({ logoChanged, billingChanged }) => {
+      if (billingChanged) {
+        emitRealtime("billingChanged");
+        return;
+      }
       void refreshAccountFromServer(logoChanged).catch(() => {});
     }),
   );
@@ -144,6 +153,19 @@ const listenTo = (connection: Socket): void => {
     }),
   );
   connection.on(REALTIME_EVENTS.presenceChanged, onPresence);
+  connection.on(
+    REALTIME_EVENTS.cameraSignal,
+    handle(incomingCameraSignalSchema, (message) =>
+      emitRealtime("cameraSignal", message),
+    ),
+  );
+};
+
+/** Tells the API which part of the app this device has open, now and after every reconnection. */
+export const shareArea = (area: AppArea | null): void => {
+  if (area === currentArea) return;
+  currentArea = area;
+  if (socket?.connected) socket.emit(REALTIME_EVENTS.setArea, { area });
 };
 
 export const startRealtime = (): void => {
@@ -157,6 +179,7 @@ export const startRealtime = (): void => {
     reconnectionDelayMax: MAX_RETRY_MS,
     auth: authenticate,
   });
+  setRealtimeSocket(socket);
   listenTo(socket);
   window.addEventListener("online", onOnline);
   window.addEventListener("offline", onOffline);
@@ -175,6 +198,7 @@ export const stopRealtime = (): void => {
   stopSharingActivity = null;
   const closing = socket;
   socket = null;
+  setRealtimeSocket(null);
   closing.removeAllListeners();
   closing.disconnect();
   setRealtime(DISCONNECTED_REALTIME);

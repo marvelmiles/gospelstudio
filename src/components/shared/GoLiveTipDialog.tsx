@@ -68,7 +68,7 @@ export const GoLiveTipDialog = () => {
       <ol className="m-0 flex list-none flex-col gap-3.5 p-0">
         {FULLSCREEN_TIPS.map((tip) => (
           <li key={tip.title} className="flex items-start gap-3.25">
-            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/14 text-primary-soft">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-foreground/7 text-primary">
               <tip.icon size={19} />
             </span>
             <span className="min-w-0">

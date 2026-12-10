@@ -11,7 +11,7 @@ const LEVEL_CLASSES: Record<
   { badge: string; bar: string; summary: string }
 > = {
   critical: {
-    badge: "bg-destructive/14 text-destructive",
+    badge: "bg-destructive/14 text-destructive-soft",
     bar: "bg-destructive",
     summary: "Critical: free up space soon",
   },
@@ -57,7 +57,7 @@ export const StorageCard = ({ storage }: StorageCardProps) => {
             className={cn(
               "text-[22px] leading-none font-semibold",
               storage.level === "critical"
-                ? "text-destructive"
+                ? "text-destructive-soft"
                 : "text-foreground",
             )}
           >

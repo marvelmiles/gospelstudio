@@ -11,6 +11,25 @@ const REPEAT_ACTION_WINDOW_MS = 30 * 60 * 1000;
 
 const isFreshOccurrence = createOccurrenceCheck(REPEAT_ACTION_WINDOW_MS);
 
+export type TrackedEventListener = (event: AnalyticsEvent) => void;
+
+const trackedEventListeners = new Set<TrackedEventListener>();
+
+export const subscribeToTrackedEvents = (
+  listener: TrackedEventListener,
+): (() => void) => {
+  trackedEventListeners.add(listener);
+  return () => trackedEventListeners.delete(listener);
+};
+
+const notifyListeners = (event: AnalyticsEvent): void => {
+  for (const listener of trackedEventListeners) {
+    try {
+      listener(event);
+    } catch {}
+  }
+};
+
 type TrackOptions<E extends AnalyticsEvent> = {
   dedupeKey?: string;
 } & (AnalyticsEventProps<E> extends undefined
@@ -31,8 +50,9 @@ export const trackEvent = <E extends AnalyticsEvent>(
   ...[options]: TrackArgs<E>
 ): void => {
   try {
-    if (!isPlausibleActive()) return;
     if (options?.dedupeKey && !isFreshOccurrence(options.dedupeKey)) return;
+    notifyListeners(event);
+    if (!isPlausibleActive()) return;
     sendPlausibleEvent(
       event,
       options?.props as CustomProperties | undefined,

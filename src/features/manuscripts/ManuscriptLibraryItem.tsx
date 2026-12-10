@@ -18,6 +18,8 @@ import { KeepOnResetBadge } from "@/components/shared/KeepOnResetToggle";
 import { PinButton } from "@/components/shared/PinControl";
 import { PresentMenu } from "@/components/shared/PresentMenu";
 import { LibraryListRow } from "@/components/shared/LibraryListRow";
+import { ActionContextMenu } from "@/components/shared/ContextMenu";
+import { saveOfflineMenuItem } from "../offline/offlineMenuItem";
 import { cardOpenProps } from "@/components/shared/cardOpenProps";
 import {
   CardActions,
@@ -32,6 +34,7 @@ export interface ManuscriptItemActions {
   open: (manuscript: Manuscript) => void;
   present: (manuscript: Manuscript, live: boolean) => void;
   share: (manuscript: Manuscript) => void;
+  saveOffline: (manuscript: Manuscript) => void;
   remove: (manuscript: Manuscript) => void;
 }
 
@@ -91,6 +94,7 @@ const ManuscriptCoverContent = ({
 const manuscriptMenuItems = (
   onOpen: () => void,
   onShare: () => void,
+  onSaveOffline: () => void,
   keepAction: MenuItem | null,
 ): MenuItem[] => [
   { label: "Open in editor", icon: PenLine, onClick: onOpen },
@@ -100,6 +104,7 @@ const manuscriptMenuItems = (
     title: "Send this to another device on your WiFi",
     onClick: onShare,
   },
+  saveOfflineMenuItem(onSaveOffline),
   ...(keepAction ? [keepAction] : []),
 ];
 
@@ -138,6 +143,7 @@ const useManuscriptItem = ({
     menuItems: manuscriptMenuItems(
       onOpen,
       () => actions.share(manuscript),
+      () => actions.saveOffline(manuscript),
       keepAction,
     ),
     onOpen,
@@ -186,6 +192,7 @@ const ManuscriptRowView = (props: ManuscriptItemProps) => {
       badges={<KeepOnResetBadge item={manuscript} />}
       details={manuscriptDetails(manuscript)}
       onOpen={controls.onOpen}
+      menuItems={() => controls.menuItems}
       actions={
         <ManuscriptItemButtons
           manuscript={manuscript}
@@ -202,34 +209,36 @@ const ManuscriptCardView = (props: ManuscriptItemProps) => {
   const controls = useManuscriptItem(props);
 
   return (
-    <div
-      className={cardClassName}
-      {...cardOpenProps(manuscript.title, controls.onOpen)}
-    >
-      <div className="relative">
-        {controls.cover}
-        <div className={cardThumbBadgeClassName}>
-          {formatCountLabel(manuscript.slides?.length || 0, "slide")}
+    <ActionContextMenu items={() => controls.menuItems}>
+      <div
+        className={cardClassName}
+        {...cardOpenProps(manuscript.title, controls.onOpen)}
+      >
+        <div className="relative">
+          {controls.cover}
+          <div className={cardThumbBadgeClassName}>
+            {formatCountLabel(manuscript.slides?.length || 0, "slide")}
+          </div>
+        </div>
+        <div className={cardBodyClassName}>
+          <CardTitle title={manuscript.title}>
+            <KeepOnResetBadge item={manuscript} />
+          </CardTitle>
+          <div className={cardSubClassName}>
+            {manuscript.author || "Unknown"}
+            {manuscript.collection ? ` · ${manuscript.collection}` : ""}
+          </div>
+          <CardActions>
+            <ManuscriptItemButtons
+              manuscript={manuscript}
+              usedPins={usedPins}
+              controls={controls}
+              fill
+            />
+          </CardActions>
         </div>
       </div>
-      <div className={cardBodyClassName}>
-        <CardTitle title={manuscript.title}>
-          <KeepOnResetBadge item={manuscript} />
-        </CardTitle>
-        <div className={cardSubClassName}>
-          {manuscript.author || "Unknown"}
-          {manuscript.collection ? ` · ${manuscript.collection}` : ""}
-        </div>
-        <CardActions>
-          <ManuscriptItemButtons
-            manuscript={manuscript}
-            usedPins={usedPins}
-            controls={controls}
-            fill
-          />
-        </CardActions>
-      </div>
-    </div>
+    </ActionContextMenu>
   );
 };
 

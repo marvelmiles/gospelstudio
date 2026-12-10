@@ -1,11 +1,12 @@
 import { uid } from "../../../lib/id";
-import type {
-  LayerAnimation,
-  LayerEntrance,
-  LayerFrame,
-  LayerOfType,
-  LayerType,
-  TextAppearance,
+import {
+  CAMERA_FIT_REVISION,
+  type LayerAnimation,
+  type LayerEntrance,
+  type LayerFrame,
+  type LayerOfType,
+  type LayerType,
+  type TextAppearance,
 } from "../types/layer";
 import {
   FULL_FRAME,
@@ -89,7 +90,8 @@ const BUILDERS: LayerBuilders = {
     ...base("camera", FULL_FRAME, "none"),
     type: "camera",
     sourceId: null,
-    fit: "cover",
+    fit: "contain",
+    fitRevision: CAMERA_FIT_REVISION,
     mirror: false,
     muted: false,
     keepAspect: true,

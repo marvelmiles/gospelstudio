@@ -15,6 +15,7 @@ import { DataSection } from "./DataSection";
 import { PrivacySection } from "./PrivacySection";
 import { ResetSection } from "./ResetSection";
 import { StorageSection } from "./StorageSection";
+import { OfflineSavesSection } from "./OfflineSavesSection";
 
 export const SettingsModal = () => {
   const overlay = useStore((s) => s.overlay);
@@ -60,6 +61,7 @@ export const SettingsModal = () => {
       <AccountSection />
       <PrivacySection />
       {storage && <StorageSection storage={storage} />}
+      <OfflineSavesSection />
       <DataSection />
       <ResetSection keptItems={keptItems} onBeforeReset={close} />
     </Modal>

@@ -59,7 +59,7 @@ export const LocalCameraPane = ({ local, onSelect }: LocalCameraPaneProps) => {
           message="Your browser asks once before GospelStudio can see your cameras. Choose Allow when it asks. Nothing is recorded or uploaded."
         />
         {accessFailure && (
-          <p className="m-0 max-w-110 text-[13px] leading-relaxed text-destructive">
+          <p className="m-0 max-w-110 text-[13px] leading-relaxed text-destructive-soft">
             {accessFailure.message}
           </p>
         )}
@@ -133,13 +133,13 @@ const CameraList = ({
           className={cn(
             "flex items-center gap-2.5 rounded-[11px] border px-3 py-2.5 text-left text-[13px] font-semibold",
             isActive
-              ? "border-primary/50 bg-primary/14 text-foreground"
-              : "border-border bg-background text-muted-foreground hover:border-primary/30",
+              ? "border-primary bg-foreground/8 text-foreground"
+              : "border-border bg-background text-muted-foreground hover:border-primary",
           )}
         >
           <Camera
             size={16}
-            className={cn("shrink-0", isActive && "text-primary-soft")}
+            className={cn("shrink-0", isActive && "text-primary")}
           />
           <span className="min-w-0 truncate">{camera.label}</span>
         </button>

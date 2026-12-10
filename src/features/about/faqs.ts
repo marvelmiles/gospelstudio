@@ -130,7 +130,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: "The projector screen is not full screen. How do I fix it?",
-        answer: `Most of the time ${APP_NAME} fills the projector by itself. If it does not, press F11 straight after Go live, while the live window is still selected. You can also click the live window and press F, or click the full screen arrow in its top right corner. Press F11 or Esc to leave full screen.`,
+        answer: `The live window goes full screen by itself when you go live. If your browser asks for a click first, the window says so: click anywhere on it or press any key and it fills the screen. Allowing ${APP_NAME} to use your screens, when the browser asks, lets it open straight on the projector in full screen. You can also press F11, press F in the live window, or click the full screen arrow in its top right corner. Press F11 or Esc to leave full screen.`,
       },
       {
         question: "How do I control the slides while presenting?",
@@ -247,7 +247,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How do I get a sharp picture from a phone camera?",
         answer:
-          "Hold the phone sideways. The Studio screen is wide, so an upright phone picture gets cropped and stretched to fill it, which makes it look soft. The Share camera page shows a reminder while the phone is upright. Phones send a full HD picture and keep it sharp instead of blurring it when they get busy, and older phones send 720p HD so they keep up. A strong WiFi signal near the phone keeps the picture smooth too.",
+          "Hold the phone sideways so the picture fills a wide screen. The big screen always shows exactly what the phone shows, never cropped, so an upright phone appears as a tall picture with space either side. The Share camera page shows a reminder while the phone is upright. Phones send a full HD picture and keep it sharp instead of blurring it when they get busy, and older phones send 720p HD so they keep up. A strong WiFi signal near the phone keeps the picture smooth too.",
+      },
+      {
+        question: "Can I zoom a phone camera in and out?",
+        answer:
+          "Yes, on the phone itself. The Share camera page has zoom buttons like a phone's camera app (0.5, 1, 2 and so on, depending on the phone), a slider for anything in between, and you can pinch the picture with two fingers. The zoom happens on the phone before the picture is sent, so the Studio, the projector, the recording and the live stream all show exactly what the camera operator sees. Where the phone lets the browser control its camera's zoom, the camera zooms itself. Otherwise the picture is cropped and enlarged, which looks softer the further you go in.",
       },
       {
         question: "Why can't I hear a phone camera?",
@@ -306,7 +311,20 @@ export const FAQ_GROUPS: FaqGroup[] = [
     faqs: [
       {
         question: "Where is my work stored?",
-        answer: `Everything stays on your own device, inside your browser. ${APP_NAME} does not upload your songs, notes or pictures anywhere. Because of that, clearing your browser's data for this site will remove your library, so make a backup from time to time.`,
+        answer: `Everything is saved on your own device first, inside your browser, so ${APP_NAME} keeps working without the internet. If you sign in, your library also syncs to your account and to every other device you are signed in on. Without an account nothing leaves your device, so clearing your browser's data for this site removes your library. Make a backup from time to time, or keep copies of important items with Save for offline.`,
+      },
+      {
+        question: "How does Save for offline work?",
+        answer: `Right-click a manuscript, passage, picture, video, sound, theme, production or Studio scene and choose Save for offline. ${APP_NAME} keeps a full copy of it, with every picture, video and sound it uses, inside this browser's database (IndexedDB) on this device. Nothing is downloaded to your files. Anything that so far only lives in your account is fetched from the cloud first, so it works even after it has synced. The copy stays as it was when you saved it, even if the item later changes or is deleted. Find your copies in Settings under Saved for offline, where you can restore one into your library or remove it. Saving the same item again updates its copy.`,
+      },
+      {
+        question: "How much storage do I have?",
+        answer: `Your browser decides how much space this site may use, usually a share of the free space on your device. ${APP_NAME} keeps a small part of it for itself and lets your library use up to 90% of the rest. That is your storage allocation. Settings shows how much of it is used. Your manuscripts, passages, pictures, videos, sounds, themes, backgrounds and offline copies all count towards it.`,
+      },
+      {
+        question: "What are the storage limits for Save for offline?",
+        answer:
+          "Offline copies take real space, so once your storage is over 70% full a warning appears and Save for offline turns off. A save that would take storage past 70% is refused too. At 90% the warning turns red, and when storage is full, editing, uploading and auto-save pause until you free up space. Deleting things you no longer need, or removing offline copies in Settings, brings storage back under 70% and turns Save for offline on again. Reset App to Defaults keeps your offline copies.",
       },
       {
         question: "How do I back up my work or move it to a new device?",

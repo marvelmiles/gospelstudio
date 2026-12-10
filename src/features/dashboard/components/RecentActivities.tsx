@@ -28,7 +28,7 @@ export const RecentActivities = ({ activities }: RecentActivitiesProps) => (
           onClick={activity.open}
           className="flex cursor-pointer items-center gap-3 border-b border-border py-2.75"
         >
-          <div className="grid size-8.5 shrink-0 place-items-center rounded-[10px] bg-primary/12 text-primary-soft">
+          <div className="grid size-8.5 shrink-0 place-items-center rounded-[10px] bg-foreground/7 text-primary">
             <activity.icon size={16} />
           </div>
           <div className="min-w-0 flex-1">

@@ -202,7 +202,7 @@ const ListStyleMenu = ({ active, onPick }: ListStyleMenuProps) => (
           onClick={() => onPick(kind)}
           className={cn(
             "w-full justify-between gap-3 text-[13px] font-normal",
-            selected ? "bg-primary/16 text-primary-soft" : "text-foreground",
+            selected ? "bg-foreground/7 text-primary" : "text-foreground",
           )}
         >
           {LIST_KIND_LABELS[kind]}

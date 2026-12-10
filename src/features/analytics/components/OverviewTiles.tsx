@@ -33,7 +33,7 @@ const StatTile = ({
 }: StatTileProps) => (
   <div className="flex min-w-0 flex-col gap-2 rounded-2xl border bg-card/85 px-4 py-3.5">
     <span className="flex items-center gap-2 text-[13px] text-muted-foreground">
-      <Icon size={16} className="shrink-0 text-primary-soft" />
+      <Icon size={16} className="shrink-0 text-primary" />
       <span className="min-w-0 leading-tight">{label}</span>
       <InfoTip title={label}>{info}</InfoTip>
     </span>

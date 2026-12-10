@@ -254,9 +254,9 @@ export const ElementsPanel = () => {
                   type="button"
                   onClick={option.run}
                   title={option.hint}
-                  className="flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-1.5 py-2.5 text-center transition-colors outline-none hover:border-primary/45 hover:bg-primary/6 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-1.5 py-2.5 text-center transition-colors outline-none hover:border-primary hover:bg-foreground/8 focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
-                  <option.icon size={19} className="text-primary-soft" />
+                  <option.icon size={19} className="text-primary" />
                   <span className="line-clamp-2 text-[12px] leading-tight font-semibold text-foreground">
                     {option.label}
                   </span>

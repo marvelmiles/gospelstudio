@@ -245,8 +245,7 @@ export const SlideElementOverlay = <Kind extends string = SlideElementKind>({
                 : "pointer-events-none",
               selected
                 ? "outline-2 outline-primary"
-                : !frameOnFocus &&
-                    "outline-1 outline-primary/45 outline-dashed",
+                : !frameOnFocus && "outline-1 outline-primary outline-dashed",
             )}
             onPointerDown={
               grabbable ? (event) => begin(event, element, "move") : undefined
@@ -370,7 +369,7 @@ const Toolbar = ({
           onClick={fn}
           className={cn(
             "grid size-6.5 place-items-center rounded-[7px] border-none bg-transparent p-0",
-            danger ? "text-destructive" : "text-muted-foreground",
+            danger ? "text-destructive-soft" : "text-muted-foreground",
           )}
         >
           <Icon size={14} />

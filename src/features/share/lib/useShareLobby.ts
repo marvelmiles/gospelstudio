@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useValueChange } from "@/hooks/useValueChange";
 import { detectDeviceName } from "../../../lib/deviceName";
 import { deriveNetworkRoom } from "../../../lib/networkRoom";
-import { signalingConfigured } from "../../../lib/signalingDb";
+import { signalingConfigured } from "../../../lib/signalingClient";
 import {
   publishShareDevice,
   watchShareDevices,

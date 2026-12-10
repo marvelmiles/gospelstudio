@@ -11,8 +11,13 @@ type LibraryStoreName =
 type StudioStoreName = "productions" | "sceneLayouts";
 type SyncStoreName = "syncChanges" | "syncDownloads";
 type AccountStoreName = "credentials";
+type OfflineStoreName = "offlineSaves" | "offlineFiles";
 export type StoreName =
-  LibraryStoreName | StudioStoreName | SyncStoreName | AccountStoreName;
+  | LibraryStoreName
+  | StudioStoreName
+  | SyncStoreName
+  | AccountStoreName
+  | OfflineStoreName;
 export type Backend = "indexeddb" | "session" | "memory";
 
 interface HasId {
@@ -67,19 +72,29 @@ const ACCOUNT_DATABASE: DatabaseSchema = {
   name: "gospelstudio-account",
   stores: ["credentials"],
 };
+/* Copies kept by Save for offline: each one holds its records and its own copy of their files, so it survives the original being changed or deleted elsewhere. */
+const OFFLINE_DATABASE: DatabaseSchema = {
+  name: "gospelstudio-offline",
+  stores: ["offlineSaves", "offlineFiles"],
+};
 const DATABASES: DatabaseSchema[] = [
   LIBRARY_DATABASE,
   STUDIO_DATABASE,
   SYNC_DATABASE,
   SYNC_DOWNLOADS_DATABASE,
   ACCOUNT_DATABASE,
+  OFFLINE_DATABASE,
 ];
 const STORES: StoreName[] = DATABASES.flatMap((database) => database.stores);
 const DEVICE_DATA_STORES: StoreName[] = STORES.filter(
   (store) => !ACCOUNT_DATABASE.stores.includes(store),
 );
 
-const SESSION_SKIP: ReadonlySet<StoreName> = new Set(["files"]);
+const SESSION_SKIP: ReadonlySet<StoreName> = new Set([
+  "files",
+  "offlineSaves",
+  "offlineFiles",
+]);
 const SESSION_PREFIX = "gospelstudio:";
 const MB = 1024 * 1024;
 

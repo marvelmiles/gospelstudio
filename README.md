@@ -6,20 +6,18 @@ GospelStudio is a church media application for displaying lyrics, hymns, Bible v
 
 **Try it here: [gospelstudio.app](https://gospelstudio.app/)**
 
-## Why I built it
+## Why GospelStudio exists
 
-I started GospelStudio because of a real problem at my church.
+GospelStudio began in a church media room. Every Sunday the laptops there ran several programs at once, one for lyrics, another for scripture, others for the cameras and the broadcast, and over time the machines slowed down under the load. Slides lagged, the picture stuttered, and both the congregation and the people watching online saw every hiccup. Keeping it all going also took an operator who really understood the technology.
 
-I was handling the media, and the presentation software we used kept freezing in the middle of services. Hymns, pictures, and videos would stutter just when people needed them most. On top of that, most software designed for this purpose requires a paid licence, installation, or an internet connection. And the Wi-Fi in my church wasn't something I could rely on when the first song started.
+GospelStudio was built to replace that stack with one light tool. Songs, Bible verses, media, cameras, recording and live streaming all sit in one place that opens in a browser, with nothing to install and no pile of programs to juggle. It keeps working offline, runs smoothly on modest laptops and even phones, and is simple enough for any volunteer to pick up on a Sunday morning.
 
-So I made the one I wanted. Simple to set up and easy for any volunteer to use. It runs in the browser, stores everything on the device, works offline, and requires no installation.
+The rest of the app grew out of how churches actually work:
 
-Everything else in the app comes from how our church actually works:
-
-- **We can't count on the internet.** Everything is saved on the device, and devices can connect by scanning a QR code when there is no network.
-- **Our things stay with us.** Our songs, notes and photos belong to the church, so nothing is uploaded. Sharing goes straight from one device to another.
+- **The internet can't be counted on.** Everything is saved on the device first, and devices can connect by scanning a QR code when there is no network.
+- **A church's work belongs to the church.** Songs, notes and photos stay on the device unless the church signs in to sync them to its own account, and Share sends them straight from one device to another.
 - **The person running slides is a volunteer.** Pasting the lyrics is all it takes to add a song, and jumping to Verse 2 or the chorus takes one key press.
-- **We use what we already have.** A laptop, a projector and someone's phone are enough for a full camera setup.
+- **What a church already owns is enough.** A laptop, a projector and someone's phone make a full camera setup.
 
 ## What's inside
 
@@ -33,6 +31,8 @@ GospelStudio is a single page React and TypeScript app that works like a desktop
 - **Share camera** turns a phone, tablet or laptop into a camera for the Studio, over WiFi or with a code.
 - **Share** copies your library and studio productions to a nearby device, over WiFi or with a code.
 - **Accounts and sync** keep a church's library in one account and sync it between devices in the background, while everything still works offline.
+- **Plans** add streaming hours, cloud storage and more devices, paid by card monthly or yearly (yearly saves 10%, rounded down to whole dollars). Plans only move up: an upgrade is charged in full and starts at once, with no refund for the old plan. To move down, a church cancels, keeps its plan until the period ends, and then chooses the smaller one. Reminder emails go out 3 days and 1 day before a cancelled plan ends.
+- **Usage records** tell the GospelStudio team which parts of the app churches with an account use and for how long, so the product improves where it matters. Content, file names and stream keys are never sent, and turning analytics off in Settings leaves only a bare heartbeat.
 
 It builds to plain static files, can be installed as an app (PWA), and updates itself in the background.
 
@@ -65,7 +65,8 @@ It builds to plain static files, can be installed as an app (PWA), and updates i
 - **Pause or stop sync.** Pause sync from the account menu or the Account page and nothing moves until you resume, with nothing lost. Stop sync takes everything waiting off this device's list.
 - **Sync activity.** Account > Sync activity lists everything still moving between this device and the account, split into what this device is sending and what it is still downloading, with the size, progress and status of each. Pause, resume, retry or stop one item, or pause, resume or stop all of them. Items that can't sync (a file over the size limit, or a full cloud storage) are set aside with the reason, so they never hold back the rest.
 - **A warning before signing out mid-sync.** If something is still syncing, signing out says so and offers to keep syncing first.
-- **Your account, your devices.** Rename the church or ministry, change the email or password, see every signed-in device and sign any of them out, check cloud storage, or delete the account. Forgot password sends a reset link by email.
+- **Your account, your devices.** Rename the church or ministry, change the email or password, see every signed-in device and sign any of them out, check cloud storage, or delete the account. Forgot password emails a 6-digit code, with a link that opens the reset page; the code is entered, then the new password. Changing the password from the Account page also takes a code emailed to the account.
+- **Save for offline.** Manuscripts, Bible passages, images, videos, sounds, themes, Studio productions and single scenes have Save for offline in their three-dot and right-click menus, also after they have synced. It keeps a full copy, with every file it uses, in the browser's IndexedDB on that device (nothing is downloaded to the device's files). Anything only the cloud has yet is fetched first. Settings > Saved for offline lists the copies, restores them into the library or removes them. Offline copies count towards storage, and Save for offline turns off, with a warning, once storage passes 70% of the space GospelStudio may use.
 
 **Presenting**
 
@@ -83,13 +84,14 @@ It builds to plain static files, can be installed as an app (PWA), and updates i
 - **Borders, shadows and gradients.** Any item can have a border in one colour or blended between two, and a soft shadow or a glow. Shapes and the background behind text can blend between two colours too, and text can be justified across its box.
 - **Corners and exact values.** Round all four corners together or each corner on its own, for tags and badges. Colour boxes take any CSS colour (hex, rgb, hsl or a name), and backgrounds, borders and Studio text also take a CSS gradient. Every slider has a box beside it to type an exact value, and some, such as text size and border thickness, accept values past the end of the slider.
 - **Content keeps its own look.** A manuscript, Bible passage, image or video arrives with the background, animations, auto-play and loop settings from its own page, and every slide enters and leaves with its own animation.
+- **Right-click anything in a scene.** Right-click an item on the preview for the same menu as its three dots in the item list: open its editor or PiP, rename, duplicate, clone, hide, lock, change its order or delete it. Right-click an empty part of the preview to add to the scene, open scene settings, duplicate the scene or save it for offline.
 - **Edit content for one production.** The three-dot menu on anything in a scene has Open editor, which opens the manuscript, Bible, image or video editor on that production's own copy. The library stays as it was. Auto update (on by default) sends each change to the scene as you make it, or turn it off and press Update scene. Preview shows the edited version on your own screen first.
 - **A PiP remote for each item.** Open PiP shows a small floating window for a manuscript, passage or video in a scene, with the slide's presenter notes, so you can step through slides with the keyboard from any page. Every item gets its own window, so a hymn, a sermon and a passage can be open together. It opens by itself when you open the editor of an item that is in the Preview or live, and it pauses and resumes auto-play.
 - **Ready-made layouts.** Full-screen camera, camera with a Bible passage, camera with a manuscript, camera with a speaker's name, picture-in-picture, split screen, preacher with scripture and a subtitle, a welcome screen for new believers with a QR code, full-screen image, video or announcement, and a worship manuscript over a moving background. Save any scene as your own layout to reuse it.
 - **Preview, then go live.** Prepare the next scene in the preview while everyone keeps watching the live screen. Point at Present and choose Preview to open the scene in a new tab exactly as GO LIVE will show it, with an Update screen button once you change something. GO LIVE changes over with a crossfade, a fade through black or a slide, and Cut changes straight away. Black screen fades everything out.
 - **Change the live screen without starting again.** Step through manuscript and Bible slides, play or pause a video, and show or hide any layer straight from Live controls or the PiP window. The camera keeps running the whole time.
-- **Cameras that stay on.** Choose a webcam or capture card on the computer, or connect a phone, tablet or laptop that has the Share camera page open. A camera is opened once and shared by every scene, so switching scenes never restarts it. A webcam reconnects by itself if it is unplugged, and a phone that sleeps picks up again when it wakes.
-- **Record the service.** Record captures the projector screen (or any window or screen you pick) together with the sound of cameras on other devices. Pause and Resume as you go, with a timer that pauses too, and Stop saves the video to your downloads as MP4 where the browser supports it, otherwise WebM. Recordings are landscape 1080p HD (16:9) for TVs and monitors and stay small, about 16 MB a minute at most.
+- **Cameras that stay on.** Choose a webcam or capture card on the computer, connect a phone, tablet or laptop that has the Share camera page open, or ask any other device signed in to your account for its camera under Your devices. A camera is opened once and shared by every scene, so switching scenes never restarts it. A webcam reconnects by itself if it is unplugged, and a phone that sleeps picks up again when it wakes.
+- **Record the service.** Recording needs a signed-in account. Record captures the projector screen (or any window or screen you pick) together with the sound of cameras on other devices. Pause and Resume as you go, with a timer that pauses too. When you stop, choose Save to my account, which adds the recording to Videos and uploads it like any other video so every signed-in device gets it, or Download for a copy on this device only (MP4 where the browser supports it, otherwise WebM), or Discard. Recordings are landscape 1080p HD (16:9) for TVs and monitors and stay small, about 16 MB a minute at most.
 - **Hear the other device.** When a phone shares its microphone, its sound plays from the computer running the Studio whenever that camera is on the live screen.
 - **A clean projector screen.** Point at Present and choose Go live to open a window on the projector with only the picture, filling the whole screen, with no buttons or outlines. It keeps up when the studio reloads, and the test picture in its menu shows a test card with corner marks before the service.
 - **Undo, redo and autosave.** Every change can be undone, and productions save on this device as you work.
@@ -106,6 +108,7 @@ It builds to plain static files, can be installed as an app (PWA), and updates i
 
 - **One page for camera sharing.** Open it from the camera icon in the Studio header or from the menu, and press Start sharing. The QR code in the Studio's camera window is made for that Studio: scan it with a phone's camera and the phone opens Share camera and connects by itself. Started by hand, the device appears in the Studio.
 - **Easy pairing.** On the same WiFi, the device shows up in the Studio's list and one tap connects it. With no internet, the devices scan each other's QR codes instead.
+- **Your own devices, no pairing.** A device signed in to the same account shows up under Your devices in the Studio's camera window, with no QR code or pairing code. The Studio asks, the device says yes, and its picture can go on the live screen and into the live stream. The account only carries the connection details; the video goes straight between the devices, so they need to reach each other, as on the same network.
 - **Codes a webcam can read.** The pairing code is squeezed into one small QR code, and the scanner looks for it across the whole camera view.
 - **Keeps going when the phone sleeps.** A wake lock and a silent sound keep the page awake, and a dropped connection reconnects by itself.
 - **Microphone and front or back camera.** Include audio shares the device's microphone, and Switch camera flips between lenses without reconnecting.
@@ -250,14 +253,7 @@ The built-in sounds live in `public/assets/sounds` as AAC (`.m4a`, 160 kbps ster
 
 All of these are optional. Without them, cameras and Share still pair with a QR code or a pasted code, which needs no server at all.
 
-To add one-tap pairing over WiFi, copy `.env.example` to `.env` and fill in your Firebase Realtime Database details. Firebase only passes along the short WebRTC handshake that introduces the two devices. The video and your files never go through it (see `src/features/pairing/PAIRING.md`).
-
-| Variable                     | What it is            |
-| ---------------------------- | --------------------- |
-| `VITE_FIREBASE_API_KEY`      | Firebase web API key  |
-| `VITE_FIREBASE_PROJECT_ID`   | Firebase project id   |
-| `VITE_FIREBASE_APP_ID`       | Firebase web app id   |
-| `VITE_FIREBASE_DATABASE_URL` | Realtime Database URL |
+One tap pairing over WiFi uses the GospelStudio API, set with `VITE_API_URL` below. Devices find each other through the API's `/signal` Socket.IO namespace, which only passes along the short WebRTC handshake that introduces two devices on the same network. It needs no sign in, and the video and your files never go through it (see `src/features/pairing/PAIRING.md` and `src/features/share/SHARE.md`).
 
 Cameras also need a secure page. Open the app over `https://` or `localhost` on both devices, or the browser will not turn the camera on.
 
@@ -280,9 +276,9 @@ The relay server keeps its own variables, including the secret Plausible Stats A
 
 Accounts and sync need the address of the API. It is public too:
 
-| Variable       | What it is                                                                                               |
-| -------------- | -------------------------------------------------------------------------------------------------------- |
-| `VITE_API_URL` | The API's `https://` address. Without it there is no Sign in button and the library stays on each device |
+| Variable       | What it is                                                                                                                             |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL` | The API's `https://` address. Without it there is no Sign in button, the library stays on each device, and pairing falls back to codes |
 
 The Contact us email in About & Help comes from the environment as well. Use the same address as the API's `SUPPORT_EMAIL`:
 
@@ -317,8 +313,8 @@ The request and response shapes this app shares with its servers live in `src/co
 - **Slide and scene transitions:** the browser's Web Animations API.
 - **Storage:** IndexedDB for documents and files, Zod to check backups, and fflate for the `.zip` format.
 - **Live streaming:** WebCodecs for H.264 and AAC encoding in a Web Worker, `@sapphi-red/web-noise-suppressor` (RNNoise) for noise cancellation, Web Audio for the sound mix and polish, and Simple Icons (`@icons-pack/react-simple-icons`) for platform logos. The relay server is a separate project built with Express, `ws`, Zod, `express-rate-limit` and FFmpeg.
-- **Cameras and sharing:** getUserMedia for webcams in the Studio, WebRTC for cameras on other devices, jsQR and qrcode-generator for pairing codes and on-screen QR codes, and Firebase Realtime Database as an optional signalling relay.
-- **Accounts and sync:** the separate GospelStudio API (Express, MongoDB, Redis, Zod). In the browser, a change journal and download queue in IndexedDB, Socket.IO for realtime events and presence, Web Locks so only one tab syncs or renews the sign-in at a time, and BroadcastChannel to refresh other tabs.
+- **Cameras and sharing:** getUserMedia for webcams in the Studio, WebRTC for cameras on other devices, jsQR and qrcode-generator for pairing codes and on-screen QR codes, and the API's `/signal` Socket.IO namespace to introduce nearby devices.
+- **Accounts and sync:** the separate GospelStudio API (Express, MongoDB, Redis, Zod). In the browser, a change journal and download queue in IndexedDB, Socket.IO for realtime events, presence and the area of the app each device has open, Web Locks so only one tab syncs or renews the sign-in at a time, and BroadcastChannel to refresh other tabs.
 - **Offline:** vite-plugin-pwa and Workbox.
 
 ## Architecture
@@ -357,7 +353,9 @@ src/
                    and the program capture and sound mix shared by Record and Stream (capture/)
     pairing/       Device pairing shared by cameras and Share: QR and code exchange,
                    WebRTC peers, signalling and the pairing codec (lib/)
-    cameraShare/   Share camera page: sends this device's camera to the Studio
+    cameraShare/   Share camera page: sends this device's camera to the Studio, and the
+                   prompt that answers a Studio on another device of the account
+    offline/       Save for offline: the menu item and copies kept in IndexedDB
     liveStream/    Live streaming to social platforms: the Stream button and dialog, the
                    saved platforms, the encoder worker and the relay server calls (lib/)
     share/         Share: handing a library and studio productions to a nearby device
@@ -408,6 +406,7 @@ Components are written as `const` functions, each file does one job, and anythin
 - **Two lanes, so nothing big blocks anything small.** The records lane pushes edits and removals, then always pulls, even when pushing hit a problem, so a device that can't send its own changes still receives everyone else's. The files lane uploads and downloads pictures, videos and sounds on its own, smallest first. Each lane runs in one tab at a time (Web Locks), retries with backoff, and can be cancelled at any point.
 - **One bad item never stops the queue.** An item the server refuses, such as a file over the size limit, is set aside with the reason and shown on the Sync activity page, and everything else carries on. A full cloud storage sets aside the remaining uploads with that message and retries in 15 minutes. A server error retries the item in 2 minutes. Only problems that affect everything (offline, signed out, a busy server) pause the whole lane.
 - **Files download from a queue.** When a pull sees a new or changed file, it records it in a separate download queue (`gospelstudio-sync-downloads`, its own database so older copies of the app never see an unexpected version) and moves on, so the account's changes keep arriving while a long video downloads.
+- **Files come straight from storage.** For each download the app asks the API for a link that works for 10 minutes and fetches the file from Cloudflare R2 without the account's credentials, so large files never pass through the API server. If there is no link (files kept in older storage), the link can't be fetched, or storage refuses the page (for example a missing CORS rule on the bucket), the file downloads through the API as before; after a refusal the rest of that page's downloads go through the API too.
 - **Items, not entries.** A video syncs as its details, its file and its preview. They share one item key, so they are counted, shown, paused and stopped together.
 - **Realtime instead of polling.** `features/realtime` keeps one Socket.IO connection per tab while signed in, even with sync paused, so account and sign-out events still arrive. The handshake reads a fresh access token on every attempt, and a rejected token is renewed before retrying. Every event is checked against the shared contract. Sync pulls when the connection opens or reopens, when another device saves past this device's cursor, and when an edit is made here; a set-aside item wakes its lane exactly when it may be retried.
 - **Asking after offline work.** Going offline records the time. Coming back online holds sync until the device has checked whether anything changed meanwhile; if so, it asks first, and the question survives a reload.

@@ -93,6 +93,8 @@ The only value GospelStudio stores for analytics is the first day the browser us
 
 Settings, Privacy, Share anonymous usage statistics. Turning it off sets Plausible's own `plausible_ignore` flag in local storage, forgets the first-day stamp and stops sending. The choice survives Reset and the automatic fresh start after an update. The official tracker can still send one last engagement ping (time on page and scroll depth) for the page that was already counted, at the moment the switch is turned off. Nothing is sent after that.
 
+The same switch covers GospelStudio's own usage records (`src/features/activity`). With an account signed in, the app reports to the API every 5 minutes which areas were open and which of these events happened, so admins can see active and idle churches and the most and least used features. With the switch off, a device only sends a bare heartbeat that marks the account as seen, with no areas and no events. These records go to the API, not to Plausible, so they are kept even where Plausible is not set up.
+
 ## Setting up Plausible
 
 1. **Add the site.** In Plausible, add `gospelstudio.app`. It must match `VITE_PLAUSIBLE_DOMAIN` and `PLAUSIBLE_SITE_ID` exactly.
@@ -116,13 +118,13 @@ In Netlify, under Site configuration, Environment variables, with the Builds sco
 
 On the relay server, set these in its `.env` (they are secrets and stay on that server):
 
-| Variable                 | Value                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------- |
-| `PLAUSIBLE_API_KEY`      | the Stats API key                                                                            |
-| `PLAUSIBLE_SITE_ID`      | `gospelstudio.app`                                                                           |
-| `ANALYTICS_ADMIN_TOKEN`  | a random secret of at least 32 characters                                                    |
-| `PLAUSIBLE_API_BASE_URL` | `https://plausible.io` (optional)                                                            |
-| `ANALYTICS_TIMEZONE`     | `Africa/Lagos` (optional). Must match the site's reporting time zone in Plausible             |
+| Variable                 | Value                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `PLAUSIBLE_API_KEY`      | the Stats API key                                                                 |
+| `PLAUSIBLE_SITE_ID`      | `gospelstudio.app`                                                                |
+| `ANALYTICS_ADMIN_TOKEN`  | a random secret of at least 32 characters                                         |
+| `PLAUSIBLE_API_BASE_URL` | `https://plausible.io` (optional)                                                 |
+| `ANALYTICS_TIMEZONE`     | `Africa/Lagos` (optional). Must match the site's reporting time zone in Plausible |
 
 The app's address must also be in the relay server's `ALLOWED_ORIGINS`, because the dashboard calls it from the browser. Make an admin token with:
 

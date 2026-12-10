@@ -249,7 +249,7 @@ export const PresenterPip = ({
         <div
           className={cn(
             "px-2.5 pb-2.25 text-[10px] leading-[1.45]",
-            focused ? "text-primary-soft" : "text-subtle-foreground",
+            focused ? "text-primary" : "text-subtle-foreground",
           )}
         >
           {focused

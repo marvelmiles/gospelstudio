@@ -109,7 +109,7 @@ export const PipFrame = ({
         <div
           className={cn(
             "px-2.5 pb-2.25 text-[10px] leading-[1.45]",
-            isFocused ? "text-primary-soft" : "text-subtle-foreground",
+            isFocused ? "text-primary" : "text-subtle-foreground",
           )}
         >
           {isFocused

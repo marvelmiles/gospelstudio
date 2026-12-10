@@ -118,7 +118,7 @@ const ShareDeviceRow = ({
       className={cn(
         "flex items-center gap-2.75 rounded-xl border px-3 py-2.75 transition-opacity duration-150",
         highlighted
-          ? "border-primary bg-primary/12"
+          ? "border-primary bg-foreground/8"
           : "border-border bg-background",
         disabled && !transfer && "opacity-60",
       )}
@@ -131,7 +131,7 @@ const ShareDeviceRow = ({
         onClick={onToggle}
         className="flex min-w-0 flex-1 items-center gap-2.75 border-none bg-transparent p-0 text-left disabled:cursor-default"
       >
-        <span className="grid size-8.5 shrink-0 place-items-center rounded-[10px] bg-primary/14 text-primary-soft">
+        <span className="grid size-8.5 shrink-0 place-items-center rounded-[10px] bg-foreground/7 text-primary">
           <MonitorSmartphone size={17} />
         </span>
         <span className="min-w-0 flex-1">
@@ -142,7 +142,7 @@ const ShareDeviceRow = ({
             <span
               className={cn(
                 "mt-0.5 block truncate text-[11.5px] tabular-nums",
-                isDone ? "text-primary-soft" : "text-subtle-foreground",
+                isDone ? "text-primary" : "text-subtle-foreground",
               )}
             >
               {status}

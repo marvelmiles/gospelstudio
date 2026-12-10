@@ -30,7 +30,7 @@ export const RankedBars = ({ items, unit, emptyMessage }: RankedBarsProps) => {
           key={item.key}
           tabIndex={0}
           title={`${item.label}: ${formatExact(item.value)} ${unit}${item.detail ? `, ${item.detail}` : ""}`}
-          className="grid gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="grid gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[13px]">
             <span className="min-w-24 flex-1 truncate text-foreground">
@@ -45,7 +45,7 @@ export const RankedBars = ({ items, unit, emptyMessage }: RankedBarsProps) => {
           </span>
           <span
             aria-hidden
-            className="block h-2.5 rounded-r-[4px] bg-primary-soft"
+            className="block h-2.5 rounded-r-[4px] bg-primary"
             style={{
               width:
                 item.value > 0

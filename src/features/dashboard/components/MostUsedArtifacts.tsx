@@ -36,7 +36,7 @@ export const MostUsedArtifacts = ({ mostUsed }: MostUsedArtifactsProps) => {
               className={cn(
                 "flex-[1_1_auto] rounded-[9px] border px-2 py-1.75 text-[12.5px] font-semibold",
                 activeTab
-                  ? "border-primary/40 bg-primary/16 text-primary-soft"
+                  ? "border-primary bg-foreground/7 text-primary"
                   : "border-border bg-transparent text-muted-foreground",
               )}
             >
@@ -62,7 +62,7 @@ export const MostUsedArtifacts = ({ mostUsed }: MostUsedArtifactsProps) => {
                 className="h-6.75 w-11.5 shrink-0 rounded-md border border-border"
               />
             ) : (
-              <div className="grid h-6.75 w-11.5 shrink-0 place-items-center rounded-md border border-border bg-primary/14 text-primary-soft">
+              <div className="grid h-6.75 w-11.5 shrink-0 place-items-center rounded-md border border-border bg-foreground/7 text-primary">
                 <Volume2 size={14} />
               </div>
             )}

@@ -249,7 +249,7 @@ export const SharePage = () => {
 };
 
 const DeviceBadge = () => (
-  <span className="grid size-9.5 shrink-0 place-items-center rounded-[11px] bg-primary/14 text-primary-soft">
+  <span className="grid size-9.5 shrink-0 place-items-center rounded-[11px] bg-foreground/7 text-primary">
     <MonitorSmartphone size={19} />
   </span>
 );
@@ -278,7 +278,7 @@ const LobbyStatusLine = ({ status }: { status: LobbyStatus }) => {
   }
   if (status === "ready") {
     return (
-      <span className={cn(statusLineClassName, "text-primary-soft")}>
+      <span className={cn(statusLineClassName, "text-primary")}>
         <Wifi size={13} />
         Visible to other devices here
       </span>
@@ -288,7 +288,7 @@ const LobbyStatusLine = ({ status }: { status: LobbyStatus }) => {
     <span
       className={cn(
         statusLineClassName,
-        status === "networkNotFound" && "text-destructive",
+        status === "networkNotFound" && "text-destructive-soft",
       )}
     >
       <WifiOff size={13} />

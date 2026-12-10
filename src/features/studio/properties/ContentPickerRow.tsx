@@ -17,7 +17,7 @@ export const ContentPickerRow = ({
   onPick,
 }: ContentPickerRowProps) => (
   <div className="flex items-center gap-2.5 rounded-[11px] border border-border bg-background p-2">
-    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/12 text-primary-soft">
+    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/7 text-primary">
       <Icon size={16} />
     </span>
     <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">

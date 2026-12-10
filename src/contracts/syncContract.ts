@@ -7,6 +7,10 @@ export const SYNC_FILES_PATH = "/v1/sync/files";
 export const syncFilePath = (fileId: string): string =>
   `${SYNC_FILES_PATH}/${encodeURIComponent(fileId)}`;
 
+/* Asks for a short-lived address to download a file straight from storage. */
+export const syncFileLinkPath = (fileId: string): string =>
+  `${syncFilePath(fileId)}/link`;
+
 export const SYNC_RECORD_STORES = [
   "manuscripts",
   "scriptures",
@@ -156,6 +160,16 @@ export const fileMetadataSchema = z.object({
 });
 
 export type FileMetadata = z.infer<typeof fileMetadataSchema>;
+
+/* Null when the file can only be downloaded through the API, such as files kept in older storage. */
+export const fileLinkSchema = z
+  .object({
+    url: z.string().url(),
+    expiresAt: z.string().datetime(),
+  })
+  .nullable();
+
+export type FileLink = z.infer<typeof fileLinkSchema>;
 
 export const baseContentType = (contentType: string | undefined): string =>
   (contentType ?? "").split(";")[0]?.trim().toLowerCase() ||

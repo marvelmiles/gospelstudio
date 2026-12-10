@@ -34,8 +34,7 @@ export const PanelHeader = ({ title, action }: PanelHeaderProps) => (
   </div>
 );
 
-export const previewStageClassName =
-  "flex flex-col bg-[radial-gradient(circle_at_50%_0%,rgb(255_255_255/0.02),transparent_60%)] p-6";
+export const previewStageClassName = "flex flex-col p-6";
 
 export const previewFrameClassName =
   "m-auto w-full max-w-205 rounded-[14px] shadow-[0_30px_70px_rgb(0_0_0/0.5)]";

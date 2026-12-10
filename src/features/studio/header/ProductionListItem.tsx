@@ -3,6 +3,7 @@ import { cn } from "../../../lib/utils";
 import { MoreMenu } from "@/components/shared/MoreMenu";
 import { activeMenuItemClassName } from "@/components/shared/menuItem";
 import type { ProductionSummary } from "../types/production";
+import { saveOfflineMenuItem } from "../../offline/offlineMenuItem";
 
 interface ProductionListItemProps {
   production: ProductionSummary;
@@ -10,6 +11,7 @@ interface ProductionListItemProps {
   onOpen: () => void;
   onRename: () => void;
   onDuplicate: () => void;
+  onSaveOffline: () => void;
   onDelete: () => void;
 }
 
@@ -22,6 +24,7 @@ export const ProductionListItem = ({
   onOpen,
   onRename,
   onDuplicate,
+  onSaveOffline,
   onDelete,
 }: ProductionListItemProps) => (
   <li
@@ -34,7 +37,7 @@ export const ProductionListItem = ({
       type="button"
       onClick={onOpen}
       aria-current={isOpen ? "true" : undefined}
-      className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pl-2 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pl-2 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
     >
       <Check
         size={16}
@@ -52,6 +55,10 @@ export const ProductionListItem = ({
       items={[
         { label: "Rename", icon: Pencil, onClick: onRename },
         { label: "Duplicate", icon: Copy, onClick: onDuplicate },
+        saveOfflineMenuItem(
+          onSaveOffline,
+          "Keep a copy of every scene and what they show in this browser, ready to bring back without the internet",
+        ),
         { divider: true },
         {
           label: "Delete production",

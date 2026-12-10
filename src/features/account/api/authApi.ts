@@ -7,12 +7,14 @@ import {
   type resetPasswordRequestSchema,
   type signInRequestSchema,
   type signUpRequestSchema,
+  type verifyResetCodeRequestSchema,
 } from "@/contracts/authContract";
 import { callPublicApi, callPublicApiWithoutContent } from "./publicApi";
 
 export type SignUpDetails = z.input<typeof signUpRequestSchema>;
 export type SignInDetails = z.input<typeof signInRequestSchema>;
 export type PasswordResetRequest = z.input<typeof forgotPasswordRequestSchema>;
+export type ResetCodeCheck = z.input<typeof verifyResetCodeRequestSchema>;
 export type PasswordResetCompletion = z.input<
   typeof resetPasswordRequestSchema
 >;
@@ -55,6 +57,14 @@ export const requestPasswordReset = (
     path: AUTH_PATHS.forgotPassword,
     method: "POST",
     body: request,
+  });
+
+/* Checks the emailed code before the new password is asked for. The code stays usable until the reset itself. */
+export const verifyResetCode = (check: ResetCodeCheck): Promise<void> =>
+  callPublicApiWithoutContent({
+    path: AUTH_PATHS.verifyResetCode,
+    method: "POST",
+    body: check,
   });
 
 export const completePasswordReset = (

@@ -43,7 +43,7 @@ const Slider = ({
         <SliderPrimitive.Range
           data-slot="slider-range"
           className={cn(
-            "absolute bg-linear-to-r from-primary to-primary-soft data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full",
+            "absolute bg-primary data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full",
           )}
         />
       </SliderPrimitive.Track>
@@ -52,7 +52,7 @@ const Slider = ({
           data-slot="slider-thumb"
           key={index}
           aria-label={ariaLabel}
-          className="block size-4 shrink-0 cursor-pointer rounded-full border-3 border-primary bg-white shadow-[0_2px_10px_rgb(37_99_235/0.45)] ring-ring/50 transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+          className="block size-4 shrink-0 cursor-pointer rounded-full border-3 border-primary bg-white shadow-[0_2px_6px_rgb(0_0_0/0.35)] ring-ring transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

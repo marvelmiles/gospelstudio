@@ -18,6 +18,10 @@ import { seedManuscripts } from "../../data/seed";
 import type { SliceCreator } from "../storeTypes";
 import { resetStudio } from "../../features/studio/store/productionActions";
 import { restartDeviceSync } from "../../features/sync/syncSettings";
+import {
+  forgetOfflineSaves,
+  offlineSavesBytes,
+} from "../../features/offline/offlineSavesStore";
 
 const SYSTEM_WRITE = { tracked: false } as const;
 
@@ -49,7 +53,8 @@ export const createStorageSlice: SliceCreator<StorageSlice> = (set, get) => ({
       bytesOf(state.media) +
       bytesOf(state.backgrounds.filter((b) => !b.builtIn)) +
       bytesOf(state.audio.filter((a) => !a.builtIn)) +
-      bytesOf(state.themes.filter((t) => !t.builtIn));
+      bytesOf(state.themes.filter((t) => !t.builtIn)) +
+      offlineSavesBytes();
     const backend = storageState.backend || "memory";
     const reserved =
       backend === "indexeddb"
@@ -64,6 +69,7 @@ export const createStorageSlice: SliceCreator<StorageSlice> = (set, get) => ({
 
   freeUpStorage: async () => {
     await wipeAllStores();
+    forgetOfflineSaves();
     resetStudio();
     const manuscripts = await seedManuscripts();
     await saveRecords("manuscripts", manuscripts, SYSTEM_WRITE);

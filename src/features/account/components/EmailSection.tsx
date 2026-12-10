@@ -58,7 +58,7 @@ export const EmailSection = ({ account }: EmailSectionProps) => {
       <PanelTitle
         title="Sign-in email"
         icon={Mail}
-        info="Password reset links are sent to this address. A note about the change goes to your current address."
+        info="Password codes are sent to this address. A note about the change goes to your current address."
       />
       <p className="mt-0 mb-3.5 text-[13px] text-muted-foreground">
         You sign in with{" "}

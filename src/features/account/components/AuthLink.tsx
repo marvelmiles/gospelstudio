@@ -13,7 +13,7 @@ export const AuthLink = ({ to, state, children }: AuthLinkProps) => (
   <Link
     to={to}
     state={state}
-    className="inline-flex items-center gap-1 font-semibold text-primary-soft underline-offset-4 hover:underline focus-visible:underline"
+    className="inline-flex items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline focus-visible:underline"
   >
     {children}
   </Link>

@@ -20,7 +20,11 @@ const CHROME_HIDE_DELAY_MS = 2500;
 export const StudioOutputWindow = () => {
   const { program, isTesting, hasOperator } = useProgramFeed();
   const streams = useOpenerStreams();
-  const { isFullscreen, toggle: toggleFullscreen } = useProjectionFullscreen();
+  const {
+    isFullscreen,
+    isWaitingForClick,
+    toggle: toggleFullscreen,
+  } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
     enabled: isFullscreen,
@@ -63,6 +67,7 @@ export const StudioOutputWindow = () => {
 
       <ProjectionFullscreenButton
         isFullscreen={isFullscreen}
+        isWaitingForClick={isWaitingForClick}
         visible={isChromeVisible}
         onToggle={toggleFullscreen}
       />

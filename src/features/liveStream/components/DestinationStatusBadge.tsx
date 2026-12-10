@@ -24,7 +24,7 @@ const LOOKS: Record<Exclude<DestinationState, "idle">, BadgeLook> = {
     label: "Connecting",
     icon: LoaderCircle,
     spin: true,
-    className: "border-info/40 bg-info/12 text-info-foreground",
+    className: "border-info bg-foreground/8 text-info-foreground",
   },
   live: {
     label: "Live",

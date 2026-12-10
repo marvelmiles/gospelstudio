@@ -24,11 +24,14 @@ import {
 } from "./features/media/MediaEditorPage";
 import { SharePage } from "./features/share/SharePage";
 import { CameraSharePage } from "./features/cameraShare/CameraSharePage";
+import { AccountCameraPrompt } from "./features/cameraShare/AccountCameraPrompt";
 import { StudioPage } from "./features/studio/StudioPage";
 import { StudioItemPage } from "./features/studio/itemEditor/StudioItemPage";
 import { StudioRuntime } from "./features/studio/StudioRuntime";
 import { StudioPip } from "./features/studio/pip/StudioPip";
+import { RecordingReadyDialog } from "./features/studio/recording/RecordingReadyDialog";
 import { Presentation } from "./features/presentation/Presentation";
+import { useActivityReporting } from "./features/activity/useActivityReporting";
 import { AssetsModal } from "./features/assets/AssetsModal";
 import { AudioEditorPage } from "./features/assets/AudioEditorPage";
 import { AssetUsageEditorPage } from "./features/assets/AssetUsageEditorPage";
@@ -44,7 +47,22 @@ import { AccountPage } from "./features/account/pages/AccountPage";
 import { SyncResumeDialog } from "./features/sync/components/SyncResumeDialog";
 import { useRealtimeLifecycle } from "./features/realtime/useRealtimeLifecycle";
 import { useSyncLifecycle } from "./features/sync/useSyncLifecycle";
+import { useBillingLifecycle } from "./features/billing/useBillingLifecycle";
+import { TermsPage } from "./features/billing/pages/TermsPage";
+import { PricingPage } from "./features/billing/pages/PricingPage";
 import routes, { isSelfScrollingRoute } from "./routes";
+
+const BillingPage = lazy(() =>
+  import("./features/billing/pages/BillingPage").then((module) => ({
+    default: module.BillingPage,
+  })),
+);
+
+const UsagePage = lazy(() =>
+  import("./features/billing/pages/UsagePage").then((module) => ({
+    default: module.UsagePage,
+  })),
+);
 
 const AnalyticsDashboardPage = lazy(() =>
   import("./features/analytics/AnalyticsDashboardPage").then((module) => ({
@@ -76,9 +94,11 @@ const App = () => {
 
   useSyncLifecycle();
   useRealtimeLifecycle();
+  useActivityReporting();
+  useBillingLifecycle();
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background bg-[radial-gradient(1100px_520px_at_80%_-12%,rgb(37_99_235/0.1),transparent_65%),radial-gradient(1200px_500px_at_50%_-15%,rgb(255_255_255/0.02),transparent_70%)] text-foreground">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       <AlertBar />
       <AppHeader />
 
@@ -137,6 +157,24 @@ const App = () => {
               }
             />
             <Route
+              path={routes.billing()}
+              element={
+                <Suspense fallback={<LoadingArea />}>
+                  <BillingPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path={routes.usage()}
+              element={
+                <Suspense fallback={<LoadingArea />}>
+                  <UsagePage />
+                </Suspense>
+              }
+            />
+            <Route path={routes.pricing()} element={<PricingPage />} />
+            <Route path={routes.terms()} element={<TermsPage />} />
+            <Route
               path={routes.analytics()}
               element={
                 <Suspense fallback={<LoadingArea />}>
@@ -157,6 +195,8 @@ const App = () => {
       )}
       <StudioRuntime />
       <StudioPip />
+      <RecordingReadyDialog />
+      <AccountCameraPrompt />
       <AssetsModal />
       <SettingsModal />
       <ShortcutsModal />

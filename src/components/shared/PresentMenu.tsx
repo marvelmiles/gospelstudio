@@ -149,19 +149,19 @@ const PresentOption = ({
 }: PresentOptionProps) => (
   <DropdownMenuItem
     onSelect={onSelect}
-    className={cn("items-start py-2.5", highlighted && "focus:bg-primary/14")}
+    className={cn("items-start py-2.5", highlighted && "focus:bg-foreground/8")}
   >
     <Icon
       className={cn(
         "mt-0.5",
-        highlighted ? "text-primary-soft!" : "text-muted-foreground",
+        highlighted ? "text-primary!" : "text-muted-foreground",
       )}
     />
     <span className="min-w-0 flex-1">
       <span
         className={cn(
           "flex items-baseline justify-between gap-2 font-bold",
-          highlighted ? "text-primary-soft" : "text-foreground",
+          highlighted ? "text-primary" : "text-foreground",
         )}
       >
         {choice.title}

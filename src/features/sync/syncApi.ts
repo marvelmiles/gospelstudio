@@ -5,13 +5,16 @@ import {
   SYNC_HEADERS,
   SYNC_PUSH_PATH,
   changesResponseSchema,
+  fileLinkSchema,
   pushResponseSchema,
   pushResultSchema,
+  syncFileLinkPath,
   syncFilePath,
   type ChangesPage,
   type LocalChange,
   type PushResult,
 } from "@/contracts/syncContract";
+import { APP_NAME } from "../../../app.config";
 import { ApiRequestError } from "../../lib/jsonApi";
 import {
   callAccountApi,
@@ -108,19 +111,73 @@ export interface FileDownload {
   onProgress: ByteProgress;
 }
 
-export const downloadFile = async ({
-  fileId,
-  contentType,
-  signal,
-  onProgress,
-}: FileDownload): Promise<Blob> => {
-  const response = await sendAccountRequest({
-    path: syncFilePath(fileId),
-    method: "GET",
-    signal,
-  });
+const blobOf = async (
+  response: Response,
+  contentType: string,
+  onProgress: ByteProgress,
+): Promise<Blob> => {
   const parts = response.body
     ? await readWithProgress(response.body, onProgress)
     : [await response.arrayBuffer()];
   return new Blob(parts, { type: contentType });
+};
+
+/* Set once file storage turns this page's requests away (usually a missing CORS rule), so later files go straight to the API instead of failing twice. */
+let directDownloadsRefused = false;
+
+/* A short-lived link lets the file come straight from storage, so its bytes skip the account service. Null means: download it through the API instead. */
+const downloadDirectly = async ({
+  fileId,
+  contentType,
+  signal,
+  onProgress,
+}: FileDownload): Promise<Blob | null> => {
+  if (directDownloadsRefused) return null;
+  let link;
+  try {
+    link = await callAccountApi({
+      path: syncFileLinkPath(fileId),
+      dataSchema: fileLinkSchema,
+      signal,
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return null;
+  }
+  if (!link) return null;
+
+  let response: Response;
+  try {
+    response = await fetch(link.url, {
+      signal,
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    directDownloadsRefused = true;
+    console.warn(
+      `[${APP_NAME}] File storage could not be reached directly, so files download through the account service for now.`,
+      error,
+    );
+    return null;
+  }
+  if (!response.ok) return null;
+  return blobOf(response, contentType, onProgress);
+};
+
+export const downloadFile = async (download: FileDownload): Promise<Blob> => {
+  const direct = await downloadDirectly(download);
+  if (direct) return direct;
+  const response = await sendAccountRequest({
+    path: syncFilePath(download.fileId),
+    method: "GET",
+    signal: download.signal,
+  });
+  return blobOf(response, download.contentType, download.onProgress);
+};
+
+/** For tests: forget that file storage refused this page. */
+export const resetDirectDownloads = (): void => {
+  directDownloadsRefused = false;
 };

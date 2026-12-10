@@ -454,7 +454,7 @@ const ScopeTabs = ({ documentNoun, value, onChange }: ScopeTabsProps) => (
 );
 
 const ScopeBanner = ({ children }: { children: ReactNode }) => (
-  <div className="mb-2.5 flex items-center justify-between gap-1.5 rounded-[9px] border border-primary/30 bg-primary/10 py-1.25 pr-1.5 pl-2.25 text-xs leading-normal text-primary-soft">
+  <div className="mb-2.5 flex items-center justify-between gap-1.5 rounded-[9px] border border-primary bg-foreground/8 py-1.25 pr-1.5 pl-2.25 text-xs leading-normal text-primary">
     {children}
   </div>
 );

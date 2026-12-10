@@ -230,14 +230,14 @@ const ResultRow = ({
     className={cn(
       "cursor-pointer border bg-secondary text-left",
       emphasis
-        ? "rounded-xl border-primary-soft px-3.75 py-3.25"
+        ? "rounded-xl border-primary px-3.75 py-3.25"
         : "rounded-[10px] border-border px-3.25 py-2.5",
     )}
   >
     <div className="mb-1 flex items-center gap-2">
       <span
         className={cn(
-          "font-bold text-primary-soft",
+          "font-bold text-primary",
           emphasis ? "text-[15.5px]" : "text-[12.5px]",
         )}
       >
@@ -304,7 +304,9 @@ const PassageJump = ({
         }}
       >
         {loading && <Spinner size={16} />}
-        {error && <span className="text-[13px] text-destructive">{error}</span>}
+        {error && (
+          <span className="text-[13px] text-destructive-soft">{error}</span>
+        )}
         {!loading && !error && (
           <span className="text-[13.5px] leading-[1.55] text-muted-foreground">
             {preview.map((v) => v.t).join(" ")}

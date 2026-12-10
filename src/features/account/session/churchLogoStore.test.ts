@@ -49,6 +49,7 @@ const ACCOUNT: Account = {
   id: "665f1c2e9b3a4d0012ab34cd",
   email: "media@gracechapel.org",
   churchName: "Grace Chapel",
+  logo: null,
   createdAt: "2026-10-02T14:03:11.000Z",
 };
 

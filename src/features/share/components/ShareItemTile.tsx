@@ -37,7 +37,9 @@ export const ShareItemTile = ({
       onKeyDown={onKeyDown}
       className={cn(
         "flex flex-col overflow-hidden rounded-xl border-[1.5px]",
-        picked ? "border-primary bg-primary/12" : "border-border bg-background",
+        picked
+          ? "border-primary bg-foreground/8"
+          : "border-border bg-background",
         disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
       )}
     >
@@ -152,7 +154,7 @@ const ShareItemCover = ({ preview }: { preview: SharePreview }) => {
   }
 
   return (
-    <div className="absolute inset-0 grid place-items-center bg-primary/10 text-primary-soft">
+    <div className="absolute inset-0 grid place-items-center bg-foreground/8 text-primary">
       {preview.kind === "audio" ? <Music size={22} /> : <Settings size={22} />}
     </div>
   );

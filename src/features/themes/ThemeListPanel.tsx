@@ -12,6 +12,7 @@ interface ThemeListPanelProps {
   attentionId: string | null;
   onSelect: (themeId: string) => void;
   onAdd: () => void;
+  onSaveOffline: (theme: Theme) => void;
 }
 
 export const ThemeListPanel = ({
@@ -21,6 +22,7 @@ export const ThemeListPanel = ({
   attentionId,
   onSelect,
   onAdd,
+  onSaveOffline,
   ref,
 }: ThemeListPanelProps & { ref?: Ref<HTMLDivElement> }) => (
   <div ref={ref} className="pb-3.5">
@@ -37,6 +39,7 @@ export const ThemeListPanel = ({
           active={theme.id === selectedId}
           attention={theme.id === attentionId}
           onSelect={() => onSelect(theme.id)}
+          onSaveOffline={() => onSaveOffline(theme)}
         />
       ))}
     </div>

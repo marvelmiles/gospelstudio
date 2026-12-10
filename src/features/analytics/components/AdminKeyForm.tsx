@@ -22,7 +22,7 @@ export const AdminKeyForm = ({ problem, onSubmit }: AdminKeyFormProps) => {
   return (
     <Panel className="mx-auto mt-6 max-w-110">
       <form onSubmit={submit} className="grid gap-1">
-        <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl bg-primary/14 text-primary-soft">
+        <span className="mx-auto mb-2 grid size-12 place-items-center rounded-2xl bg-foreground/7 text-primary">
           <ShieldCheck size={22} />
         </span>
         <h2 className="m-0 text-center text-lg font-semibold text-foreground">

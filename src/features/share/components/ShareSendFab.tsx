@@ -54,7 +54,7 @@ export const ShareSendFab = ({
           title="Send what you chose"
           aria-label="Send what you chose"
           onClick={onSend}
-          className="size-14.5 rounded-full shadow-[0_10px_28px_rgb(37_99_235/0.4)] [&_svg:not([class*='size-'])]:size-5.5"
+          className="size-14.5 rounded-full shadow-[0_10px_24px_rgb(0_0_0/0.4)] [&_svg:not([class*='size-'])]:size-5.5"
         >
           <SendHorizontal />
         </Button>

@@ -26,6 +26,12 @@ import { ThemeListPanel } from "./ThemeListPanel";
 import { ThemeInspectorPanel } from "./ThemeInspectorPanel";
 import { ThemePreviewPanel } from "./ThemePreviewPanel";
 import { useThemeDraft } from "./useThemeDraft";
+import {
+  OFFLINE_BLOCK_REASONS,
+  offlineSaveBlock,
+  saveRecordsForOffline,
+} from "../offline/saveForOffline";
+import { SAVE_OFFLINE_ICON } from "../offline/offlineMenuItem";
 import routes from "../../routes";
 
 const STACKED_WIDTH = 1080;
@@ -51,6 +57,7 @@ export const ThemesPage = () => {
   const backgrounds = useStore((s) => s.backgrounds);
   const createTheme = useStore((s) => s.createTheme);
   const deleteTheme = useStore((s) => s.deleteTheme);
+  const offlineBlock = useStore((s) => offlineSaveBlock(s.storage));
   const { width } = useWindowSize();
   const isStacked = width < STACKED_WIDTH;
   const compact = width < COMPACT_WIDTH;
@@ -102,6 +109,12 @@ export const ThemesPage = () => {
     if (isStacked) setTab("preview");
   };
 
+  const saveThemeForOffline = (theme: { id: string; name: string }) =>
+    void saveRecordsForOffline(
+      [{ collection: "themes", id: theme.id }],
+      theme.name,
+    );
+
   const removeSelected = () => {
     setConfirmDelete(false);
     if (!saved || saved.builtIn) return;
@@ -141,6 +154,7 @@ export const ThemesPage = () => {
         if (isStacked) setTab("preview");
       }}
       onAdd={addTheme}
+      onSaveOffline={saveThemeForOffline}
     />
   );
 
@@ -192,6 +206,20 @@ export const ThemesPage = () => {
                   Reset to default
                 </Button>
               ))}
+            {saved && (
+              <IconButton
+                icon={SAVE_OFFLINE_ICON}
+                disabled={offlineBlock !== null}
+                title={
+                  offlineBlock
+                    ? OFFLINE_BLOCK_REASONS[offlineBlock]
+                    : dirty
+                      ? "Save for offline: keeps the last saved version. Save your changes first to include them."
+                      : "Save for offline: a copy in this browser that works without the internet"
+                }
+                onClick={() => saveThemeForOffline(saved)}
+              />
+            )}
             {saved && !saved.builtIn && (
               <IconButton
                 icon={Trash2}

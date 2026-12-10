@@ -14,6 +14,8 @@ export interface SenderHandle {
   readonly stream: MediaStream;
   answerRestartOffer: (offerSdp: string) => Promise<string>;
   replaceVideo: (stream: MediaStream) => Promise<void>;
+  /** Sends another picture of the same camera, such as a zoomed crop, without stopping the camera. Null goes back to the camera itself. */
+  sendVideoTrack: (track: MediaStreamTrack | null) => Promise<void>;
   setAudioEnabled: (enabled: boolean) => Promise<void>;
   close: () => void;
 }
@@ -117,6 +119,13 @@ export const createSender = async (
       );
       restartQueue = answer.catch(() => undefined);
       return answer;
+    },
+    sendVideoTrack: async (track) => {
+      if (!videoTransceiver) return;
+      await videoTransceiver.sender.replaceTrack(
+        track ?? currentStream.getVideoTracks()[0] ?? null,
+      );
+      await tuneVideoSender(connection);
     },
     replaceVideo: async (nextStream) => {
       const nextTrack = nextStream.getVideoTracks()[0];

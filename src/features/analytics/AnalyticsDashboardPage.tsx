@@ -206,7 +206,7 @@ const AnalyticsReports = ({
               {AUDIENCE_LISTS.map(({ key, title, icon: Icon }) => (
                 <section key={key} className="min-w-0">
                   <h3 className="mt-0 mb-3 flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
-                    <Icon size={15} className="text-primary-soft" />
+                    <Icon size={15} className="text-primary" />
                     {title}
                   </h3>
                   <RankedBars

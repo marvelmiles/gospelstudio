@@ -14,7 +14,8 @@ vi.mock("./plausible", () => ({
   },
 }));
 
-const { analyticsKey, trackEvent } = await import("./trackEvent");
+const { analyticsKey, subscribeToTrackedEvents, trackEvent } =
+  await import("./trackEvent");
 const { endAllSessions, endSession, startSession } =
   await import("./analyticsSessions");
 
@@ -64,6 +65,29 @@ describe("trackEvent", () => {
     plausible.isActive = false;
     trackEvent("Studio Opened");
     expect(plausible.sent).toHaveLength(0);
+  });
+
+  it("tells listeners about events even while Plausible is off, once per occurrence", () => {
+    plausible.isActive = false;
+    const heard: string[] = [];
+    const stop = subscribeToTrackedEvents((event) => heard.push(event));
+    const key = analyticsKey("manuscript", "listened");
+    trackEvent("Manuscript Edited", { dedupeKey: key });
+    trackEvent("Manuscript Edited", { dedupeKey: key });
+    trackEvent("Bible Opened");
+    stop();
+    trackEvent("Studio Opened");
+    expect(heard).toEqual(["Manuscript Edited", "Bible Opened"]);
+    expect(plausible.sent).toHaveLength(0);
+  });
+
+  it("still sends to Plausible when a listener fails", () => {
+    const stop = subscribeToTrackedEvents(() => {
+      throw new Error("listener broke");
+    });
+    trackEvent("Bible Opened");
+    stop();
+    expect(sentNames()).toEqual(["Bible Opened"]);
   });
 
   it("never throws when sending fails", () => {

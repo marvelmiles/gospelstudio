@@ -266,7 +266,7 @@ const AudioRow = ({
     data-active={selected || undefined}
     className={cn(
       "group flex items-center gap-1.5 border-b border-border py-1 pr-1.5 pl-1",
-      selected ? "bg-primary/12" : "bg-transparent",
+      selected ? "bg-foreground/8" : "bg-transparent",
     )}
   >
     <button
@@ -280,7 +280,7 @@ const AudioRow = ({
         <span
           className={cn(
             "flex items-center gap-1.25 truncate text-[12.5px]",
-            selected ? "text-primary-soft" : "text-foreground",
+            selected ? "text-primary" : "text-foreground",
           )}
         >
           {label}
@@ -320,7 +320,7 @@ const RowButton = ({
     className={cn(
       "grid size-7 shrink-0 place-items-center rounded-lg border",
       active
-        ? "border-primary/40 bg-primary/16 text-primary-soft"
+        ? "border-primary bg-foreground/7 text-primary"
         : "border-transparent bg-transparent text-muted-foreground",
       className,
     )}

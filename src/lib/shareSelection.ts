@@ -6,7 +6,7 @@ import type { BackupSource } from "./backupPayload";
 import { placedMediaSource } from "./slideMedia";
 import { NO_AUDIO_ID } from "./media";
 
-type BackupCollection =
+export type BackupCollection =
   | "manuscripts"
   | "scriptures"
   | "media"

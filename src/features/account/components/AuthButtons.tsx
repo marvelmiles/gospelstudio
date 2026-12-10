@@ -30,24 +30,3 @@ export const AuthLinkButton = ({
     <Link to={to}>{children}</Link>
   </Button>
 );
-
-interface AuthActionButtonProps {
-  busy: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}
-
-export const AuthActionButton = ({
-  busy,
-  onClick,
-  children,
-}: AuthActionButtonProps) => (
-  <Button
-    variant="ghost"
-    className={`mt-2 ${AUTH_BUTTON_CLASS}`}
-    busy={busy}
-    onClick={onClick}
-  >
-    {children}
-  </Button>
-);

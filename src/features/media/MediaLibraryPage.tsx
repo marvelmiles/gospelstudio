@@ -28,6 +28,10 @@ import { SearchInput } from "@/components/shared/SearchInput";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { LazyMount } from "@/components/shared/LazyMount";
+import { ActionContextMenu } from "@/components/shared/ContextMenu";
+import type { MenuItem } from "@/components/shared/menuItem";
+import { saveOfflineMenuItem } from "../offline/offlineMenuItem";
+import { saveRecordsForOffline } from "../offline/saveForOffline";
 import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/IconButton";
@@ -248,6 +252,12 @@ const MediaLibraryPage = ({ kind }: { kind: MediaKind }) => {
               onToggleBackground: () => toggleBackground(item),
               onShare: () =>
                 sharing.open(recordsForMedia(shareSource, item.id), item.name),
+              onSaveOffline: () =>
+                void saveRecordsForOffline(
+                  recordsForMedia(shareSource, item.id),
+                  item.name,
+                  { kind: "media", itemId: item.id },
+                ),
               onDelete: () => setDeleting(item),
             };
             return layout === "grid" ? (
@@ -293,6 +303,7 @@ interface MediaCardProps {
   onPresent: (live: boolean) => void;
   onToggleBackground: () => void;
   onShare: () => void;
+  onSaveOffline: () => void;
   onDelete: () => void;
 }
 
@@ -323,41 +334,49 @@ const mediaDetails = (item: MediaItem): string[] => [
   `Last modified ${formatDate(item.updatedAt)}`,
 ];
 
-const MediaMenu = ({
+type MediaMenuProps = Pick<
+  MediaCardProps,
+  | "item"
+  | "isBackground"
+  | "onOpen"
+  | "onToggleBackground"
+  | "onShare"
+  | "onSaveOffline"
+>;
+
+const mediaMenuItems = ({
   item,
   isBackground,
   onOpen,
   onToggleBackground,
   onShare,
-}: Pick<
-  MediaCardProps,
-  "item" | "isBackground" | "onOpen" | "onToggleBackground" | "onShare"
->) => (
-  <MoreMenu
-    filled
-    size="sm"
-    items={[
-      { label: "Open in editor", icon: PenLine, onClick: onOpen },
-      {
-        label: "Share",
-        icon: Share2,
-        title: "Send this to another device on your WiFi",
-        onClick: onShare,
-      },
-      ...(item.kind === "image"
-        ? [
-            {
-              label: isBackground
-                ? "Remove from backgrounds"
-                : "Use as background",
-              icon: Wallpaper,
-              active: isBackground,
-              onClick: onToggleBackground,
-            },
-          ]
-        : []),
-    ]}
-  />
+  onSaveOffline,
+}: MediaMenuProps): MenuItem[] => [
+  { label: "Open in editor", icon: PenLine, onClick: onOpen },
+  {
+    label: "Share",
+    icon: Share2,
+    title: "Send this to another device on your WiFi",
+    onClick: onShare,
+  },
+  saveOfflineMenuItem(
+    onSaveOffline,
+    `Keep a copy of this ${item.kind} in this browser, ready to bring back without the internet`,
+  ),
+  ...(item.kind === "image"
+    ? [
+        {
+          label: isBackground ? "Remove from backgrounds" : "Use as background",
+          icon: Wallpaper,
+          active: isBackground,
+          onClick: onToggleBackground,
+        },
+      ]
+    : []),
+];
+
+const MediaMenu = (props: MediaMenuProps) => (
+  <MoreMenu filled size="sm" items={mediaMenuItems(props)} />
 );
 
 const MediaRow = ({
@@ -368,9 +387,20 @@ const MediaRow = ({
   onPresent,
   onToggleBackground,
   onShare,
+  onSaveOffline,
   onDelete,
 }: MediaCardProps) => (
   <LibraryListRow
+    menuItems={() =>
+      mediaMenuItems({
+        item,
+        isBackground,
+        onOpen,
+        onToggleBackground,
+        onShare,
+        onSaveOffline,
+      })
+    }
     cover={<MediaThumb item={item} />}
     title={item.name}
     details={mediaDetails(item)}
@@ -393,6 +423,7 @@ const MediaRow = ({
           onOpen={onOpen}
           onToggleBackground={onToggleBackground}
           onShare={onShare}
+          onSaveOffline={onSaveOffline}
         />
       </>
     }
@@ -407,40 +438,45 @@ const MediaCard = ({
   onPresent,
   onToggleBackground,
   onShare,
+  onSaveOffline,
   onDelete,
 }: MediaCardProps) => {
+  const menu = {
+    item,
+    isBackground,
+    onOpen,
+    onToggleBackground,
+    onShare,
+    onSaveOffline,
+  };
   return (
-    <div className={cardClassName} {...cardOpenProps(item.name, onOpen)}>
-      <div className={cardThumbClassName} title="Open editor">
-        <MediaThumb item={item} />
-      </div>
-      <div className={cardBodyClassName}>
-        <CardTitle title={item.name} />
-        <div className={cardSubClassName}>
-          {item.width && item.height ? `${item.width}×${item.height} · ` : ""}
-          {formatBytes(item.size || 0)}
+    <ActionContextMenu items={() => mediaMenuItems(menu)}>
+      <div className={cardClassName} {...cardOpenProps(item.name, onOpen)}>
+        <div className={cardThumbClassName} title="Open editor">
+          <MediaThumb item={item} />
         </div>
-        <CardActions>
-          <PresentMenu fill onPresent={({ live }) => onPresent(live)} />
-          <PinButton kind={item.kind} item={item} usedPins={usedPins} />
-          <IconButton
-            filled
-            danger
-            size="sm"
-            icon={Trash2}
-            title={`Delete ${item.kind}`}
-            onClick={onDelete}
-          />
-          <MediaMenu
-            item={item}
-            isBackground={isBackground}
-            onOpen={onOpen}
-            onToggleBackground={onToggleBackground}
-            onShare={onShare}
-          />
-        </CardActions>
+        <div className={cardBodyClassName}>
+          <CardTitle title={item.name} />
+          <div className={cardSubClassName}>
+            {item.width && item.height ? `${item.width}×${item.height} · ` : ""}
+            {formatBytes(item.size || 0)}
+          </div>
+          <CardActions>
+            <PresentMenu fill onPresent={({ live }) => onPresent(live)} />
+            <PinButton kind={item.kind} item={item} usedPins={usedPins} />
+            <IconButton
+              filled
+              danger
+              size="sm"
+              icon={Trash2}
+              title={`Delete ${item.kind}`}
+              onClick={onDelete}
+            />
+            <MediaMenu {...menu} />
+          </CardActions>
+        </div>
       </div>
-    </div>
+    </ActionContextMenu>
   );
 };
 

@@ -17,7 +17,7 @@ export const TransferProgress = ({ label }: TransferProgressProps) => {
       <div
         role="progressbar"
         aria-label={label}
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-primary/20"
+        className="mt-2 h-1.5 overflow-hidden rounded-full bg-foreground/8"
       >
         <div className="h-full w-2/5 rounded-full bg-primary motion-safe:animate-pulse" />
       </div>

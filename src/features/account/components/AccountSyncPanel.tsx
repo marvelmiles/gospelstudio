@@ -107,7 +107,7 @@ export const AccountSyncPanel = ({
           <ListChecks size={15} />
           Sync activity
           {itemCount > 0 && (
-            <span className="rounded-full bg-primary/14 px-1.75 py-px text-[11.5px] text-primary-soft tabular-nums">
+            <span className="rounded-full bg-foreground/8 px-1.75 py-px text-[11.5px] text-primary tabular-nums">
               {formatCount(itemCount)}
             </span>
           )}
@@ -115,7 +115,7 @@ export const AccountSyncPanel = ({
         {itemCount > 0 && (
           <Button
             variant="ghost"
-            className="enabled:hover:text-destructive"
+            className="enabled:hover:text-destructive-soft"
             onClick={() => setIsStopping(true)}
           >
             <CircleStop size={15} />

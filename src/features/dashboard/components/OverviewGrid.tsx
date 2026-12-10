@@ -6,8 +6,6 @@ import {
   Image as ImageIcon,
   Layers,
   Palette,
-  Plus,
-  Upload,
   Volume2,
 } from "lucide-react";
 import { useStore } from "../../../store/useStore";
@@ -24,9 +22,7 @@ export const OverviewGrid = ({ counts }: OverviewGridProps) => {
   const navigate = useNavigate();
   const openOverlay = useStore((s) => s.openOverlay);
 
-  const newManuscript = () => navigate(routes.newManuscript());
-
-  const tiles: DashboardTileProps[] = [
+  const stats: DashboardTileProps[] = [
     {
       icon: FileText,
       label: "Manuscripts",
@@ -83,33 +79,11 @@ export const OverviewGrid = ({ counts }: OverviewGridProps) => {
       title: "Open the sounds in the asset library",
       onClick: () => openOverlay("assets", overlayTarget("audio")),
     },
-    {
-      icon: Plus,
-      label: "New Manuscript",
-      sub: "Start a set",
-      primary: true,
-      title: "Create a new manuscript",
-      onClick: newManuscript,
-    },
-    {
-      icon: Palette,
-      label: "Manage Themes",
-      sub: "Fonts, colors",
-      title: "Open the themes page to edit fonts, colors and backgrounds",
-      onClick: () => navigate(routes.themes()),
-    },
-    {
-      icon: Upload,
-      label: "Upload Assets",
-      sub: "Media, sounds",
-      title: "Open the asset library to manage backgrounds and sounds",
-      onClick: () => openOverlay("assets"),
-    },
   ];
 
   return (
-    <div className="mb-6.5 grid grid-cols-1 gap-3.5 min-[300px]:grid-cols-2 min-[780px]:grid-cols-3 min-[1024px]:grid-cols-4 min-[1260px]:grid-cols-5">
-      {tiles.map((tile) => (
+    <div className="mb-6.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+      {stats.map((tile) => (
         <DashboardTile key={tile.label} {...tile} />
       ))}
     </div>

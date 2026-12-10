@@ -81,7 +81,7 @@ export const ResetSection = ({
           <div className="mb-4 flex gap-3 rounded-[11px] border border-destructive/30 bg-destructive/10 p-3.5">
             <AlertTriangle
               size={20}
-              className="mt-px shrink-0 text-destructive"
+              className="mt-px shrink-0 text-destructive-soft"
             />
             <div className="text-[13.5px] leading-[1.6] text-foreground">
               This permanently deletes{" "}

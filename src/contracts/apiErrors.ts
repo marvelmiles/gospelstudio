@@ -14,13 +14,19 @@ export const API_ERROR_CODES = {
   tokenRotated: "token_rotated",
   incorrectPassword: "incorrect_password",
   emailTaken: "email_taken",
-  invalidResetToken: "invalid_reset_token",
+  invalidCode: "invalid_code",
   emailUnavailable: "email_unavailable",
   recordTooLarge: "record_too_large",
   fileTooLarge: "file_too_large",
   storageFull: "storage_full",
   syncBusy: "sync_busy",
   serviceUnavailable: "service_unavailable",
+  planLimit: "plan_limit",
+  streamingTimeUsedUp: "streaming_time_used_up",
+  streamingUnavailable: "streaming_unavailable",
+  paymentsUnavailable: "payments_unavailable",
+  paymentProviderError: "payment_provider_error",
+  billingConflict: "billing_conflict",
 } as const;
 
 export type ApiErrorCode =

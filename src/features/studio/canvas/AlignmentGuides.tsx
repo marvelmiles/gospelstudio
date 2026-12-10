@@ -20,8 +20,8 @@ export const AlignmentGuides = () => {
           }
           className={
             guide.orientation === "vertical"
-              ? "absolute inset-y-0 bg-primary-soft"
-              : "absolute inset-x-0 bg-primary-soft"
+              ? "absolute inset-y-0 bg-primary"
+              : "absolute inset-x-0 bg-primary"
           }
         />
       ))}

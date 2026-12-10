@@ -17,7 +17,7 @@ export const QuickConnectFailure = ({
     role="alert"
     className="mx-auto flex max-w-110 flex-col items-center gap-3 py-2 text-center"
   >
-    <span className="grid size-12 place-items-center rounded-2xl bg-destructive/14 text-destructive">
+    <span className="grid size-12 place-items-center rounded-2xl bg-destructive/14 text-destructive-soft">
       <WifiOff size={22} />
     </span>
     <div>

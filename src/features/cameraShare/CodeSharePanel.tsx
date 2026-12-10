@@ -50,7 +50,7 @@ export const CodeSharePanel = ({
   const senderRef = useRef<SenderHandle | null>(null);
   const getSender = useCallback(() => senderRef.current, []);
   const camera = useSharingCamera(getSender);
-  const { stopCapture } = camera;
+  const { stopCapture, adoptSender } = camera;
   useBroadcastAnalytics({
     isLive: status === "live",
     hasFailed: status === "failed",
@@ -82,6 +82,7 @@ export const CodeSharePanel = ({
         onViewerLive: setIsViewerLive,
       });
       senderRef.current = sender;
+      adoptSender(sender);
       setReply(encodeSignal("answer", sender.reply));
     } catch {
       stopCapture();
@@ -176,6 +177,9 @@ export const CodeSharePanel = ({
         facing={camera.facing}
         hasMultipleCameras={camera.hasMultipleCameras}
         onFlip={() => void camera.flipCamera()}
+        zoom={camera.zoom}
+        zoomRange={camera.zoomRange}
+        onZoom={camera.setZoom}
         onStop={onBack}
       />
     </div>

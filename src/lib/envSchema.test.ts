@@ -1,22 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { parseEnvValues, renamedEnvFieldsIn } from "./envSchema";
 
-const FIREBASE = {
-  VITE_FIREBASE_API_KEY: "AIza-test-key",
-  VITE_FIREBASE_PROJECT_ID: "gospel-studio",
-  VITE_FIREBASE_APP_ID: "1:2:web:3",
-  VITE_FIREBASE_DATABASE_URL:
-    "https://gospel-studio-default-rtdb.firebaseio.com",
+const VALID = {
+  VITE_API_URL: "https://api.gospelstudio.app",
+  VITE_SUPPORT_EMAIL: "support@gospelstudio.app",
 };
 
 describe("environment variables", () => {
-  it("keeps the Firebase settings when another variable is invalid", () => {
+  it("keeps the valid settings when another variable is invalid", () => {
     const { values, invalidFields } = parseEnvValues({
-      ...FIREBASE,
+      ...VALID,
       VITE_PLAUSIBLE_DOMAIN: "localhost",
       VITE_RELAY_SERVER_URL: "not a url",
     });
-    expect(values).toMatchObject(FIREBASE);
+    expect(values).toMatchObject(VALID);
     expect(invalidFields).toEqual([
       "VITE_PLAUSIBLE_DOMAIN",
       "VITE_RELAY_SERVER_URL",
@@ -25,13 +22,13 @@ describe("environment variables", () => {
 
   it("treats empty values as not set rather than invalid", () => {
     const { values, invalidFields } = parseEnvValues({
-      ...FIREBASE,
+      ...VALID,
       VITE_RELAY_SERVER_URL: "",
       VITE_PLAUSIBLE_API_BASE_URL: "   ",
     });
     expect(invalidFields).toEqual([]);
     expect(values.VITE_RELAY_SERVER_URL).toBeUndefined();
-    expect(values.VITE_FIREBASE_API_KEY).toBe(FIREBASE.VITE_FIREBASE_API_KEY);
+    expect(values.VITE_API_URL).toBe(VALID.VITE_API_URL);
   });
 
   it("trims stray spaces around values", () => {

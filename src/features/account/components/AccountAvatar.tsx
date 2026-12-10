@@ -38,7 +38,7 @@ export const AccountAvatar = ({
     <span
       aria-hidden
       className={cn(
-        "relative grid shrink-0 place-items-center rounded-full bg-primary/20 font-bold text-primary-soft ring-1 ring-primary/35",
+        "relative grid shrink-0 place-items-center rounded-full bg-foreground/8 font-bold text-primary ring-1 ring-foreground/12",
         size === "lg" ? "size-10 text-[14px]" : "size-8 text-[12px]",
       )}
     >

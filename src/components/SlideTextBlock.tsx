@@ -151,7 +151,7 @@ export const SlideTextBlock = ({
                 outlined &&
                   "mx-[-0.6cqw] my-[-0.3cqw] px-[0.6cqw] py-[0.3cqw] outline-[0.25cqw] transition-[outline-color,background-color] duration-150",
                 selected
-                  ? "bg-primary/14 outline-primary"
+                  ? "bg-foreground/8 outline-primary"
                   : outlined && "outline-transparent outline-dashed",
               )}
             >

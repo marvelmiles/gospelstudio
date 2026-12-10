@@ -47,9 +47,9 @@ const InfoTrigger = ({
     aria-label={`About ${title.toLowerCase()}`}
     style={{ width: size + 8, height: size + 8 }}
     className={cn(
-      "inline-grid shrink-0 cursor-pointer place-items-center rounded-full align-middle tracking-normal normal-case transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      "inline-grid shrink-0 cursor-pointer place-items-center rounded-full align-middle tracking-normal normal-case transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
       open
-        ? "bg-primary/16 text-primary-soft"
+        ? "bg-foreground/7 text-primary"
         : "bg-transparent text-subtle-foreground",
     )}
     {...props}

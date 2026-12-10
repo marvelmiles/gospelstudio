@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
 import { ShareModal } from "../share/ShareModal";
 import { useShareTarget } from "../share/lib/useShareTarget";
+import { saveRecordsForOffline } from "../offline/saveForOffline";
 import { cardGridClassName } from "@/components/shared/InteractiveCard";
 import { LibrarySortSelect } from "@/components/shared/LibrarySortSelect";
 import { LayoutToggle } from "@/components/shared/LayoutToggle";
@@ -92,6 +93,11 @@ export const ManuscriptLibrary = () => {
         startPresent("manuscript", manuscript.id, 0, { live }),
       share: (manuscript) =>
         openShare(
+          [{ collection: "manuscripts", id: manuscript.id }],
+          manuscript.title,
+        ),
+      saveOffline: (manuscript) =>
+        void saveRecordsForOffline(
           [{ collection: "manuscripts", id: manuscript.id }],
           manuscript.title,
         ),

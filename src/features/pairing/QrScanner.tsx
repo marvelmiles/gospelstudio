@@ -34,12 +34,12 @@ export const QrScanner = ({
         aria-hidden
         className={cn(
           "absolute inset-[8%] overflow-hidden rounded-xl border-2 shadow-[0_0_0_100vmax_rgb(0_0_0/0.35)]",
-          isCameraReady ? "border-primary-soft" : "border-white/50",
+          isCameraReady ? "border-primary" : "border-white/50",
         )}
       >
         {isCameraReady && (
           <div className="pointer-events-none absolute inset-0 animate-scan-sweep motion-reduce:animation-duration-[6s]">
-            <div className="-mt-px h-0.5 bg-primary-soft shadow-[0_0_12px_3px_rgb(59_130_246/0.6)]" />
+            <div className="-mt-px h-0.5 bg-primary shadow-[0_0_12px_3px_rgb(59_130_246/0.6)]" />
           </div>
         )}
       </div>

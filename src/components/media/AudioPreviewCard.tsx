@@ -24,7 +24,7 @@ export const AudioPreviewCard = ({
     <div
       aria-hidden
       className={cn(
-        "grid place-items-center rounded-3xl bg-primary/14 text-primary-soft",
+        "grid place-items-center rounded-3xl bg-foreground/7 text-primary",
         compact ? "size-18" : "size-24",
       )}
     >

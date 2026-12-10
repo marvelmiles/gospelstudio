@@ -49,17 +49,13 @@ export const ShapeGrid = ({ value, onChoose }: ShapeGridProps) => (
           aria-checked={value ? isActive : undefined}
           onClick={() => onChoose(shape)}
           className={cn(
-            "flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
             isActive
-              ? "border-primary/60 bg-primary/14 text-foreground"
-              : "border-border bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground",
+              ? "border-primary bg-foreground/8 text-foreground"
+              : "border-border bg-background text-muted-foreground hover:border-primary hover:text-foreground",
           )}
         >
-          <span
-            className={cn(
-              isActive ? "text-primary-soft" : "text-primary-soft/80",
-            )}
-          >
+          <span className={cn(isActive ? "text-primary" : "text-primary")}>
             <ShapeIcon shape={shape} />
           </span>
           {SHAPES[shape].label}

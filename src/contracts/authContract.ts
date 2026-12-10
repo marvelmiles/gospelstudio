@@ -6,6 +6,7 @@ import {
   deviceNameSchema,
   emailSchema,
   newPasswordSchema,
+  verificationCodeSchema,
 } from "./accountContract";
 
 export const AUTH_PATHS = {
@@ -14,14 +15,16 @@ export const AUTH_PATHS = {
   refresh: "/v1/auth/refresh",
   signOut: "/v1/auth/sign-out",
   forgotPassword: "/v1/auth/password/forgot",
+  verifyResetCode: "/v1/auth/password/verify",
   resetPassword: "/v1/auth/password/reset",
 } as const;
 
+/* The page the reset email links to. It only carries the email (in the # fragment, so it never reaches server logs); the code is still typed in. */
 export const PASSWORD_RESET_APP_PATH = "/reset-password";
-export const PASSWORD_RESET_TOKEN_PARAM = "token";
+export const PASSWORD_RESET_EMAIL_PARAM = "email";
 
-export const passwordResetLink = (appOrigin: string, token: string): string =>
-  `${appOrigin}${PASSWORD_RESET_APP_PATH}#${PASSWORD_RESET_TOKEN_PARAM}=${token}`;
+export const passwordResetLink = (appOrigin: string, email: string): string =>
+  `${appOrigin}${PASSWORD_RESET_APP_PATH}#${PASSWORD_RESET_EMAIL_PARAM}=${encodeURIComponent(email)}`;
 
 export const refreshTokenSchema = z
   .string()
@@ -29,10 +32,6 @@ export const refreshTokenSchema = z
     /^[a-f0-9]{24}\.[A-Za-z0-9_-]{43}$/,
     "The session token is not valid.",
   );
-
-export const resetTokenSchema = z
-  .string()
-  .regex(/^[A-Za-z0-9_-]{43}$/, "This reset link is not valid.");
 
 export const signUpRequestSchema = z.object({
   churchName: churchNameSchema,
@@ -57,8 +56,12 @@ export const forgotPasswordRequestSchema = z.object({
   email: emailSchema,
 });
 
-export const resetPasswordRequestSchema = z.object({
-  token: resetTokenSchema,
+export const verifyResetCodeRequestSchema = z.object({
+  email: emailSchema,
+  code: verificationCodeSchema,
+});
+
+export const resetPasswordRequestSchema = verifyResetCodeRequestSchema.extend({
   password: newPasswordSchema,
 });
 

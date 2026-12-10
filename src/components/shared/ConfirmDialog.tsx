@@ -28,8 +28,8 @@ interface ConfirmDialogProps {
 }
 
 const TONE_STYLES: Record<ConfirmTone, string> = {
-  danger: "bg-destructive/14 text-destructive",
-  default: "bg-primary/14 text-primary-soft",
+  danger: "bg-destructive/14 text-destructive-soft",
+  default: "bg-foreground/7 text-primary",
 };
 
 export const ConfirmDialog = ({

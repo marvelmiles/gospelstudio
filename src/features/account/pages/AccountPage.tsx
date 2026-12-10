@@ -44,7 +44,7 @@ export const AccountPage = () => {
           <ChurchLogoSection account={account} />
           <ChurchNameSection account={account} />
           <EmailSection account={account} />
-          <PasswordSection />
+          <PasswordSection email={account.email} />
           <DevicesSection />
           <DeleteAccountSection />
         </div>

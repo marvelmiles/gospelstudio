@@ -6,7 +6,8 @@ const MIN_VIABLE_BYTES = 4 * MB;
 const SAFETY_BYTES = 2 * MB;
 export const APP_RESERVE_IDB = 8 * MB;
 
-const WARN_RATIO = 0.7;
+/** Past this share of the space GospelStudio may use, a warning shows and Save for offline turns off. */
+export const WARN_RATIO = 0.7;
 const CRITICAL_RATIO = 0.9;
 
 export interface StorageInfo {

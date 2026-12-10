@@ -22,7 +22,11 @@ export const StudioPreviewWindow = () => {
   const { shown, latestSceneName, isOutOfDate, hasOperator, update } =
     usePreviewFeed();
   const streams = useOpenerStreams();
-  const { isFullscreen, toggle: toggleFullscreen } = useProjectionFullscreen();
+  const {
+    isFullscreen,
+    isWaitingForClick,
+    toggle: toggleFullscreen,
+  } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
     enabled: true,
@@ -79,6 +83,7 @@ export const StudioPreviewWindow = () => {
 
       <ProjectionFullscreenButton
         isFullscreen={isFullscreen}
+        isWaitingForClick={isWaitingForClick}
         visible={isChromeVisible}
         onToggle={toggleFullscreen}
       />

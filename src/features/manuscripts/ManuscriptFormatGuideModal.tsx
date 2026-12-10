@@ -136,7 +136,7 @@ const GuideSection = ({
 );
 
 const Mark = ({ children }: { children: ReactNode }) => (
-  <code className="text-primary-soft">{children}</code>
+  <code className="text-primary">{children}</code>
 );
 
 const RegenerateWarning = () => (

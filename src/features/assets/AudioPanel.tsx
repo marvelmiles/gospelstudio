@@ -16,6 +16,8 @@ import { LibrarySortSelect } from "@/components/shared/LibrarySortSelect";
 import { MoreMenu } from "@/components/shared/MoreMenu";
 import { ShareModal } from "../share/ShareModal";
 import { useShareTarget } from "../share/lib/useShareTarget";
+import { saveOfflineMenuItem } from "../offline/offlineMenuItem";
+import { saveRecordsForOffline } from "../offline/saveForOffline";
 import { useOpenAssetEditor } from "./assetLibraryNavigation";
 import { LibraryAddList } from "./LibraryAddList";
 import { sortAssets } from "./assetSort";
@@ -113,6 +115,12 @@ const SoundsList = ({ attentionId, sort, onSort }: SoundsListProps) => {
             onShare={() =>
               sharing.open([{ collection: "audio", id: item.id }], item.name)
             }
+            onSaveOffline={() =>
+              void saveRecordsForOffline(
+                [{ collection: "audio", id: item.id }],
+                item.name,
+              )
+            }
             onRemove={() => void removeAudio(item.id)}
           />
         ))
@@ -133,6 +141,7 @@ interface AudioRowProps {
   attention: boolean;
   onEdit: () => void;
   onShare: () => void;
+  onSaveOffline: () => void;
   onRemove: () => void;
 }
 
@@ -141,6 +150,7 @@ const AudioRow = ({
   attention,
   onEdit,
   onShare,
+  onSaveOffline,
   onRemove,
 }: AudioRowProps) => {
   const url = useAssetUrl(item);
@@ -152,7 +162,7 @@ const AudioRow = ({
         attention && ATTENTION_CLASS,
       )}
     >
-      <div className="grid size-9.5 shrink-0 place-items-center rounded-[9px] bg-primary/14 text-primary-soft">
+      <div className="grid size-9.5 shrink-0 place-items-center rounded-[9px] bg-foreground/7 text-primary">
         {item.mediaId ? <Film size={17} /> : <Music size={17} />}
       </div>
       <div className="min-w-30 flex-1">
@@ -182,6 +192,7 @@ const AudioRow = ({
                 title: "Send this sound to another device on your WiFi",
                 onClick: onShare,
               },
+              saveOfflineMenuItem(onSaveOffline),
             ]}
           />
         </>

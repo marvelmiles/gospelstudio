@@ -1,4 +1,5 @@
 import { linkBroadcaster } from "../../pairing/lib/broadcasterLink";
+import { linkAccountCamera } from "../../pairing/lib/accountCameraLink";
 import { createReceiver } from "../../pairing/lib/receiverPeer";
 import type { PeerStatus } from "../../pairing/lib/peerStatus";
 import type { DeviceEntry } from "../../pairing/lib/signaling";
@@ -109,6 +110,29 @@ export const connectNearbyCamera = async (
   try {
     const link = await linkBroadcaster(
       { room: route.room, deviceId: route.device.id, viewerId: route.viewerId },
+      {
+        onStream: (stream) => updateEntry(entry, { stream }),
+        onStatus: (status) => updateEntry(entry, { status }),
+        onAudioShared: (audioShared) => updateEntry(entry, { audioShared }),
+        onRejected: () => updateEntry(entry, { status: "failed" }),
+      },
+    );
+    attach(entry, link);
+  } catch {
+    updateEntry(entry, { status: "failed" });
+  }
+};
+
+/* Another device signed in to the same account: no WiFi or code needed, the request goes through the account. */
+export const connectAccountCamera = async (
+  sourceId: string,
+  device: { sessionId: string; deviceName: string },
+): Promise<void> => {
+  const entry = openEntry(sourceId);
+  entry.deviceName = device.deviceName;
+  try {
+    const link = await linkAccountCamera(
+      { sessionId: device.sessionId },
       {
         onStream: (stream) => updateEntry(entry, { stream }),
         onStatus: (status) => updateEntry(entry, { status }),

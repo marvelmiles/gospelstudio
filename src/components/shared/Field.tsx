@@ -14,7 +14,7 @@ export const Field = ({ label, info, error, children }: FieldProps) => (
     <span
       className={cn(
         "mb-1.5 flex items-center gap-1 text-[11.5px] font-semibold tracking-[0.4px] uppercase",
-        error ? "text-destructive" : "text-subtle-foreground",
+        error ? "text-destructive-soft" : "text-subtle-foreground",
       )}
     >
       {label}
@@ -24,7 +24,7 @@ export const Field = ({ label, info, error, children }: FieldProps) => (
     {error && (
       <span
         role="alert"
-        className="mt-1.5 block text-[11.5px] leading-[1.45] text-destructive"
+        className="mt-1.5 block text-[11.5px] leading-[1.45] text-destructive-soft"
       >
         {error}
       </span>

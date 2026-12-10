@@ -34,7 +34,7 @@ export const IconButton = ({
     className={cn(
       filled && "text-muted-foreground",
       danger &&
-        "text-destructive enabled:hover:bg-destructive/16 enabled:hover:text-destructive",
+        "text-destructive-soft enabled:hover:bg-destructive/16 enabled:hover:text-destructive-soft",
       className,
     )}
     {...props}

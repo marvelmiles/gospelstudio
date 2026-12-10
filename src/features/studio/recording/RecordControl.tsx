@@ -1,5 +1,10 @@
-import { Circle, LoaderCircle, Pause, Play, Square } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Circle, LoaderCircle, LogIn, Pause, Play, Square } from "lucide-react";
 import { useStore } from "../../../store/useStore";
+import routes from "../../../routes";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { useAuthStore } from "../../account/session/authStore";
 import { useElapsedTime } from "../../../hooks/useElapsedTime";
 import { formatDuration } from "../../../lib/media";
 import { cn } from "../../../lib/utils";
@@ -26,26 +31,56 @@ export const RecordControl = () => {
   const productionName = useProductionStore(
     (state) => state.production?.name ?? "Studio",
   );
+  const isSignedIn = useAuthStore((state) => state.status === "signedIn");
+  const hasUnsavedRecording = useRecordingStore((state) =>
+    Boolean(state.finished),
+  );
   const pushToast = useStore((state) => state.pushToast);
+  const navigate = useNavigate();
+  const [isAskingToSignIn, setIsAskingToSignIn] = useState(false);
   if (!isRecordingSupported()) return null;
 
   const start = async () => {
-    if ((await startRecording(productionName)) === "failed")
+    const result = await startRecording(productionName);
+    if (result === "signed-out") setIsAskingToSignIn(true);
+    else if (result === "failed")
       pushToast("Recording could not start in this browser.", "error");
   };
 
   if (status === "idle" || status === "starting")
     return (
-      <Button
-        size="sm"
-        variant="secondary"
-        busy={status === "starting"}
-        onClick={() => void start()}
-        title="Record the live screen. Your browser asks what to record: pick the projector screen window."
-      >
-        <Circle className="fill-destructive text-destructive" />
-        Record
-      </Button>
+      <>
+        <Button
+          size="sm"
+          variant="secondary"
+          busy={status === "starting"}
+          disabled={hasUnsavedRecording}
+          onClick={() =>
+            isSignedIn ? void start() : setIsAskingToSignIn(true)
+          }
+          title={
+            isSignedIn
+              ? "Record the live screen. Your browser asks what to record: pick the projector screen window."
+              : "Sign in to record your broadcast"
+          }
+        >
+          <Circle className="fill-destructive text-destructive-soft" />
+          Record
+        </Button>
+        <ConfirmDialog
+          open={isAskingToSignIn}
+          tone="default"
+          icon={LogIn}
+          title="Sign in to record"
+          message="Recording a broadcast needs an account, so it can be saved to your Videos and reach your other devices. Signing in takes an email link or code."
+          confirmLabel="Sign in"
+          onConfirm={() => {
+            setIsAskingToSignIn(false);
+            navigate(routes.signIn(routes.studio()));
+          }}
+          onCancel={() => setIsAskingToSignIn(false)}
+        />
+      </>
     );
 
   if (status === "saving")
@@ -78,7 +113,7 @@ export const RecordControl = () => {
       />
       <IconButton
         icon={Square}
-        title="Stop and download the recording"
+        title="Stop recording, then save it to your account or download it"
         size="sm"
         onClick={stopRecording}
       />

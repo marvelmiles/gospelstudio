@@ -30,6 +30,8 @@ import { clearLiveProblem, useLiveStreamStore } from "../lib/liveStreamStore";
 import { DestinationForm } from "./DestinationForm";
 import { DestinationsSection } from "./DestinationsSection";
 import { LiveStatusPanel } from "./LiveStatusPanel";
+import { allowedLiveQuality } from "../lib/liveQuality";
+import { usePlanQualityCeiling } from "../lib/qualityCeiling";
 import { QualityPicker } from "./QualityPicker";
 import { SoundSettings } from "./SoundSettings";
 
@@ -114,6 +116,7 @@ const Overview = ({
 }) => {
   const phase = useLiveStreamStore((state) => state.phase);
   const quality = useLiveStreamSettings((state) => state.quality);
+  const ceiling = usePlanQualityCeiling();
 
   return (
     <>
@@ -135,6 +138,7 @@ const Overview = ({
         <QualityPicker
           value={quality}
           disabled={phase !== "idle"}
+          ceiling={ceiling}
           onChange={setLiveQuality}
         />
       </PropertySection>
@@ -152,13 +156,17 @@ const OverviewFooter = ({ onClose }: { onClose: () => void }) => {
   const phase = useLiveStreamStore((state) => state.phase);
   const destinations = useLiveStreamSettings((state) => state.destinations);
   const pushToast = useStore((state) => state.pushToast);
+  const ceiling = usePlanQualityCeiling();
   const [isConfirmingEnd, setIsConfirmingEnd] = useState(false);
   const chosen = enabledDestinations(destinations);
 
   const goLive = async () => {
     const result = await startLiveStream({
       destinations: chosen,
-      quality: useLiveStreamSettings.getState().quality,
+      quality: allowedLiveQuality(
+        useLiveStreamSettings.getState().quality,
+        ceiling,
+      ),
     });
     if (result === "started")
       pushToast(`You are live on ${listNames(chosen.map(destinationName))}.`);

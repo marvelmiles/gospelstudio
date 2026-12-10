@@ -39,11 +39,18 @@ const authorized = (session: CreatedSession): Record<string, string> => ({
   Authorization: `Bearer ${session.token}`,
 });
 
-export const createRelaySession = (relayUrl: string): Promise<CreatedSession> =>
+/* pass is the streaming pass from the API. A relay that enforces plans refuses a session without one. */
+export const createRelaySession = (
+  relayUrl: string,
+  pass: string | null,
+): Promise<CreatedSession> =>
   relayRequest(
     relayUrl,
     RELAY_PATHS.sessions,
-    { method: "POST" },
+    {
+      method: "POST",
+      headers: pass ? { Authorization: `Bearer ${pass}` } : undefined,
+    },
     createdSessionSchema,
   );
 

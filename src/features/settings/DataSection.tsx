@@ -173,7 +173,7 @@ export const DataSection = () => {
               }}
               className="flex flex-col gap-2 rounded-xl border border-border bg-secondary p-3.5 text-left"
             >
-              <div className="grid size-8.5 place-items-center rounded-[9px] bg-primary/14 text-primary-soft">
+              <div className="grid size-8.5 place-items-center rounded-[9px] bg-foreground/7 text-primary">
                 <option.icon size={17} />
               </div>
               <div className="text-[13.5px] font-semibold text-foreground">
@@ -188,7 +188,7 @@ export const DataSection = () => {
       )}
 
       {isMemoryFallback() && (
-        <p className="mt-3 mb-0 text-xs text-destructive opacity-85">
+        <p className="mt-3 mb-0 text-xs text-destructive-soft opacity-85">
           Memory-only storage: data won&apos;t survive a refresh.
         </p>
       )}

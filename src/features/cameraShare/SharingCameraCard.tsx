@@ -16,7 +16,10 @@ import { Button } from "@/components/ui/button";
 import { StageButton } from "@/components/shared/StageButton";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
 import type { FacingMode } from "../pairing/lib/cameras";
+import type { ZoomRange } from "../pairing/lib/cameraZoom";
 import { usePortraitVideo } from "./hooks/usePortraitVideo";
+import { ZoomControl } from "./ZoomControl";
+import { usePinchZoom } from "./hooks/usePinchZoom";
 
 interface SharingCameraCardProps {
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -28,6 +31,9 @@ interface SharingCameraCardProps {
   hasMultipleCameras: boolean;
   onFlip: () => void;
   onStop: () => void;
+  zoom: number;
+  zoomRange: ZoomRange | null;
+  onZoom: (zoom: number) => void;
 }
 
 const audioTitle = (isAudioOn: boolean): string =>
@@ -48,6 +54,9 @@ export const SharingCameraCard = ({
   hasMultipleCameras,
   onFlip,
   onStop,
+  zoom,
+  zoomRange,
+  onZoom,
 }: SharingCameraCardProps) => {
   const shellRef = useRef<HTMLDivElement>(null);
   const {
@@ -58,6 +67,7 @@ export const SharingCameraCard = ({
   const chrome = useAutoHideChrome({ enabled: isFullscreen });
   const isPortrait = usePortraitVideo(videoRef);
   const isFrontCamera = facing === "user";
+  const pinch = usePinchZoom(zoom, onZoom);
 
   return (
     <div
@@ -75,10 +85,19 @@ export const SharingCameraCard = ({
           <PanelTitle icon={Radio} title="Your camera" trailing={badge} />
         )}
         <div
-          onPointerDown={chrome.wake}
-          onPointerMove={chrome.wake}
+          onPointerDown={(event) => {
+            chrome.wake();
+            pinch.onPointerDown(event);
+          }}
+          onPointerMove={(event) => {
+            chrome.wake();
+            pinch.onPointerMove(event);
+          }}
+          onPointerUp={pinch.onPointerEnd}
+          onPointerCancel={pinch.onPointerEnd}
+          onPointerLeave={pinch.onPointerEnd}
           className={cn(
-            "relative overflow-hidden bg-stage",
+            "relative touch-none overflow-hidden bg-black",
             isFullscreen ? "min-h-0 flex-1" : "aspect-video rounded-xl",
           )}
         >
@@ -87,22 +106,28 @@ export const SharingCameraCard = ({
             autoPlay
             playsInline
             muted
-            className={cn(
-              "block size-full",
-              isFullscreen ? "object-contain" : "object-cover",
-            )}
+            className="block size-full object-contain"
           />
-          {isPortrait && (
-            <p
-              role="status"
-              className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] m-0 flex justify-center"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-stage-overlay-strong px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
-                <RotateCw size={13} aria-hidden />
-                Turn the phone sideways for a sharp, full picture
-              </span>
-            </p>
-          )}
+          <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
+            {isPortrait && (
+              <p role="status" className="m-0 flex justify-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-stage-overlay-strong px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
+                  <RotateCw size={13} aria-hidden />
+                  Turn the phone sideways to fill a wide screen
+                </span>
+              </p>
+            )}
+            {zoomRange && (
+              <div className="pointer-events-auto">
+                <ZoomControl
+                  zoom={zoom}
+                  range={zoomRange}
+                  onZoom={onZoom}
+                  onPicture
+                />
+              </div>
+            )}
+          </div>
           {isFullscreen && (
             <div
               onPointerEnter={() => chrome.onHoverChange(true)}

@@ -60,6 +60,7 @@ import {
 import { buildBackup } from "../../lib/backupPayload";
 import { clearStudioStorage } from "../../features/studio/lib/productionStorage";
 import { normalizeImportedProduction } from "../../features/studio/lib/productionNormalizer";
+import { loadOfflineSaves } from "../../features/offline/offlineSavesStore";
 import {
   allProductions,
   importProductions,
@@ -164,6 +165,7 @@ export const createDataSlice: SliceCreator<DataSlice> = (set, get) => ({
     });
 
     get().runCapabilityCheck();
+    await loadOfflineSaves();
     const storageInfo = await get().refreshStorage();
     if (storageInfo?.blocked) {
       get().pushAlert(BLOCK_MSG, "error", "storage-block");

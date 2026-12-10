@@ -1,5 +1,11 @@
 import type { MediaKind } from "./types";
 import { PASSWORD_RESET_APP_PATH } from "./contracts/authContract";
+import {
+  BILLING_APP_PATH,
+  BILLING_TERMS_SECTION,
+  PRICING_APP_PATH,
+  TERMS_APP_PATH,
+} from "./contracts/billingContract";
 
 export const NEW_MANUSCRIPT_ID = "new";
 export const NEXT_PAGE_PARAM = "next";
@@ -64,6 +70,11 @@ const forgotPassword = () => `${home()}forgot-password`;
 const resetPassword = () => PASSWORD_RESET_APP_PATH;
 const account = () => `${home()}account`;
 const syncActivity = () => `${account()}/sync`;
+const billing = () => BILLING_APP_PATH;
+const usage = () => `${account()}/usage`;
+const pricing = () => PRICING_APP_PATH;
+const terms = () => TERMS_APP_PATH;
+const billingTerms = () => `${terms()}#${BILLING_TERMS_SECTION}`;
 
 const admin = () => `${home()}admin`;
 const analytics = () => `${admin()}/analytics`;
@@ -104,6 +115,11 @@ const routes = {
   resetPassword,
   account,
   syncActivity,
+  billing,
+  usage,
+  pricing,
+  terms,
+  billingTerms,
   admin,
   analytics,
   presentWindow,

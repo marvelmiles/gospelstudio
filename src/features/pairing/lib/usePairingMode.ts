@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { signalingConfigured } from "../../../lib/signalingDb";
+import { signalingConfigured } from "../../../lib/signalingClient";
 
 export type PairingMode = "auto" | "manual";
 

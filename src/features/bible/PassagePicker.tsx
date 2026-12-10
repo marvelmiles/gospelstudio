@@ -228,7 +228,7 @@ const PassageGroups = ({
         >
           {loading && <Spinner size={16} />}
           {error && (
-            <span className="text-[12.5px] text-destructive">{error}</span>
+            <span className="text-[12.5px] text-destructive-soft">{error}</span>
           )}
           {!isUnavailable && (
             <span className="text-[13px] leading-[1.55] text-muted-foreground">
@@ -276,14 +276,14 @@ const ResultRow = ({
     className={cn(
       "block w-full border bg-background text-left disabled:cursor-not-allowed disabled:opacity-60",
       emphasis
-        ? "rounded-xl border-primary-soft px-3.5 py-3"
+        ? "rounded-xl border-primary px-3.5 py-3"
         : "rounded-[10px] border-border px-3 py-2.5",
     )}
   >
     <span className="mb-1 flex items-center gap-2">
       <span
         className={cn(
-          "min-w-0 truncate font-bold text-primary-soft",
+          "min-w-0 truncate font-bold text-primary",
           emphasis ? "text-[15px]" : "text-[12.5px]",
         )}
       >

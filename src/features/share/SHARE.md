@@ -154,22 +154,21 @@ front of the person doing it.
 | `lib/useStopSharePrompt.ts`     | The confirmation in front of every stop                              |
 | `lib/useIncomingShare.ts`       | Answering offers from the relay and from paired links, and importing |
 
-## What Firebase carries
+## What the API carries
 
-The same as for camera pairing, and no more: one offer and one answer per
-pair of devices, a few hundred bytes of text each, plus a presence row holding a
-device name and a timestamp. **The library itself never touches Firebase.** It
+The same as for camera pairing, and no more: one offer and one answer per pair
+of devices, a few KB of text each, plus the device name while it is listed in the
+room. Nothing is stored. **The library itself never touches the API.** It
 travels straight between the two devices over the WiFi, DTLS encrypted, using
-LAN-only ICE candidates. Both sides delete the handshake as soon as the link is
-up, and `onDisconnect().remove()` clears a device that closes or crashes.
+LAN-only ICE candidates. A device drops off the list as soon as its connection
+closes.
 
-Share lives under `signal/<room>/share`, inside the subtree the recommended
-rules in `../pairing/PAIRING.md` already open, so an
-existing deployment needs no rules change. Those rules include optional
-validation for this subtree.
+Share uses the `share` channel of the API's `/signal` namespace
+(`src/lib/signalingClient.ts`), next to the `camera` channel that camera
+pairing uses. See `../pairing/PAIRING.md`.
 
-Without Firebase settings, or without internet, none of this is used and
-devices pair by code instead.
+Without `VITE_API_URL`, or without internet, none of this is used and devices
+pair by code instead.
 
 ## Limits worth knowing
 

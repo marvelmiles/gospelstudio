@@ -67,7 +67,7 @@ export const IncomingShareDialog = ({
         }
       >
         <div className="flex items-start gap-3">
-          <span className="grid size-9.5 shrink-0 place-items-center rounded-[11px] bg-primary/14 text-primary-soft">
+          <span className="grid size-9.5 shrink-0 place-items-center rounded-[11px] bg-foreground/7 text-primary">
             <Inbox size={19} />
           </span>
           <div className="min-w-0 flex-1">

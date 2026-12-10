@@ -373,7 +373,7 @@ const InheritOption = ({ inherit, selected, onSelect }: InheritOptionProps) => (
     className={cn(
       "mb-2 flex w-full items-center gap-2.25 rounded-[10px] border px-2.5 py-2 text-left text-[12.5px] font-semibold",
       selected
-        ? "border-primary bg-primary/12 text-primary-soft"
+        ? "border-primary bg-foreground/7 text-primary"
         : "border-border bg-transparent text-foreground",
     )}
   >

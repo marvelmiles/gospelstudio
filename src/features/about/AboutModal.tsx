@@ -31,18 +31,21 @@ export const AboutModal = () => {
         <Heart size={14} /> Why {APP_NAME}
       </div>
       <p className="mt-2.5 text-sm leading-[1.7] text-foreground">
-        I started {APP_NAME} because of a real problem at my church. I was
-        handling the media, and the presentation software we used kept freezing
-        in the middle of services. Hymns, pictures, and videos would stutter
-        just when people needed them most. On top of that, most software
-        designed for this purpose requires a paid licence, installation, or an
-        internet connection. And the Wi-Fi in my church wasn't something I could
-        rely on when the first song started.
+        {APP_NAME} began in a church media room. Every Sunday the laptops there
+        ran several programs at once, one for lyrics, another for scripture,
+        others for the cameras and the broadcast, and over time the machines
+        slowed down under the load. Slides lagged, the picture stuttered, and
+        both the congregation and the people watching online saw every hiccup.
+        Keeping it all going also took an operator who really understood the
+        technology.
       </p>
       <p className="mt-2.5 text-sm leading-[1.7] text-muted-foreground">
-        So I made the one I wanted. Simple to set up and easy for any volunteer
-        to use. It runs in the browser, stores everything on the device, works
-        offline, and requires no installation.{" "}
+        {APP_NAME} was built to replace that stack with one light tool. Songs,
+        Bible verses, media, cameras, recording and live streaming all sit in
+        one place that opens in a browser, with nothing to install and no pile
+        of programs to juggle. It keeps working offline, runs smoothly on modest
+        laptops and even phones, and is simple enough for any volunteer to pick
+        up on a Sunday morning.
       </p>
 
       <SectionTitle>Frequently Asked Questions</SectionTitle>
@@ -69,7 +72,7 @@ export const AboutModal = () => {
           href="https://www.npmjs.com/package/holy-bible"
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-primary-soft"
+          className="font-semibold text-primary"
         >
           holy-bible
         </a>
@@ -97,7 +100,7 @@ const ContactUs = () => {
       </p>
       <a
         href={`mailto:${email}`}
-        className="inline-flex max-w-full items-center gap-2.25 rounded-[11px] bg-linear-140 from-primary-soft to-primary px-4 py-2.75 text-sm font-semibold text-white no-underline"
+        className="inline-flex max-w-full items-center gap-2.25 rounded-[11px] bg-primary px-4 py-2.75 text-sm font-semibold text-white no-underline"
       >
         <Mail size={16} className="shrink-0" />
         <span className="min-w-0 break-all">{email}</span>

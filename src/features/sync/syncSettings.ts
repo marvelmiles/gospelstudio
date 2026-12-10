@@ -8,11 +8,7 @@ import {
 import { uid } from "../../lib/id";
 import { clearStore } from "../../lib/storage";
 
-const SYNC_RESUME_REASONS = [
-  "joining",
-  "signed-out",
-  "offline",
-] as const;
+const SYNC_RESUME_REASONS = ["joining", "signed-out", "offline"] as const;
 
 export type SyncResumeReason = (typeof SYNC_RESUME_REASONS)[number];
 

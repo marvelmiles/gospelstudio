@@ -44,6 +44,8 @@ import { usePreviewTab } from "../hooks/usePreviewTab";
 import { LayoutDiagram } from "./LayoutDiagram";
 import { NameDialog } from "./NameDialog";
 import { TemplateGallery, type GalleryTarget } from "./TemplateGallery";
+import { saveOfflineMenuItem } from "../../offline/offlineMenuItem";
+import { saveSceneForOffline } from "../../offline/saveForOffline";
 
 const NO_SCENES: Scene[] = [];
 
@@ -56,6 +58,7 @@ export const SceneStrip = ({ className }: { className?: string }) => {
   const scenes = useProductionStore(
     (state) => state.production?.scenes ?? NO_SCENES,
   );
+  const productionId = useProductionStore((state) => state.production?.id);
   const previewSceneId = useProductionStore(
     (state) => state.production?.previewSceneId,
   );
@@ -110,6 +113,14 @@ export const SceneStrip = ({ className }: { className?: string }) => {
         icon: BookmarkPlus,
         onClick: () => setDialog({ kind: "layout", scene }),
       },
+      ...(productionId
+        ? [
+            saveOfflineMenuItem(
+              () => void saveSceneForOffline(productionId, scene.id),
+              "Keep a copy of this scene and what it shows in this browser, ready to bring back without the internet",
+            ),
+          ]
+        : []),
       { divider: true },
       {
         label: "Delete scene",
@@ -118,7 +129,7 @@ export const SceneStrip = ({ className }: { className?: string }) => {
         onClick: () => setDialog({ kind: "delete", scene }),
       },
     ],
-    [openPreviewTab],
+    [openPreviewTab, productionId],
   );
 
   return (
@@ -149,7 +160,7 @@ export const SceneStrip = ({ className }: { className?: string }) => {
                   type="button"
                   onClick={() => setGallery({ kind: "new" })}
                   title="Add a scene from a ready-made layout or start blank"
-                  className="flex size-full min-h-22 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-[12px] font-semibold text-muted-foreground transition-colors outline-none hover:border-primary/50 hover:bg-primary/6 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  className="flex size-full min-h-22 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-[12px] font-semibold text-muted-foreground transition-colors outline-none hover:border-primary hover:bg-foreground/8 hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring"
                 >
                   <Plus size={18} />
                   New scene
@@ -234,8 +245,8 @@ const SceneCard = memo(
             className={cn(
               "group relative rounded-xl border p-1.5 transition-colors",
               isPreview
-                ? "border-primary/60 bg-primary/12"
-                : "border-border bg-secondary hover:border-primary/30",
+                ? "border-primary bg-foreground/8"
+                : "border-border bg-secondary hover:border-primary",
               isLive && "ring-2 ring-destructive/70",
             )}
           >
@@ -246,7 +257,7 @@ const SceneCard = memo(
               onClick={() => showSceneInPreview(scene.id)}
               aria-pressed={isPreview}
               aria-label={`Scene ${number}: ${scene.name}${isLive ? ", on the live screen" : ""}. Click to prepare it, drag to reorder.`}
-              className="block w-full cursor-pointer rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="block w-full cursor-pointer rounded-lg text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
             >
               <LayoutDiagram
                 layers={scene.layers}

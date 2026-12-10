@@ -210,7 +210,7 @@ const UsageFrame = ({
         backTitle={`Back to ${edit.label}`}
         onBack={usage.back}
         leading={
-          <span className="inline-flex items-center gap-1.25 rounded-full border border-primary/30 bg-primary/12 py-1 pr-1.5 pl-2.25 text-[11.5px] font-semibold whitespace-nowrap text-primary-soft">
+          <span className="inline-flex items-center gap-1.25 rounded-full border border-primary bg-foreground/8 py-1 pr-1.5 pl-2.25 text-[11.5px] font-semibold whitespace-nowrap text-primary">
             Editing for {edit.label}
             <InfoTip title="Where changes go">
               {assetUsageNote(edit.label, kind)}

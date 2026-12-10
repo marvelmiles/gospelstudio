@@ -28,7 +28,7 @@ export const StorageGate = () => {
   return (
     <div className="fixed inset-0 z-600 grid place-items-center bg-scrim-strong p-5 backdrop-blur-[10px]">
       <div className="w-full max-w-120 rounded-[18px] border border-border bg-card/85 p-6.5 shadow-overlay backdrop-blur-sm">
-        <div className="mb-4 grid size-12 place-items-center rounded-[13px] bg-destructive/16 text-destructive">
+        <div className="mb-4 grid size-12 place-items-center rounded-[13px] bg-destructive/16 text-destructive-soft">
           <HardDrive size={24} />
         </div>
         <h2 className="mt-0 mb-2 text-[23px] font-semibold text-foreground">
@@ -47,7 +47,7 @@ export const StorageGate = () => {
           <div className="mb-4 flex gap-2.75 rounded-[11px] border border-destructive/30 bg-destructive/10 p-3.5">
             <AlertTriangle
               size={18}
-              className="mt-px shrink-0 text-destructive"
+              className="mt-px shrink-0 text-destructive-soft"
             />
             <div className="text-[13px] leading-[1.6] text-foreground">
               There still isn't enough space. Please update your browser to the

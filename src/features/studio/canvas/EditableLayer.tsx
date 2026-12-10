@@ -1,6 +1,8 @@
 import { memo, useRef, useState, type CSSProperties } from "react";
 import { Rnd, type HandleStyles, type RndDragEvent } from "react-rnd";
 import { cn } from "../../../lib/utils";
+import { ActionContextMenu } from "@/components/shared/ContextMenu";
+import type { MenuItem } from "@/components/shared/menuItem";
 import type { Layer, LayerFrame } from "../types/layer";
 import { MIN_LAYER_SIZE, frameOf } from "../lib/canvasCoordinates";
 import {
@@ -30,6 +32,7 @@ interface EditableLayerProps {
   isSelected: boolean;
   snapEnabled: boolean;
   snapTargets: (layerId: string) => LayerFrame[];
+  menuItems: (layer: Layer) => MenuItem[];
 }
 
 const pointerOf = (event: RndDragEvent): { x: number; y: number } => {
@@ -101,6 +104,7 @@ export const EditableLayer = memo(
     isSelected,
     snapEnabled,
     snapTargets,
+    menuItems,
   }: EditableLayerProps) => {
     const scale = useStageScale() || 1;
     const [draft, setDraft] = useState<LayerFrame | null>(null);
@@ -143,7 +147,7 @@ export const EditableLayer = memo(
           layer.locked && "pointer-events-none",
           isSelected
             ? "outline-primary outline-solid"
-            : "outline-transparent outline-dashed hover:outline-primary-soft/70",
+            : "outline-transparent outline-dashed hover:outline-primary",
         )}
         onMouseDown={() => selectLayer(layer.id)}
         onDragStart={(event) => {
@@ -211,8 +215,15 @@ export const EditableLayer = memo(
           commit(result?.frame ?? null);
         }}
       >
-        <LayerSurface layer={layer} />
-        {isSelected && <NameTag name={layer.name} scale={scale} />}
+        <ActionContextMenu
+          items={() => menuItems(layer)}
+          onOpen={() => selectLayer(layer.id)}
+        >
+          <div className="relative size-full">
+            <LayerSurface layer={layer} />
+            {isSelected && <NameTag name={layer.name} scale={scale} />}
+          </div>
+        </ActionContextMenu>
       </Rnd>
     );
   },

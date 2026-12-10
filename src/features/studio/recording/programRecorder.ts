@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { downloadBlob } from "../../../lib/download";
 import { useStore } from "../../../store/useStore";
+import { signedInAccount } from "../../account/session/authStore";
 import { toLandscapeTrack } from "../capture/landscapeTrack";
 import {
   acquireProgramCapture,
@@ -11,12 +12,21 @@ import {
 export type RecordingStatus =
   "idle" | "starting" | "recording" | "paused" | "saving";
 
-export type RecordingStart = "started" | "cancelled" | "failed";
+export type RecordingStart = "started" | "cancelled" | "failed" | "signed-out";
+
+/** A stopped recording waits here until the user saves it to their account, downloads it or discards it. */
+export interface FinishedRecording {
+  file: File;
+  title: string;
+  durationMs: number;
+  recordedAt: string;
+}
 
 interface RecordingState {
   status: RecordingStatus;
   elapsedMs: number;
   runningSince: number | null;
+  finished: FinishedRecording | null;
 }
 
 interface RecordingSession {
@@ -25,6 +35,8 @@ interface RecordingSession {
   videoTrack: MediaStreamTrack;
   chunks: Blob[];
   fileName: string;
+  title: string;
+  startedAt: Date;
 }
 
 const CHUNK_INTERVAL_MS = 1000;
@@ -39,13 +51,16 @@ const RECORDING_FORMATS = [
   { mimeType: "video/webm", extension: "webm" },
 ];
 
-const IDLE: RecordingState = {
+const IDLE: Omit<RecordingState, "finished"> = {
   status: "idle",
   elapsedMs: 0,
   runningSince: null,
 };
 
-export const useRecordingStore = create<RecordingState>()(() => IDLE);
+export const useRecordingStore = create<RecordingState>()(() => ({
+  ...IDLE,
+  finished: null,
+}));
 
 let session: RecordingSession | null = null;
 
@@ -78,22 +93,47 @@ const release = (finished: RecordingSession): void => {
   window.removeEventListener("beforeunload", warnBeforeLeaving);
 };
 
-const saveRecording = (finished: RecordingSession): void => {
-  const blob = new Blob(finished.chunks, { type: finished.recorder.mimeType });
-  if (blob.size > 0) {
-    downloadBlob(blob, finished.fileName);
-    useStore.getState().pushToast("The recording is in your downloads.");
-  }
+const recordedLength = (state: RecordingState): number =>
+  state.elapsedMs + (state.runningSince ? Date.now() - state.runningSince : 0);
+
+const holdRecording = (finished: RecordingSession): void => {
+  const durationMs = recordedLength(useRecordingStore.getState());
+  const type = finished.recorder.mimeType.split(";")[0] || "video/webm";
+  const file = new File(finished.chunks, finished.fileName, { type });
   release(finished);
   if (session === finished) session = null;
-  useRecordingStore.setState(IDLE);
+  useRecordingStore.setState({
+    ...IDLE,
+    finished:
+      file.size > 0
+        ? {
+            file,
+            title: `${finished.title}, ${finished.startedAt.toLocaleString()}`,
+            durationMs,
+            recordedAt: finished.startedAt.toISOString(),
+          }
+        : null,
+  });
+};
+
+export const downloadFinishedRecording = (): void => {
+  const { finished } = useRecordingStore.getState();
+  if (!finished) return;
+  downloadBlob(finished.file, finished.file.name);
+  useStore.getState().pushToast("The recording is in your downloads.");
+};
+
+export const clearFinishedRecording = (): void => {
+  useRecordingStore.setState({ finished: null });
 };
 
 export const startRecording = async (
   title: string,
 ): Promise<RecordingStart> => {
+  if (!signedInAccount()) return "signed-out";
   const format = isRecordingSupported() ? recordingFormat() : undefined;
-  if (!format || session) return "failed";
+  if (!format || session || useRecordingStore.getState().finished)
+    return "failed";
   useRecordingStore.setState({ ...IDLE, status: "starting" });
 
   const capture = await acquireProgramCapture();
@@ -111,19 +151,22 @@ export const startRecording = async (
       audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
     },
   );
+  const startedAt = new Date();
   const active: RecordingSession = {
     recorder,
     lease,
     videoTrack,
     chunks: [],
-    fileName: `${fileSlug(title)}-${fileStamp(new Date())}.${format.extension}`,
+    fileName: `${fileSlug(title)}-${fileStamp(startedAt)}.${format.extension}`,
+    title,
+    startedAt,
   };
   session = active;
 
   recorder.addEventListener("dataavailable", (event) => {
     if (event.data.size > 0) active.chunks.push(event.data);
   });
-  recorder.addEventListener("stop", () => saveRecording(active));
+  recorder.addEventListener("stop", () => holdRecording(active));
   lease.onEnded(stopRecording);
 
   window.addEventListener("beforeunload", warnBeforeLeaving);
@@ -156,6 +199,10 @@ export const resumeRecording = (): void => {
 
 export const stopRecording = (): void => {
   if (!session || session.recorder.state === "inactive") return;
-  useRecordingStore.setState({ status: "saving", runningSince: null });
+  useRecordingStore.setState((state) => ({
+    status: "saving",
+    elapsedMs: recordedLength(state),
+    runningSince: null,
+  }));
   session.recorder.stop();
 };

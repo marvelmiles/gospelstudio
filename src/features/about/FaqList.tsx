@@ -57,7 +57,7 @@ const FaqItem = ({ faq, open, onOpenChange }: FaqItemProps) => (
     <CollapsibleTrigger
       className={cn(
         "flex w-full items-center justify-between gap-3 border-none bg-transparent px-0.5 py-3.25 text-left text-sm font-semibold",
-        open ? "text-primary-soft" : "text-foreground",
+        open ? "text-primary" : "text-foreground",
       )}
     >
       {faq.question}

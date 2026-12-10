@@ -44,7 +44,7 @@ export const CanvasEmptyState = ({ sceneId }: { sceneId: string }) => {
               key={template.id}
               type="button"
               onClick={() => applyTemplate(sceneId, template.id)}
-              className="flex min-w-0 flex-col gap-1 rounded-lg border border-white/12 bg-card/90 p-1 text-left transition-colors outline-none hover:border-primary/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 @md:gap-1.5 @md:rounded-xl @md:p-1.75"
+              className="flex min-w-0 flex-col gap-1 rounded-lg border border-white/12 bg-card/90 p-1 text-left transition-colors outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring @md:gap-1.5 @md:rounded-xl @md:p-1.75"
             >
               <LayoutDiagram
                 layers={previews.get(template.id) ?? []}

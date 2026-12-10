@@ -5,19 +5,19 @@ import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-[13.5px] font-semibold whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-[13.5px] font-semibold whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "border-primary-soft/35 bg-primary text-primary-foreground shadow-cta enabled:hover:bg-primary/90",
+          "bg-primary text-primary-foreground enabled:hover:bg-primary/90",
         secondary:
-          "border-border bg-secondary text-secondary-foreground enabled:hover:bg-secondary/80 aria-pressed:border-primary/30 aria-pressed:bg-primary/16 aria-pressed:text-primary-soft data-[state=open]:border-primary/30 data-[state=open]:bg-primary/16 data-[state=open]:text-primary-soft",
+          "border-border bg-secondary text-secondary-foreground enabled:hover:bg-secondary/80 aria-pressed:border-primary aria-pressed:bg-foreground/8 aria-pressed:text-primary data-[state=open]:border-primary data-[state=open]:bg-foreground/8 data-[state=open]:text-primary",
         ghost:
-          "text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground aria-pressed:border-primary/30 aria-pressed:bg-primary/16 aria-pressed:text-primary-soft data-[state=open]:border-primary/30 data-[state=open]:bg-primary/16 data-[state=open]:text-primary-soft",
+          "text-muted-foreground enabled:hover:bg-accent enabled:hover:text-accent-foreground aria-pressed:border-primary aria-pressed:bg-foreground/8 aria-pressed:text-primary data-[state=open]:border-primary data-[state=open]:bg-foreground/8 data-[state=open]:text-primary",
         destructive:
-          "border-destructive/30 bg-destructive/14 text-destructive focus-visible:ring-destructive/40 enabled:hover:bg-destructive/22",
-        link: "text-primary-soft underline-offset-4 enabled:hover:underline",
+          "border-destructive/30 bg-destructive/14 text-destructive-soft focus-visible:ring-destructive/40 enabled:hover:bg-destructive/22",
+        link: "text-primary underline-offset-4 enabled:hover:underline",
       },
       size: {
         default: "h-9 px-3.5 has-[>svg]:px-3",

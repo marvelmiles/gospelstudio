@@ -27,7 +27,11 @@ export const PresentWindow = () => {
   const load = useStore((s) => s.load);
 
   const [state, setState] = useState<PresentState | null>(null);
-  const { isFullscreen, toggle: toggleFullscreen } = useProjectionFullscreen();
+  const {
+    isFullscreen,
+    isWaitingForClick,
+    toggle: toggleFullscreen,
+  } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
     enabled: isFullscreen,
@@ -105,6 +109,7 @@ export const PresentWindow = () => {
   const fullscreenButton = (
     <ProjectionFullscreenButton
       isFullscreen={isFullscreen}
+      isWaitingForClick={isWaitingForClick}
       visible={isChromeVisible}
       onToggle={toggleFullscreen}
     />

@@ -207,3 +207,32 @@ export const transferFiles = async (
   await uploadFiles(options);
   await downloadFiles(options);
 };
+
+/* Saving something for offline can't wait for the queue: files it needs that only the cloud has yet are fetched now. */
+export const fetchQueuedFilesNow = async (
+  fileIds: readonly string[],
+  onProgress?: (fraction: number) => void,
+): Promise<{ missing: number }> => {
+  let missing = 0;
+  for (const [index, fileId] of fileIds.entries()) {
+    onProgress?.(index / Math.max(1, fileIds.length));
+    if (await getFileBlob(fileId)) continue;
+    const entry = await readDownload(fileId);
+    if (!entry) continue;
+    try {
+      const blob = await downloadFile({
+        fileId: entry.id,
+        contentType: entry.contentType,
+        signal: new AbortController().signal,
+        onProgress: () => {},
+      });
+      await putFileBlob(entry.id, blob, UNTRACKED);
+      await finishDownload(entry);
+      await announceFilesArrived([entry.id]);
+    } catch {
+      missing += 1;
+    }
+  }
+  onProgress?.(1);
+  return { missing };
+};

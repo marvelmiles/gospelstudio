@@ -1,9 +1,14 @@
-import type { LibraryChanged } from "@/contracts/realtimeContract";
+import type {
+  IncomingCameraSignal,
+  LibraryChanged,
+} from "@/contracts/realtimeContract";
 
 interface RealtimeListeners {
   connected: () => void;
   libraryChanged: (change: LibraryChanged) => void;
   sessionsChanged: () => void;
+  billingChanged: () => void;
+  cameraSignal: (message: IncomingCameraSignal) => void;
 }
 
 type RealtimeEventName = keyof RealtimeListeners;
@@ -14,6 +19,8 @@ const listeners: {
   connected: new Set(),
   libraryChanged: new Set(),
   sessionsChanged: new Set(),
+  billingChanged: new Set(),
+  cameraSignal: new Set(),
 };
 
 export const onRealtime = <Name extends RealtimeEventName>(

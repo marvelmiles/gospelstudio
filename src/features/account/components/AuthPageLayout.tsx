@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { APP_ICON_PATH } from "../../../lib/appInfo";
 import { Panel } from "@/components/shared/Panel";
 import { OfflineNotice } from "./OfflineNotice";
 
@@ -15,12 +16,12 @@ interface AuthPageLayoutProps {
 
 const PageMark = ({ icon: Icon }: { icon?: LucideIcon }) =>
   Icon ? (
-    <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-primary/14 text-primary-soft">
+    <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-foreground/7 text-primary">
       <Icon size={22} aria-hidden />
     </span>
   ) : (
     <img
-      src="/favicon.svg"
+      src={APP_ICON_PATH}
       alt=""
       width={44}
       height={44}

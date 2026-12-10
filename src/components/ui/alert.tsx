@@ -11,7 +11,7 @@ const alertVariants = cva(
         destructive:
           "border-destructive/42 bg-destructive/15 text-destructive-foreground",
         warning: "border-warning/42 bg-warning/15 text-warning-foreground",
-        info: "border-info/42 bg-info/15 text-info-foreground",
+        info: "border-info bg-foreground/8 text-info-foreground",
       },
     },
     defaultVariants: {

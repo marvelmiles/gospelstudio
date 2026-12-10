@@ -6,12 +6,14 @@ import {
   Clapperboard,
   FileText,
   Film,
+  ScrollText,
   HelpCircle,
   Image as ImageIcon,
   Keyboard,
   LayoutDashboard,
   Palette,
   Settings,
+  Tags,
   Share2,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -24,6 +26,8 @@ export interface AppNavigationItem {
   description: string;
   icon: LucideIcon;
   path?: string;
+  /* Shown in the header bar itself; the rest wait in the More menu so the bar stays calm. */
+  primary: boolean;
   run: () => void;
 }
 
@@ -43,12 +47,14 @@ export const useAppNavigation = (): AppNavigation => {
       description: string,
       icon: LucideIcon,
       path: string,
+      primary = true,
     ): AppNavigationItem => ({
       id,
       label,
       description,
       icon,
       path,
+      primary,
       run: () => navigate(path),
     });
 
@@ -102,6 +108,7 @@ export const useAppNavigation = (): AppNavigation => {
           "Use this device as a Studio camera",
           Camera,
           routes.cameraShare(),
+          false,
         ),
         destination(
           "share",
@@ -109,6 +116,7 @@ export const useAppNavigation = (): AppNavigation => {
           "Send your library to a nearby device",
           Share2,
           routes.share(),
+          false,
         ),
       ],
       actions: [
@@ -117,6 +125,7 @@ export const useAppNavigation = (): AppNavigation => {
           label: "About & Help",
           description: "FAQs and how everything works",
           icon: HelpCircle,
+          primary: false,
           run: () => openOverlay("about"),
         },
         {
@@ -124,6 +133,7 @@ export const useAppNavigation = (): AppNavigation => {
           label: "Asset library",
           description: "Backgrounds, colors and sounds",
           icon: ImageIcon,
+          primary: false,
           run: () => openOverlay("assets"),
         },
         {
@@ -132,13 +142,33 @@ export const useAppNavigation = (): AppNavigation => {
           description: "Fonts, colors, backgrounds",
           icon: Palette,
           path: routes.themes(),
+          primary: false,
           run: () => navigate(routes.themes()),
+        },
+        {
+          id: "pricing",
+          label: "Plans & pricing",
+          description: "What each plan includes",
+          icon: Tags,
+          path: routes.pricing(),
+          primary: false,
+          run: () => navigate(routes.pricing()),
+        },
+        {
+          id: "terms",
+          label: "Terms and conditions",
+          description: "Billing, refunds and usage",
+          icon: ScrollText,
+          path: routes.terms(),
+          primary: false,
+          run: () => navigate(routes.terms()),
         },
         {
           id: "shortcuts",
           label: "Keyboard shortcuts",
           description: "Every key the studio listens for",
           icon: Keyboard,
+          primary: false,
           run: () => openOverlay("shortcuts"),
         },
         {
@@ -146,6 +176,7 @@ export const useAppNavigation = (): AppNavigation => {
           label: "Settings",
           description: "Playback, storage and backups",
           icon: Settings,
+          primary: false,
           run: () => openOverlay("settings"),
         },
       ],

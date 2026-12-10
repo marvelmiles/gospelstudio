@@ -129,7 +129,7 @@ export const NearbyDevices = ({ pairingId, onUseCode }: NearbyDevicesProps) => {
                 key={device.id}
                 className="flex items-center gap-3 rounded-xl border border-border bg-background px-3.5 py-3"
               >
-                <span className="grid size-9.5 shrink-0 place-items-center rounded-[10px] bg-secondary text-primary-soft">
+                <span className="grid size-9.5 shrink-0 place-items-center rounded-[10px] bg-secondary text-primary">
                   <Smartphone size={18} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -140,7 +140,7 @@ export const NearbyDevices = ({ pairingId, onUseCode }: NearbyDevicesProps) => {
                     <span
                       className={
                         hasFailed
-                          ? "block text-[12px] text-destructive"
+                          ? "block text-[12px] text-destructive-soft"
                           : "block text-[12px] text-muted-foreground"
                       }
                     >

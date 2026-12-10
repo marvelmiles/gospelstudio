@@ -19,6 +19,7 @@ import {
   startNewProduction,
 } from "../store/productionActions";
 import { NameDialog } from "../scenes/NameDialog";
+import { saveProductionForOffline } from "../../offline/saveForOffline";
 import { ProductionListItem } from "./ProductionListItem";
 
 type MenuDialog =
@@ -48,7 +49,7 @@ export const ProductionMenu = () => {
             className="max-w-64 min-w-0 gap-2 px-2.5"
             title="Switch, rename or create a production"
           >
-            <Clapperboard className="text-primary-soft" />
+            <Clapperboard className="text-primary" />
             <span className="min-w-0 truncate text-[14.5px] text-foreground">
               {production.name}
             </span>
@@ -81,6 +82,9 @@ export const ProductionMenu = () => {
                 )}
                 onDuplicate={closeListThen(
                   () => void duplicateProduction(entry.id),
+                )}
+                onSaveOffline={closeListThen(
+                  () => void saveProductionForOffline(entry.id, entry.name),
                 )}
                 onDelete={closeListThen(() =>
                   setDialog({ kind: "delete", production: entry }),

@@ -23,13 +23,13 @@ export const IconGrid = ({ value, onChoose }: IconGridProps) => (
           aria-checked={value ? isActive : undefined}
           onClick={() => onChoose(name)}
           className={cn(
-            "flex flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "flex flex-col items-center gap-1.5 rounded-xl border px-1 py-2.5 text-[11.5px] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
             isActive
-              ? "border-primary/60 bg-primary/14 text-foreground"
-              : "border-border bg-background text-muted-foreground hover:border-primary/45 hover:text-foreground",
+              ? "border-primary bg-foreground/8 text-foreground"
+              : "border-border bg-background text-muted-foreground hover:border-primary hover:text-foreground",
           )}
         >
-          <Icon aria-hidden size={24} className="text-primary-soft" />
+          <Icon aria-hidden size={24} className="text-primary" />
           <span className="w-full truncate text-center">{label}</span>
         </button>
       );

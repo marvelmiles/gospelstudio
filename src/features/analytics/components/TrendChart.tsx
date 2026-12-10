@@ -28,9 +28,9 @@ interface TrendSeries {
 }
 
 const PRIMARY_SERIES = {
-  strokeClassName: "stroke-primary-soft",
-  fillClassName: "fill-primary-soft",
-  swatchClassName: "bg-primary-soft",
+  strokeClassName: "stroke-primary",
+  fillClassName: "fill-primary",
+  swatchClassName: "bg-primary",
 };
 
 const SECONDARY_SERIES = {
@@ -211,7 +211,7 @@ const LinePlot = ({ points, series, granularity }: LinePlotProps) => {
           role="img"
           tabIndex={0}
           aria-label={`${series.map((entry) => entry.label).join(" and ")} over ${points.length} periods. Use the arrow keys to read each period, or show the table.`}
-          className="block touch-pan-y rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+          className="block touch-pan-y rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onPointerMove={(event) => setActiveIndex(indexAtPointer(event))}
           onPointerLeave={() => setActiveIndex(null)}
           onFocus={() => setActiveIndex((current) => current ?? lastIndex)}

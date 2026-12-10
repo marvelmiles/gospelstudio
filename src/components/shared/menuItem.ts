@@ -12,4 +12,4 @@ export interface MenuItem {
 }
 
 export const activeMenuItemClassName =
-  "bg-primary/12 text-primary-soft focus:bg-primary/20 focus:text-primary-soft [&_svg]:text-primary-soft!";
+  "bg-foreground/7 text-primary focus:bg-foreground/8 focus:text-primary [&_svg]:text-primary!";

@@ -1,4 +1,8 @@
+import { Link } from "react-router-dom";
+import { Clapperboard, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { usePageMeta } from "../../hooks/usePageMeta";
+import routes from "../../routes";
 import { pageClassName } from "@/components/shared/PageHeader";
 import { useDashboardData } from "./useDashboardData";
 import { GreetingHeader } from "./components/GreetingHeader";
@@ -29,6 +33,22 @@ export const Dashboard = () => {
         label={greeting.label}
         heading={greeting.heading}
         tag={greeting.tag}
+        actions={
+          <>
+            <Button variant="secondary" asChild>
+              <Link to={routes.studio()}>
+                <Clapperboard />
+                Studio
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to={routes.newManuscript()}>
+                <Plus />
+                New manuscript
+              </Link>
+            </Button>
+          </>
+        }
       />
 
       <OverviewGrid counts={counts} />

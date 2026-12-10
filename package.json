@@ -88,7 +88,6 @@
     "clsx": "^2.1.1",
     "escape-string-regexp": "^5.0.0",
     "fflate": "^0.8.3",
-    "firebase": "^12.16.0",
     "holy-bible": "^1.3.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^0.460.0",

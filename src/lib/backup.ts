@@ -49,11 +49,14 @@ export interface ExportResult {
   cancelled?: boolean;
 }
 
+type FileReader = (fileId: string) => Promise<Blob | null>;
+
 interface BackupZipOptions {
   payload: unknown;
   fileIds: string[];
   onChunk: (chunk: Uint8Array) => void | Promise<void>;
   onProgress?: (fraction: number) => void;
+  readFile?: FileReader;
 }
 
 const writeBackupZip = async ({
@@ -61,6 +64,7 @@ const writeBackupZip = async ({
   fileIds,
   onChunk,
   onProgress,
+  readFile = getFileBlob,
 }: BackupZipOptions): Promise<void> => {
   let writeQueue: Promise<void> = Promise.resolve();
   let zipError: Error | null = null;
@@ -78,7 +82,7 @@ const writeBackupZip = async ({
 
   let done = 0;
   for (const fileId of fileIds) {
-    const blob = await getFileBlob(fileId);
+    const blob = await readFile(fileId);
     done += 1;
     if (!blob) continue;
     const entry = new ZipPassThrough(entryNameFor(fileId));
@@ -106,6 +110,7 @@ export const packBackupZip = async (
   payload: unknown,
   fileIds: string[],
   onProgress?: (fraction: number) => void,
+  readFile?: FileReader,
 ): Promise<Blob> => {
   const chunks: Uint8Array[] = [];
   await writeBackupZip({
@@ -115,16 +120,26 @@ export const packBackupZip = async (
       chunks.push(chunk);
     },
     onProgress,
+    readFile,
   });
   return new Blob(chunks as BlobPart[], { type: "application/zip" });
+};
+
+const backupFileName = (label = "backup"): string => {
+  const slug = label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+  return `gospelstudio-${slug || "backup"}-${new Date().toISOString().slice(0, 10)}.zip`;
 };
 
 export const exportBackup = async (
   payload: unknown,
   fileIds: string[],
   onProgress?: (fraction: number) => void,
+  suggestedName = backupFileName(),
 ): Promise<ExportResult> => {
-  const suggestedName = `gospelstudio-backup-${new Date().toISOString().slice(0, 10)}.zip`;
   const picker = getSavePicker();
   let sink: WritableSink | null = null;
   const fallbackChunks: Uint8Array[] = [];

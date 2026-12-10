@@ -14,8 +14,8 @@ export const SyncStatusSummary = () => {
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-xl",
           phase === "error"
-            ? "bg-destructive/14 text-destructive"
-            : "bg-primary/14 text-primary-soft",
+            ? "bg-destructive/14 text-destructive-soft"
+            : "bg-foreground/7 text-primary",
         )}
       >
         <StatusIcon

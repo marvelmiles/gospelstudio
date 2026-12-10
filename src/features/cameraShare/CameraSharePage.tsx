@@ -13,6 +13,8 @@ import {
   type CameraLinkRequest,
 } from "../pairing/lib/cameraLink";
 import { CameraShareLobby } from "./CameraShareLobby";
+import { AccountSharePanel } from "./AccountSharePanel";
+import { useAccountCameraStore } from "./lib/accountCameraRequests";
 
 const SUBTITLE = "Use this device as a live camera in the Studio.";
 const PHONE_QR_SIZE = 200;
@@ -25,6 +27,7 @@ export const CameraSharePage = () => {
   const navigate = useNavigate();
   const [link] = useState(() => readCameraLink(new URL(window.location.href)));
   const [isSharing, setIsSharing] = useState(() => isLinked(link));
+  const accountRequest = useAccountCameraStore((state) => state.accepted);
 
   useEffect(() => {
     if (isLinked(link)) navigate(routes.cameraShare(), { replace: true });
@@ -35,6 +38,12 @@ export const CameraSharePage = () => {
       <PageHeader title="Share a camera" subtitle={SUBTITLE} />
       {!window.isSecureContext ? (
         <SecureConnectionNotice />
+      ) : accountRequest ? (
+        <AccountSharePanel
+          key={accountRequest.callId}
+          request={accountRequest}
+          onStopped={() => setIsSharing(false)}
+        />
       ) : isSharing ? (
         <CameraShareLobby link={link} onStop={() => setIsSharing(false)} />
       ) : (
@@ -47,7 +56,7 @@ export const CameraSharePage = () => {
 const ShareIntro = ({ onStart }: { onStart: () => void }) => (
   <div className="mx-auto grid max-w-190 gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
     <Panel className="flex h-full flex-col items-center justify-center gap-3 py-8 text-center">
-      <span className="grid size-13 place-items-center rounded-2xl bg-primary/14 text-primary-soft">
+      <span className="grid size-13 place-items-center rounded-2xl bg-foreground/7 text-primary">
         <Camera size={24} />
       </span>
       <h2 className="m-0 text-lg font-semibold text-foreground">
@@ -81,7 +90,7 @@ const ShareIntro = ({ onStart }: { onStart: () => void }) => (
 
 const SecureConnectionNotice = () => (
   <div className="mx-auto mt-10 max-w-140 rounded-2xl border border-border bg-secondary p-6 text-center">
-    <ShieldAlert size={30} className="mx-auto mb-3 text-destructive" />
+    <ShieldAlert size={30} className="mx-auto mb-3 text-destructive-soft" />
     <div className="mb-2 text-lg font-semibold text-foreground">
       Sharing a camera needs a secure connection
     </div>

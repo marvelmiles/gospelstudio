@@ -52,14 +52,13 @@ describe("user problems", () => {
     expect(
       userProblemOf(
         requestError(
-          "invalid_reset_token",
-          "This reset link has expired or was already used. Ask for a new one.",
+          "invalid_code",
+          "This code has expired or was already used. Ask for a new one.",
           400,
         ),
       ),
     ).toEqual({
-      message:
-        "This reset link has expired or was already used. Ask for a new one.",
+      message: "This code has expired or was already used. Ask for a new one.",
       suggestSupport: false,
     });
   });

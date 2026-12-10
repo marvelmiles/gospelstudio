@@ -37,8 +37,8 @@ export const SyncActivityRow = memo(
             className={cn(
               "grid size-9 shrink-0 place-items-center rounded-xl",
               item.status === "failed"
-                ? "bg-destructive/14 text-destructive"
-                : "bg-primary/14 text-primary-soft",
+                ? "bg-destructive/14 text-destructive-soft"
+                : "bg-foreground/7 text-primary",
               isPaused && "opacity-60",
             )}
           >
@@ -58,7 +58,7 @@ export const SyncActivityRow = memo(
               <TransferProgress label={transferLabel} />
             )}
             {item.status === "failed" && item.failure && (
-              <p className="m-0 mt-1 text-[12.5px] leading-snug text-destructive">
+              <p className="m-0 mt-1 text-[12.5px] leading-snug text-destructive-soft">
                 {item.failure.message}
               </p>
             )}
@@ -102,7 +102,7 @@ export const SyncActivityRow = memo(
             size="sm"
             variant="ghost"
             aria-label={`Stop syncing ${title}`}
-            className="enabled:hover:text-destructive"
+            className="enabled:hover:text-destructive-soft"
             onClick={() => actions.stop(item)}
           >
             <CircleStop />

@@ -1,10 +1,6 @@
 import { z } from "zod";
 
 const ENV_FIELDS = {
-  VITE_FIREBASE_API_KEY: z.string().min(1),
-  VITE_FIREBASE_PROJECT_ID: z.string().min(1),
-  VITE_FIREBASE_APP_ID: z.string().min(1),
-  VITE_FIREBASE_DATABASE_URL: z.string().url(),
   VITE_PLAUSIBLE_DOMAIN: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/i),
   VITE_PLAUSIBLE_API_BASE_URL: z.string().url(),
   VITE_RELAY_SERVER_URL: z

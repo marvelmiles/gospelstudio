@@ -236,7 +236,7 @@ const EntryButton = memo(
       <button
         type="button"
         onClick={() => onChoose(entry)}
-        className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-1.5 text-left transition-colors hover:border-primary/45"
+        className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-1.5 text-left transition-colors hover:border-primary"
       >
         <span className="relative block aspect-video w-full overflow-hidden rounded-lg bg-thumbnail">
           <LazyMount>{entry.preview}</LazyMount>
@@ -256,9 +256,9 @@ const EntryButton = memo(
       <button
         type="button"
         onClick={() => onChoose(entry)}
-        className="flex w-full items-center gap-2.75 rounded-[11px] border border-border bg-background px-3 py-2.5 text-left transition-colors hover:border-primary/45"
+        className="flex w-full items-center gap-2.75 rounded-[11px] border border-border bg-background px-3 py-2.5 text-left transition-colors hover:border-primary"
       >
-        <Icon size={16} className="shrink-0 text-primary-soft" />
+        <Icon size={16} className="shrink-0 text-primary" />
         <span className="min-w-0">
           <span className="block truncate text-[13.5px] font-semibold text-foreground">
             {entry.name}
