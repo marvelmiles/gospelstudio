@@ -4,7 +4,7 @@ import {
   EXTRA_TIME,
   STREAM_QUALITIES,
   STREAM_QUALITY_LABELS,
-  TEST_PRICE_CENTS,
+  TEST_PRICE_NAIRA,
   extraTimeChoiceFieldsSchema,
   extraTimeChoiceSchema,
   extraTimeNairaOf,
@@ -128,7 +128,7 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
 
   const total = rate
     ? testPrice
-      ? nairaOf(TEST_PRICE_CENTS, rate)
+      ? TEST_PRICE_NAIRA
       : extraTimeNairaOf(choice, rate.nairaPerDollar)
     : null;
   const perOutputHour = (quality: StreamQuality) =>
@@ -280,7 +280,7 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
             />
             <br />
             {testPrice ? (
-              "Test price for this choice."
+              `Test price: ${formatNaira(TEST_PRICE_NAIRA)} for this choice.`
             ) : (
               <>
                 Minimum{" "}
@@ -306,7 +306,7 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
         {testPricesAvailable && (
           <div className="rounded-xl border border-dashed border-warning/50 bg-warning/5 px-3">
             <SwitchField
-              label="Testing only: pay the test price for this choice"
+              label={`Testing only: pay ${formatNaira(TEST_PRICE_NAIRA)} for this choice`}
               checked={testPriceChosen}
               onChange={setTestPrice}
             />

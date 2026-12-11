@@ -79,6 +79,8 @@ describe("formatting", () => {
     };
     expect(planNairaOf("church", "month", rate)).toBe(9000);
     expect(planNairaOf("church", "year", rate)).toBe(96_000);
+    expect(planNairaOf("test", "month", rate)).toBe(100);
+    expect(planNairaOf("test", "year", rate)).toBe(100);
     expect(planNairaOf("church", "year", rate)).toBeLessThan(
       planNairaOf("church", "month", rate) * 12,
     );

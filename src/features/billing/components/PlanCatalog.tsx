@@ -14,7 +14,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "../../../lib/utils";
 import type { PricingRate } from "../hooks/useExchangeRate";
-import { formatSize, nairaOf } from "../lib/billingFormat";
+import { formatSize, planNairaOf } from "../lib/billingFormat";
 import { NairaAmount } from "./NairaAmount";
 
 interface IntervalToggleProps {
@@ -92,11 +92,18 @@ const PlanCard = ({
 }: PlanCardProps) => {
   const price = plan.prices[interval];
   const { rate } = pricing;
-  const naira = price === 0 ? 0 : rate ? nairaOf(price, rate) : null;
-  /* Twelve monthly payments less the yearly price. */
+  const paidPlan = plan.id === "free" ? null : plan.id;
+  const naira =
+    price === 0
+      ? 0
+      : rate && paidPlan
+        ? planNairaOf(paidPlan, interval, rate)
+        : null;
+  /* Twelve monthly payments less the yearly price; the test plan has none. */
   const yearlySaving =
-    interval === "year" && price > 0 && rate
-      ? nairaOf(plan.prices.month, rate) * 12 - nairaOf(price, rate)
+    interval === "year" && paidPlan && !isTestPlan(paidPlan) && rate
+      ? planNairaOf(paidPlan, "month", rate) * 12 -
+        planNairaOf(paidPlan, "year", rate)
       : null;
   return (
     <article

@@ -57,7 +57,7 @@ export const yearlyPriceOf = (monthlyCents: number): number =>
 const MEGABYTE = 1024 * 1024;
 export const SECONDS_PER_HOUR = 3600;
 
-/* "test" is the $1 test plan: see TEST PRICES below. */
+/* "test" is the 100 naira test plan: see TEST PRICES below. */
 export const PLAN_IDS = [
   "free",
   "church",
@@ -79,7 +79,7 @@ export type PaidPlanId = z.infer<typeof paidPlanIdSchema>;
 
 export const TRIAL_PLAN: PaidPlanId = "church";
 
-/* TEST PRICES: a $1 plan and $1 extra time, for checking real payments end to end. The API only offers them when BILLING_TEST_PRICES=true. To remove them, delete "test" from PLAN_IDS and PAID_PLAN_IDS, its PLANS entry, this block, and the testPrice and testPricesAvailable fields. */
+/* TEST PRICES: a plan and extra time at TEST_PRICE_NAIRA (100 naira), for checking real payments end to end. The API only offers them when BILLING_TEST_PRICES=true. To remove them, delete "test" from PLAN_IDS and PAID_PLAN_IDS, its PLANS entry, this block, TEST_PRICE_NAIRA, and the testPrice and testPricesAvailable fields. */
 export const TEST_PLAN_ID = "test" satisfies PaidPlanId;
 export const TEST_PRICE_CENTS = 100;
 export const isTestPlan = (plan: PlanId): boolean => plan === TEST_PLAN_ID;
@@ -356,6 +356,19 @@ export const nairaPriceOf = (
   nairaPerDollar: number,
 ): number => Math.ceil(Math.round(usdCents * nairaPerDollar) / 100 - 1e-9);
 
+/* TEST PRICES: the test plan, monthly or yearly, and test extra time cost this much, whatever the rate. */
+export const TEST_PRICE_NAIRA = 100;
+
+/* A plan's price in whole naira at a pricing rate. */
+export const planNairaPriceOf = (
+  plan: PaidPlanId,
+  interval: BillingInterval,
+  nairaPerDollar: number,
+): number =>
+  isTestPlan(plan)
+    ? TEST_PRICE_NAIRA
+    : nairaPriceOf(PLANS[plan].prices[interval], nairaPerDollar);
+
 /* Extra time in whole naira: the naira price of one output-hour times the output-hours, never below the smallest purchase. Pricing each output-hour first keeps "10 output-hours at N" adding up on screen. */
 export const extraTimeNairaOf = (
   choice: Pick<ExtraTimeChoice, "hours" | "liveOutputsAtOnce" | "quality">,
@@ -483,7 +496,7 @@ export const billingOverviewSchema = z.object({
   card: savedCardSchema.nullable().default(null),
   /* False when this server has no payment provider set up, so checkout is off. */
   paymentsAvailable: z.boolean(),
-  /* TEST PRICES: true when this server offers the $1 test plan and $1 extra time. */
+  /* TEST PRICES: true when this server offers the test plan and extra time at 100 naira. */
   testPricesAvailable: z.boolean().default(false),
   termsVersion: z.string(),
   termsAcceptedVersion: z.string().nullable(),
@@ -516,7 +529,7 @@ export const extraTimeCheckoutRequestSchema = z
   .object({
     choice: extraTimeChoiceFieldsSchema,
     acceptTerms: acceptTermsSchema,
-    /* TEST PRICES: pay $1 for this choice. Refused unless the server offers test prices. */
+    /* TEST PRICES: pay 100 naira for this choice. Refused unless the server offers test prices. */
     testPrice: z.boolean().optional(),
   })
   .superRefine((request, context) => {

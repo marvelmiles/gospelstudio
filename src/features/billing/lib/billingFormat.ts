@@ -2,6 +2,7 @@ import {
   PLANS,
   formatNaira,
   nairaPriceOf,
+  planNairaPriceOf,
   type BillingInterval,
   type ExchangeRate,
   type BillingOverview,
@@ -43,7 +44,7 @@ export const planNairaOf = (
   plan: PaidPlanId,
   interval: BillingInterval,
   rate: ExchangeRate,
-): number => nairaOf(PLANS[plan].prices[interval], rate);
+): number => planNairaPriceOf(plan, interval, rate.nairaPerDollar);
 
 /* "\u20a69,502/month", from an amount in kobo. */
 export const perIntervalLabel = (
