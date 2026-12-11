@@ -8,9 +8,9 @@ import {
   TRIAL_DAYS,
   TRIAL_PLAN,
   PLAN_END_REMINDER_DAYS,
+  PRICE_NOTICE_DAYS,
   TRIAL_REMINDER_DAYS,
   YEARLY_DISCOUNT_PERCENT,
-  formatUsd,
 } from "@/contracts/billingContract";
 import { pageClassName } from "@/components/shared/PageHeader";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
@@ -41,13 +41,25 @@ const SECTIONS: Section[] = [
     body: (
       <>
         <p>
-          Plans and extra streaming time are paid by card, in US dollars,
-          through Bachs, our payment provider. We never see or store your full
-          card number. Your bank may charge its own fee for paying in dollars.
+          Payments go through Paystack, our payment provider. We never see or
+          store your full card number.
         </p>
         <p>
-          Plans renew automatically every month or year until you cancel. Each
-          renewal is charged to your card at the start of the new period.
+          <strong>All prices are in naira.</strong> Checkout shows the exact
+          amount before you pay. Your plan renews at the price you paid when it
+          started, unless we tell you about a change first: see{" "}
+          <a href="#price-changes">Price changes</a>.
+        </p>
+        <p>
+          Cards from outside Nigeria are charged in naira, and your bank
+          converts the amount to your currency. Your bank may charge its own fee
+          for that.
+        </p>
+        <p>
+          Plans are paid by card. Extra streaming time can also be paid by bank
+          transfer, USSD or bank account. Plans renew automatically every month
+          or year until you cancel, and each renewal is charged to the card used
+          for your last plan payment at the start of the new period.
         </p>
         <p>
           A period runs to the same date in the next month or year. A monthly
@@ -66,6 +78,41 @@ const SECTIONS: Section[] = [
           Every payment shows on the Billing page as an invoice you can download
           as a PDF.
         </p>
+      </>
+    ),
+  },
+  {
+    id: "price-changes",
+    title: "Price changes",
+    body: (
+      <>
+        <p>
+          <strong>
+            Our prices are fixed, but they may go up if the naira weakens
+            against other currencies.
+          </strong>
+        </p>
+        <ul>
+          <li>
+            If your plan&apos;s price goes up, we email you at least{" "}
+            {PRICE_NOTICE_DAYS.month} days before a monthly renewal, or{" "}
+            {PRICE_NOTICE_DAYS.year} days before a yearly one. The new price
+            applies from that renewal. You can cancel before then and keep your
+            plan until the end of the period you paid for.
+          </li>
+          <li>
+            If a rise comes too close to your renewal for that notice, the
+            renewal stays at your current price, and the new price applies from
+            the one after.
+          </li>
+          <li>
+            If prices come down, your next renewal is charged the lower price.
+          </li>
+          <li>
+            New plans, upgrades and extra time are charged at the price shown on
+            the day you pay.
+          </li>
+        </ul>
       </>
     ),
   },
@@ -92,7 +139,8 @@ const SECTIONS: Section[] = [
         </ul>
         <p>
           If you think a charge is a mistake, for example you were charged
-          twice, contact us.
+          twice, contact us. If a payment is refunded or reversed, for example
+          after a card dispute, what it paid for ends at once.
         </p>
       </>
     ),
@@ -104,12 +152,12 @@ const SECTIONS: Section[] = [
       <>
         <p>
           Plans, prices and limits are on the{" "}
-          <Link to={routes.pricing()}>pricing page</Link>. We email you at least
-          30 days before a price change applies to your renewal.
+          <Link to={routes.pricing()}>pricing page</Link>, which always shows
+          today&apos;s prices.
         </p>
         <p>
-          Yearly billing costs {YEARLY_DISCOUNT_PERCENT}% less than twelve
-          monthly payments, rounded down to the whole dollar.
+          Yearly billing costs about {YEARLY_DISCOUNT_PERCENT}% less than twelve
+          monthly payments. Prices are rounded up to the whole naira.
         </p>
         <p>
           To move to another plan, see <a href="#switching">Switching plans</a>.
@@ -130,9 +178,9 @@ const SECTIONS: Section[] = [
         </p>
         <ul>
           <li>
-            <strong>Upgrading</strong>: you pay the full price of the new plan
-            by card when you confirm. The new plan and its limits start straight
-            away, and its renewal date is counted from that day.
+            <strong>Upgrading</strong>: you pay the full price of the new plan,
+            at today&apos;s price, when you confirm. The new plan and its limits
+            start straight away, and its renewal date is counted from that day.
           </li>
           <li>
             <strong>Your old plan ends</strong> the moment the new one starts.
@@ -215,9 +263,10 @@ const SECTIONS: Section[] = [
     title: "Failed payments",
     body: (
       <p>
-        If a renewal fails, we email you to update your card. Your plan stays on
-        for up to 3 days. If it still isn&apos;t paid, the account moves to Free
-        until a plan is paid again.
+        If a renewal fails, we email you and try your card again one day later,
+        then two days after that. You can also pay now with another card from
+        the Billing page. Your plan stays on for up to 3 days. If it still
+        isn&apos;t paid, the account moves to Free until a plan is paid again.
       </p>
     ),
   },
@@ -232,10 +281,9 @@ const SECTIONS: Section[] = [
           once.
         </p>
         <p>
-          Price = hours x live outputs x rate:{" "}
-          {formatUsd(EXTRA_TIME.centsPerOutputHour.hd)} per output hour up to
-          720p, {formatUsd(EXTRA_TIME.centsPerOutputHour.fullHd)} up to 1080p.
-          From {formatUsd(EXTRA_TIME.minimumCents)}, {EXTRA_TIME.minHours} to{" "}
+          Price = hours x live outputs x the price per output hour, which is
+          lower up to 720p than up to 1080p. The pricing page shows today&apos;s
+          prices and the smallest purchase. {EXTRA_TIME.minHours} to{" "}
           {EXTRA_TIME.maxHours} hours, up to {EXTRA_TIME.maxOutputs} outputs. It
           does not renew.
         </p>

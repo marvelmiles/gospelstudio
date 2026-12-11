@@ -6,14 +6,16 @@ import {
   STREAM_QUALITY_LABELS,
   TRIAL_PLAN,
   YEARLY_DISCOUNT_PERCENT,
-  formatUsd,
+  formatNaira,
   isTestPlan,
   type BillingInterval,
   type Plan,
 } from "@/contracts/billingContract";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "../../../lib/utils";
-import { formatSize } from "../lib/billingFormat";
+import type { PricingRate } from "../hooks/useExchangeRate";
+import { formatSize, nairaOf } from "../lib/billingFormat";
+import { NairaAmount } from "./NairaAmount";
 
 interface IntervalToggleProps {
   value: BillingInterval;
@@ -74,6 +76,7 @@ const planFeatures = (plan: Plan): string[] => {
 interface PlanCardProps {
   plan: Plan;
   interval: BillingInterval;
+  pricing: PricingRate;
   highlighted: boolean;
   badge?: string;
   action: ReactNode;
@@ -82,11 +85,19 @@ interface PlanCardProps {
 const PlanCard = ({
   plan,
   interval,
+  pricing,
   highlighted,
   badge,
   action,
 }: PlanCardProps) => {
   const price = plan.prices[interval];
+  const { rate } = pricing;
+  const naira = price === 0 ? 0 : rate ? nairaOf(price, rate) : null;
+  /* Twelve monthly payments less the yearly price. */
+  const yearlySaving =
+    interval === "year" && price > 0 && rate
+      ? nairaOf(plan.prices.month, rate) * 12 - nairaOf(price, rate)
+      : null;
   return (
     <article
       className={cn(
@@ -110,15 +121,21 @@ const PlanCard = ({
         {plan.tagline}
       </p>
       <div className="mb-1 flex items-baseline gap-1">
-        <span className="text-[32px] leading-none font-bold tracking-tight text-foreground">
-          {formatUsd(price)}
-        </span>
+        <NairaAmount
+          naira={naira}
+          loading={pricing.loading}
+          className="text-[32px] leading-none font-bold tracking-tight text-foreground tabular-nums"
+        />
         <span className="text-[13px] text-muted-foreground">
           {price === 0 ? "forever" : interval === "month" ? "/month" : "/year"}
         </span>
       </div>
       <p className="mt-0 mb-4 min-h-4.5 text-xs text-subtle-foreground">
-        {price === 0 ? "No card needed" : null}
+        {price === 0
+          ? "No card needed"
+          : yearlySaving !== null && yearlySaving > 0
+            ? `Save ${formatNaira(yearlySaving)} a year`
+            : null}
       </p>
       <div className="mb-4">{action}</div>
       <ul className="m-0 grid list-none gap-2 p-0">
@@ -142,16 +159,18 @@ const PlanCard = ({
 
 interface PlanCatalogProps {
   interval: BillingInterval;
+  pricing: PricingRate;
   /* The plan to ring, such as the one the account is on. */
   highlight?: Plan["id"];
   actionFor: (plan: Plan) => ReactNode;
   badgeFor?: (plan: Plan) => string | undefined;
-  /* TEST PRICES: also list the $1 test plan. */
+  /* TEST PRICES: also list the test plan. */
   includeTestPlan?: boolean;
 }
 
 export const PlanCatalog = ({
   interval,
+  pricing,
   highlight = TRIAL_PLAN,
   actionFor,
   badgeFor,
@@ -163,6 +182,7 @@ export const PlanCatalog = ({
         key={plan.id}
         plan={plan}
         interval={interval}
+        pricing={pricing}
         highlighted={plan.id === highlight}
         badge={
           badgeFor?.(plan) ?? (isTestPlan(plan.id) ? "Testing only" : undefined)

@@ -4,7 +4,7 @@ import {
   BILLING_EXTRA_TIME_CHECKOUT_PATH,
   BILLING_INVOICES_PATH,
   BILLING_PATH,
-  BILLING_PORTAL_PATH,
+  BILLING_RATE_PATH,
   BILLING_STREAMING_METER_PATH,
   BILLING_SYNC_PATH,
   CANCEL_CONFIRMATION,
@@ -13,11 +13,12 @@ import {
   billingOverviewSchema,
   checkoutStartedSchema,
   invoicesSchema,
-  portalLinkSchema,
+  exchangeRateResponseSchema,
   usageReportSchema,
   type BillingOverview,
   type CheckoutItem,
   type CheckoutStarted,
+  type ExchangeRate,
   type ExtraTimeChoice,
   type Invoice,
   type StreamQuality,
@@ -34,11 +35,12 @@ import {
   callAccountApi,
   sendAccountRequest,
 } from "../../account/api/authorizedApi";
+import { callPublicApi } from "../../account/api/publicApi";
 
 export const fetchBillingOverview = (): Promise<BillingOverview> =>
   callAccountApi({ path: BILLING_PATH, dataSchema: billingOverviewSchema });
 
-/* Asks the API to check recent payments with Bachs first, so a purchase shows up without waiting for a webhook. */
+/* Asks the API to check recent payments with Paystack first, so a purchase shows up without waiting for a webhook. */
 export const syncBillingOverview = (): Promise<BillingOverview> =>
   callAccountApi({
     path: BILLING_SYNC_PATH,
@@ -55,7 +57,7 @@ export const startCheckout = (item: CheckoutItem): Promise<CheckoutStarted> =>
     dataSchema: checkoutStartedSchema,
   });
 
-/* testPrice: pay the $1 test price instead, on servers that offer it. */
+/* testPrice: pay the test price instead, on servers that offer it. */
 export const startExtraTimeCheckout = (
   choice: ExtraTimeChoice,
   testPrice = false,
@@ -75,14 +77,12 @@ export const cancelBilling = (reason?: string): Promise<BillingOverview> =>
     dataSchema: billingOverviewSchema,
   });
 
-export const fetchPortalLink = async (): Promise<string> =>
-  (
-    await callAccountApi({
-      path: BILLING_PORTAL_PATH,
-      method: "POST",
-      dataSchema: portalLinkSchema,
-    })
-  ).url;
+/* This month's naira rate, which needs no sign-in; null when the server takes no payments. */
+export const fetchExchangeRate = (): Promise<ExchangeRate | null> =>
+  callPublicApi({
+    path: BILLING_RATE_PATH,
+    dataSchema: exchangeRateResponseSchema,
+  });
 
 export const fetchInvoices = (): Promise<Invoice[]> =>
   callAccountApi({ path: BILLING_INVOICES_PATH, dataSchema: invoicesSchema });

@@ -12,16 +12,19 @@ interface CheckoutDialogProps {
   title: string;
   summary: ReactNode;
   confirmLabel: string;
+  /* False while the price is still loading. */
+  ready?: boolean;
   start: () => Promise<CheckoutStarted>;
   onClose: () => void;
 }
 
-/* The last step before paying: what is being bought, the terms tick, then off to the Bachs checkout page. */
+/* The last step before paying: what is being bought, the terms tick, then off to the Paystack checkout page. */
 export const CheckoutDialog = ({
   open,
   title,
   summary,
   confirmLabel,
+  ready = true,
   start,
   onClose,
 }: CheckoutDialogProps) => {
@@ -60,7 +63,11 @@ export const CheckoutDialog = ({
           <Button variant="ghost" disabled={busy} onClick={close}>
             Not now
           </Button>
-          <Button disabled={!agreed} busy={busy} onClick={() => void proceed()}>
+          <Button
+            disabled={!agreed || !ready}
+            busy={busy}
+            onClick={() => void proceed()}
+          >
             {confirmLabel}
             <ExternalLink />
           </Button>
@@ -77,7 +84,7 @@ export const CheckoutDialog = ({
         />
         <p className="m-0 flex items-center gap-1.5 text-xs text-subtle-foreground">
           <CreditCard size={13} aria-hidden />
-          Card payment through Bachs.
+          Card payment through Paystack.
         </p>
       </div>
     </Modal>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, ReceiptText } from "lucide-react";
 import {
-  formatUsd,
+  formatMoney,
   type Invoice,
   type InvoiceStatus,
 } from "@/contracts/billingContract";
@@ -65,8 +65,8 @@ const InvoiceRow = ({ invoice }: { invoice: Invoice }) => {
       >
         {STATUS_LABELS[invoice.status]}
       </span>
-      <span className="w-16 text-right text-[13.5px] font-semibold text-foreground tabular-nums">
-        {formatUsd(invoice.amountCents)}
+      <span className="min-w-16 text-right text-[13.5px] font-semibold text-foreground tabular-nums">
+        {formatMoney(invoice.amountCents, invoice.currency)}
       </span>
       <Button
         size="icon-sm"

@@ -12,6 +12,7 @@ import { GoLiveTipDialog } from "@/components/shared/GoLiveTipDialog";
 import { ResetOverlay } from "@/components/shared/ResetOverlay";
 import { LoadingArea } from "@/components/shared/LoadingArea";
 import { GuideModal } from "./features/onboarding/GuideModal";
+import { WhatsNewModal } from "./features/whatsNew/WhatsNewModal";
 import { Dashboard } from "./features/dashboard/Dashboard";
 import { ManuscriptLibrary } from "./features/manuscripts/ManuscriptLibrary";
 import { ManuscriptEditor } from "./features/manuscripts/ManuscriptEditor";
@@ -204,6 +205,7 @@ const App = () => {
       <UploadLabelModal />
       <GoLiveTipDialog />
       <GuideModal />
+      <WhatsNewModal />
       <SyncResumeDialog />
       <ResetOverlay />
       <StorageGate />

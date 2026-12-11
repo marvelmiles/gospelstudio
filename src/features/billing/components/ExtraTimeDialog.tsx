@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ExternalLink, Minus, Plus } from "lucide-react";
+import { ExternalLink, Landmark, Minus, Plus } from "lucide-react";
 import {
   EXTRA_TIME,
   STREAM_QUALITIES,
@@ -7,8 +7,8 @@ import {
   TEST_PRICE_CENTS,
   extraTimeChoiceFieldsSchema,
   extraTimeChoiceSchema,
-  extraTimePriceCents,
-  formatUsd,
+  extraTimeNairaOf,
+  formatNaira,
   type ExtraTimeChoice,
   type StreamQuality,
 } from "@/contracts/billingContract";
@@ -21,6 +21,9 @@ import { userProblemOf, type UserProblem } from "../../../lib/userProblem";
 import { FormProblem } from "../../account/components/FormProblem";
 import { startExtraTimeCheckout } from "../api/billingApi";
 import { useBillingStore } from "../billingStore";
+import { useExchangeRate } from "../hooks/useExchangeRate";
+import { nairaOf } from "../lib/billingFormat";
+import { NairaAmount } from "./NairaAmount";
 import { TermsAgreement } from "./TermsAgreement";
 
 const QUICK_HOURS = [2, 5, 10, 20];
@@ -106,12 +109,13 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<UserProblem | null>(null);
-  /* TEST PRICES: pay $1 for any choice, on servers that offer it. */
+  /* TEST PRICES: pay the test price for any choice, on servers that offer it. */
   const testPricesAvailable = useBillingStore(
     (state) => state.overview?.testPricesAvailable === true,
   );
   const [testPriceChosen, setTestPrice] = useState(false);
   const testPrice = testPricesAvailable && testPriceChosen;
+  const { rate, loading } = useExchangeRate();
 
   const update = (change: Partial<ExtraTimeChoice>) =>
     setChoice((current) => {
@@ -122,7 +126,13 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
       };
     });
 
-  const price = testPrice ? TEST_PRICE_CENTS : extraTimePriceCents(choice);
+  const total = rate
+    ? testPrice
+      ? nairaOf(TEST_PRICE_CENTS, rate)
+      : extraTimeNairaOf(choice, rate.nairaPerDollar)
+    : null;
+  const perOutputHour = (quality: StreamQuality) =>
+    rate ? nairaOf(EXTRA_TIME.centsPerOutputHour[quality], rate) : null;
   const parsed = (
     testPrice ? extraTimeChoiceFieldsSchema : extraTimeChoiceSchema
   ).safeParse(choice);
@@ -165,11 +175,11 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
             Not now
           </Button>
           <Button
-            disabled={!agreed || !parsed.success}
+            disabled={!agreed || !parsed.success || total === null}
             busy={busy}
             onClick={() => void pay()}
           >
-            Pay {formatUsd(price)}
+            {total === null ? "Pay" : `Pay ${formatNaira(total)}`}
             <ExternalLink />
           </Button>
         </>
@@ -206,8 +216,11 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
                   {STREAM_QUALITY_LABELS[quality]}
                 </span>
                 <span className="text-xs font-normal text-muted-foreground">
-                  {formatUsd(EXTRA_TIME.centsPerOutputHour[quality])} per output
-                  per hour
+                  <NairaAmount
+                    naira={perOutputHour(quality)}
+                    loading={loading}
+                  />{" "}
+                  per output per hour
                 </span>
               </ToggleGroupItem>
             ))}
@@ -261,25 +274,39 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
             {choice.hours} h x {choice.liveOutputsAtOnce}{" "}
             {choice.liveOutputsAtOnce === 1 ? "output" : "outputs"} ={" "}
             {outputHours} output-hours at{" "}
-            {formatUsd(EXTRA_TIME.centsPerOutputHour[choice.quality])}
+            <NairaAmount
+              naira={perOutputHour(choice.quality)}
+              loading={loading}
+            />
             <br />
-            {testPrice
-              ? `Test price: ${formatUsd(TEST_PRICE_CENTS)} for this choice.`
-              : `Minimum ${formatUsd(EXTRA_TIME.minimumCents)}.`}
+            {testPrice ? (
+              "Test price for this choice."
+            ) : (
+              <>
+                Minimum{" "}
+                <NairaAmount
+                  naira={rate ? nairaOf(EXTRA_TIME.minimumCents, rate) : null}
+                  loading={loading}
+                />
+                .
+              </>
+            )}
           </div>
           <div className="text-right">
             <div className="text-[11px] font-semibold tracking-wide text-subtle-foreground uppercase">
               Total
             </div>
-            <div className="text-[26px] leading-none font-bold text-foreground tabular-nums">
-              {formatUsd(price)}
-            </div>
+            <NairaAmount
+              naira={total}
+              loading={loading}
+              className="block text-[26px] leading-none font-bold text-foreground tabular-nums"
+            />
           </div>
         </div>
         {testPricesAvailable && (
           <div className="rounded-xl border border-dashed border-warning/50 bg-warning/5 px-3">
             <SwitchField
-              label={`Testing only: pay ${formatUsd(TEST_PRICE_CENTS)} for this choice`}
+              label="Testing only: pay the test price for this choice"
               checked={testPriceChosen}
               onChange={setTestPrice}
             />
@@ -295,6 +322,10 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
           onChange={setAgreed}
           note="No refunds or credit."
         />
+        <p className="m-0 flex items-center gap-1.5 text-xs text-subtle-foreground">
+          <Landmark size={13} aria-hidden />
+          Card, bank transfer or USSD through Paystack.
+        </p>
       </div>
     </Modal>
   );

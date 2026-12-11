@@ -1,9 +1,12 @@
 import {
   PLANS,
-  formatUsd,
+  formatNaira,
+  nairaPriceOf,
   type BillingInterval,
+  type ExchangeRate,
   type BillingOverview,
   type PaidPlanId,
+  type SubscriptionView,
 } from "@/contracts/billingContract";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -29,11 +32,30 @@ const INTERVAL_WORDS: Record<BillingInterval, string> = {
   year: "year",
 };
 
-export const planPriceLabel = (
+/* A catalogue price in whole naira at the pricing rate. */
+export const nairaOf = (usdCents: number, rate: ExchangeRate): number =>
+  nairaPriceOf(usdCents, rate.nairaPerDollar);
+
+export const nairaLabel = (usdCents: number, rate: ExchangeRate): string =>
+  formatNaira(nairaOf(usdCents, rate));
+
+export const planNairaOf = (
   plan: PaidPlanId,
   interval: BillingInterval,
-): string =>
-  `${formatUsd(PLANS[plan].prices[interval])}/${INTERVAL_WORDS[interval]}`;
+  rate: ExchangeRate,
+): number => nairaOf(PLANS[plan].prices[interval], rate);
+
+/* "\u20a69,502/month", from an amount in kobo. */
+export const perIntervalLabel = (
+  amountKobo: number,
+  interval: BillingInterval,
+): string => `${formatNaira(amountKobo / 100)}/${INTERVAL_WORDS[interval]}`;
+
+/* An announced price rise, such as "From 11 January 2027: \u20a610,551/month." */
+export const nextPriceLine = (subscription: SubscriptionView): string | null =>
+  subscription.nextPrice && !subscription.cancelAtPeriodEnd
+    ? `New price from ${formatLongDate(subscription.nextPrice.from)}: ${perIntervalLabel(subscription.nextPrice.amountKobo, subscription.interval)}.`
+    : null;
 
 export const usagePercent = (used: number, allowance: number): number =>
   allowance <= 0 ? 100 : Math.min(100, (used / allowance) * 100);
@@ -62,10 +84,14 @@ export const planStatusLine = (
         ? `Cancelled. ${PLANS[subscription.plan].name} stays on until ${end}, then the account moves to Free.`
         : "Cancelled. The account moves to Free at the end of the paid period.";
     if (subscription.status === "past_due")
-      return "The last payment didn't go through. Update your card to keep your plan.";
-    return end
-      ? `Renews on ${end} at ${planPriceLabel(subscription.plan, subscription.interval)}.`
-      : `Billed at ${planPriceLabel(subscription.plan, subscription.interval)}.`;
+      return "The last payment didn't go through. Pay now to keep your plan.";
+    const price =
+      subscription.priceKobo === null
+        ? null
+        : perIntervalLabel(subscription.priceKobo, subscription.interval);
+    if (end)
+      return price ? `Renews on ${end} at ${price}.` : `Renews on ${end}.`;
+    return price ? `Billed at ${price}.` : "Paid plan.";
   }
   return "The Free plan. Choose a plan for more streaming, storage and devices.";
 };

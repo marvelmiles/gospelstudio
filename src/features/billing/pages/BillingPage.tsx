@@ -19,8 +19,12 @@ import { CurrentPlanPanel } from "../components/CurrentPlanPanel";
 import { ExtraTimeDialog } from "../components/ExtraTimeDialog";
 import { ExtraTimePanel } from "../components/ExtraTimePanel";
 import { InvoicesSection } from "../components/InvoicesSection";
+import {
+  PlanCheckoutDialog,
+  type PlanChoice,
+} from "../components/PlanCheckoutDialog";
 
-/* Bachs may still be finishing the payment when checkout sends people back, so the API is asked to check it a few times until it shows. */
+/* Paystack may still be finishing the payment when checkout sends people back, so the API is asked to check it a few times until it shows. */
 const AFTER_CHECKOUT_REFRESH_MS = [1500, 4000, 9000, 20_000];
 
 const CheckoutResult = () => {
@@ -70,6 +74,8 @@ const CheckoutResult = () => {
 const BillingContent = ({ overview }: { overview: BillingOverview }) => {
   const [cancelling, setCancelling] = useState(false);
   const [buyingTime, setBuyingTime] = useState(false);
+  const [payingFor, setPayingFor] = useState<PlanChoice | null>(null);
+  const { subscription } = overview;
 
   return (
     <>
@@ -78,6 +84,13 @@ const BillingContent = ({ overview }: { overview: BillingOverview }) => {
         <CurrentPlanPanel
           overview={overview}
           onCancelPlan={() => setCancelling(true)}
+          onPayNow={() =>
+            subscription &&
+            setPayingFor({
+              plan: subscription.plan,
+              interval: subscription.interval,
+            })
+          }
         />
         <ExtraTimePanel
           paymentsAvailable={overview.paymentsAvailable}
@@ -91,6 +104,11 @@ const BillingContent = ({ overview }: { overview: BillingOverview }) => {
         onClose={() => setCancelling(false)}
       />
       <ExtraTimeDialog open={buyingTime} onClose={() => setBuyingTime(false)} />
+      <PlanCheckoutDialog
+        overview={overview}
+        choice={payingFor}
+        onClose={() => setPayingFor(null)}
+      />
     </>
   );
 };
