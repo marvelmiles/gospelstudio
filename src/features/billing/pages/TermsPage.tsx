@@ -138,9 +138,10 @@ const SECTIONS: Section[] = [
           <li>extra streaming time, whether you use it or not.</li>
         </ul>
         <p>
-          If you think a charge is a mistake, for example you were charged
-          twice, contact us. If a payment is refunded or reversed, for example
-          after a card dispute, what it paid for ends at once.
+          If you pay twice for the same plan, we refund the extra payment in
+          full, automatically. If you think another charge is a mistake, contact
+          us. If a payment is refunded or reversed, for example after a card
+          dispute, what it paid for ends at once.
         </p>
       </>
     ),
