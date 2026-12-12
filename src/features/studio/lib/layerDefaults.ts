@@ -90,7 +90,7 @@ const BUILDERS: LayerBuilders = {
     ...base("camera", FULL_FRAME, "none"),
     type: "camera",
     sourceId: null,
-    fit: "contain",
+    fit: "cover",
     fitRevision: CAMERA_FIT_REVISION,
     mirror: false,
     muted: false,

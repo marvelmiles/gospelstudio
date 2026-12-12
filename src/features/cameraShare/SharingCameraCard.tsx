@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { StageButton } from "@/components/shared/StageButton";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
 import type { FacingMode } from "../pairing/lib/cameras";
+import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../studio/lib/canvasCoordinates";
 import type { ZoomRange } from "../pairing/lib/cameraZoom";
 import { usePortraitVideo } from "./hooks/usePortraitVideo";
 import { ZoomControl } from "./ZoomControl";
@@ -35,6 +36,12 @@ interface SharingCameraCardProps {
   zoomRange: ZoomRange | null;
   onZoom: (zoom: number) => void;
 }
+
+/* The Studio fills its wide screen with the camera, cropping what doesn't fit. The phone shows that same crop, as large as its screen allows, so the operator frames exactly what the audience sees. */
+const broadcastFrameStyle = {
+  aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}`,
+  width: `min(100cqw, calc(100cqh * ${CANVAS_WIDTH / CANVAS_HEIGHT}))`,
+};
 
 const audioTitle = (isAudioOn: boolean): string =>
   isAudioOn
@@ -97,23 +104,25 @@ export const SharingCameraCard = ({
           onPointerCancel={pinch.onPointerEnd}
           onPointerLeave={pinch.onPointerEnd}
           className={cn(
-            "relative touch-none overflow-hidden bg-black",
+            "[container-type:size] relative grid touch-none place-items-center overflow-hidden bg-black",
             isFullscreen ? "min-h-0 flex-1" : "aspect-video rounded-xl",
           )}
         >
-          <video
-            ref={videoRef}
-            autoPlay
-            playsInline
-            muted
-            className="block size-full object-contain"
-          />
+          <div style={broadcastFrameStyle} className="overflow-hidden">
+            <video
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              className="block size-full object-cover"
+            />
+          </div>
           <div className="pointer-events-none absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-2">
             {isPortrait && (
               <p role="status" className="m-0 flex justify-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-stage-overlay-strong px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
                   <RotateCw size={13} aria-hidden />
-                  Turn the phone sideways to fill a wide screen
+                  Turn the phone sideways to show more of the scene
                 </span>
               </p>
             )}

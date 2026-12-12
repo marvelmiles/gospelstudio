@@ -33,21 +33,24 @@ describe("stored productions", () => {
     expect(layer.type === "text" && layer.fill.gradient).toBeNull();
   });
 
-  it("shows the whole camera picture in camera items saved before that was the default", () => {
+  it("fills the screen with the camera in camera items saved before that was the default", () => {
     const { fitRevision: _revision, ...olderCamera } = createLayer("camera");
-    const [layer] = normalizeLayers([
-      storedAs({ ...olderCamera, fit: "cover" }),
+    for (const fit of ["contain", "cover"] as const) {
+      const [layer] = normalizeLayers([storedAs({ ...olderCamera, fit })]);
+      expect(layer.type === "camera" && layer.fit).toBe("cover");
+    }
+    const [previous] = normalizeLayers([
+      storedAs({ ...olderCamera, fit: "contain", fitRevision: 2 }),
     ]);
-
-    expect(layer.type === "camera" && layer.fit).toBe("contain");
+    expect(previous.type === "camera" && previous.fit).toBe("cover");
   });
 
   it("keeps a camera fit chosen after the default changed", () => {
     const [layer] = normalizeLayers([
-      { ...createLayer("camera"), fit: "cover" } as Layer,
+      { ...createLayer("camera"), fit: "contain" } as Layer,
     ]);
 
-    expect(layer.type === "camera" && layer.fit).toBe("cover");
+    expect(layer.type === "camera" && layer.fit).toBe("contain");
   });
 
   it("keeps what was saved over the defaults", () => {

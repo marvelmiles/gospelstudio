@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/shared/Modal";
 import { userProblemOf, type UserProblem } from "../../../lib/userProblem";
 import { FormProblem } from "../../account/components/FormProblem";
+import { useCheckoutLauncher } from "../hooks/useCheckoutLauncher";
 import { TermsAgreement } from "./TermsAgreement";
 
 interface CheckoutDialogProps {
@@ -16,7 +17,7 @@ interface CheckoutDialogProps {
   onClose: () => void;
 }
 
-/* The last step before paying: what is being bought, the terms tick, then off to the Bachs checkout page. */
+/* The last step before paying: what is being bought, the terms tick, then the Bachs checkout page in a new tab. */
 export const CheckoutDialog = ({
   open,
   title,
@@ -28,6 +29,13 @@ export const CheckoutDialog = ({
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<UserProblem | null>(null);
+  const launchCheckout = useCheckoutLauncher();
+
+  const reset = () => {
+    setAgreed(false);
+    setProblem(null);
+    setBusy(false);
+  };
 
   const close = () => {
     if (busy) return;
@@ -40,8 +48,10 @@ export const CheckoutDialog = ({
     setBusy(true);
     setProblem(null);
     try {
-      const { url } = await start();
-      window.location.assign(url);
+      if (await launchCheckout(start)) {
+        reset();
+        onClose();
+      }
     } catch (error) {
       setProblem(userProblemOf(error));
       setBusy(false);

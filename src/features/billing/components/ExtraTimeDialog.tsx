@@ -21,6 +21,7 @@ import { userProblemOf, type UserProblem } from "../../../lib/userProblem";
 import { FormProblem } from "../../account/components/FormProblem";
 import { startExtraTimeCheckout } from "../api/billingApi";
 import { useBillingStore } from "../billingStore";
+import { useCheckoutLauncher } from "../hooks/useCheckoutLauncher";
 import { TermsAgreement } from "./TermsAgreement";
 
 const QUICK_HOURS = [2, 5, 10, 20];
@@ -106,6 +107,7 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<UserProblem | null>(null);
+  const launchCheckout = useCheckoutLauncher();
   /* TEST PRICES: pay $1 for any choice, on servers that offer it. */
   const testPricesAvailable = useBillingStore(
     (state) => state.overview?.testPricesAvailable === true,
@@ -143,9 +145,14 @@ export const ExtraTimeDialog = ({ open, onClose }: ExtraTimeDialogProps) => {
     setBusy(true);
     setProblem(null);
     try {
-      const { url } = await startExtraTimeCheckout(parsed.data, testPrice);
-      if (url) window.location.assign(url);
-      else setBusy(false);
+      const choice = parsed.data;
+      if (
+        await launchCheckout(() => startExtraTimeCheckout(choice, testPrice))
+      ) {
+        setBusy(false);
+        setAgreed(false);
+        onClose();
+      }
     } catch (error) {
       setProblem(userProblemOf(error));
       setBusy(false);

@@ -27,7 +27,7 @@ const isKnownType = (type: unknown): type is LayerType =>
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/* Camera layers used to fill their box, cropping the picture. Stored ones move once to showing the whole picture, the view the camera operator sees; a fit chosen after that is kept. */
+/* Camera layers now fill their box, and the phone shows the camera operator that same crop. Stored ones move to filling once; a fit chosen after that is kept. */
 const isOlderCameraLayer = (type: LayerType, stored: StoredLayer): boolean =>
   type === "camera" &&
   (stored as { fitRevision?: unknown }).fitRevision !== CAMERA_FIT_REVISION;
@@ -36,7 +36,7 @@ const completeLayer = (type: LayerType, stored: StoredLayer): Layer => {
   const defaults: Record<string, unknown> = { ...createLayer(type) };
   const completed: Record<string, unknown> = { ...defaults, ...stored };
   if (isOlderCameraLayer(type, stored)) {
-    completed.fit = "contain";
+    completed.fit = "cover";
     completed.fitRevision = CAMERA_FIT_REVISION;
   }
   for (const [key, fallback] of Object.entries(defaults)) {

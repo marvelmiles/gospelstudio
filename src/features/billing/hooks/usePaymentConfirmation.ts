@@ -19,10 +19,12 @@ const CHECK_EVERY_MS = 2500;
 const SLOW_AFTER_MS = 2 * 60 * 1000;
 const SLOW_CHECK_EVERY_MS = 15_000;
 const STOP_AFTER_MS = 15 * 60 * 1000;
+/* A Bachs checkout stays open this long, so a buyer still paying in another tab is followed until then. */
+const CHECKOUT_OPEN_MS = 60 * 60 * 1000;
 
 export interface PaymentProgress {
   confirmation: PaymentConfirmation | null;
-  /* Still not settled after SLOW_AFTER_MS. */
+  /* Still not settled after SLOW_AFTER_MS. While the buyer may still be paying, that alone means nothing is wrong. */
   slow: boolean;
   /* The API has no such payment for this account. */
   unknown: boolean;
@@ -36,8 +38,16 @@ const isUnknownPayment = (error: unknown): boolean =>
 const isFinal = (confirmation: PaymentConfirmation): boolean =>
   FINAL_STATES.has(confirmation.state);
 
-/* Follows one payment after checkout until the account has what was bought, it was refunded, or it failed. A billing change pushed by the API checks at once. */
-export const usePaymentConfirmation = (reference: string): PaymentProgress => {
+interface FollowOptions {
+  /* Checkout is still open in another tab, so the buyer may not have paid yet. */
+  awaitingBuyer?: boolean;
+}
+
+/* Follows one payment until the account has what was bought, it was refunded, or it failed. A billing change pushed by the API, such as a declined card, checks at once. */
+export const usePaymentConfirmation = (
+  reference: string,
+  { awaitingBuyer = false }: FollowOptions = {},
+): PaymentProgress => {
   const [confirmation, setConfirmation] = useState<PaymentConfirmation | null>(
     null,
   );
@@ -58,7 +68,7 @@ export const usePaymentConfirmation = (reference: string): PaymentProgress => {
 
     const scheduleNext = () => {
       const elapsed = Date.now() - startedAt;
-      if (elapsed >= STOP_AFTER_MS) return;
+      if (elapsed >= (awaitingBuyer ? CHECKOUT_OPEN_MS : STOP_AFTER_MS)) return;
       const isSlow = elapsed >= SLOW_AFTER_MS;
       if (isSlow) setSlow(true);
       timer = window.setTimeout(
@@ -99,7 +109,7 @@ export const usePaymentConfirmation = (reference: string): PaymentProgress => {
       window.clearTimeout(timer);
       stopListening();
     };
-  }, [reference]);
+  }, [reference, awaitingBuyer]);
 
   return { confirmation, slow, unknown };
 };

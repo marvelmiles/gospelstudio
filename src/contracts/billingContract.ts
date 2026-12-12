@@ -30,6 +30,8 @@ export const CHECKOUT_RESULT_PARAM = "checkout";
 /* The payment's reference, so the Billing page can follow that payment until it is applied. */
 export const CHECKOUT_PAYMENT_PARAM = "payment";
 export const CHECKOUT_RESULTS = ["success", "cancelled"] as const;
+/* Set by the app itself while checkout is open in another tab, so Billing can follow the payment from here. */
+export const CHECKOUT_IN_PROGRESS = "open";
 export type CheckoutResult = (typeof CHECKOUT_RESULTS)[number];
 
 /* "gs-plan-" or "gs-time-" and 20 hex digits: the API names every checkout it starts this way. */
@@ -506,6 +508,8 @@ export const extraTimeCheckoutRequestSchema = z
 
 export const checkoutStartedSchema = z.object({
   url: z.string().url(),
+  /* The payment's reference, so the app can follow it while checkout is open. */
+  reference: z.string(),
 });
 
 export type CheckoutStarted = z.infer<typeof checkoutStartedSchema>;
@@ -531,6 +535,8 @@ export const paymentConfirmationSchema = z.object({
   state: z.enum(PAYMENT_STATES),
   /* What was bought, such as "Church Pro plan, monthly". */
   description: z.string(),
+  /* While confirming: why the latest attempt to pay failed, such as a declined card. The checkout stays open for another try. */
+  failureReason: z.string().nullable(),
 });
 
 export type PaymentConfirmation = z.infer<typeof paymentConfirmationSchema>;

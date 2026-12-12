@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="GospelStudio">
   <!-- scripts/generate-icons.mjs renders the PNG set from this file and
-       scales #art onto a solid background for the maskable and apple icons. -->
+       scales #art onto a solid background for the maskable and apple icons.
+       The dark disc keeps the gaps in the lens dark on light taskbars and tabs. -->
   <defs>
     <linearGradient id="bladeA" gradientUnits="userSpaceOnUse" x1="256" y1="256" x2="216" y2="452">
       <stop offset="0" stop-color="#60a5fa"/>
@@ -25,6 +26,7 @@
     </mask>
   </defs>
   <g id="art">
+    <circle cx="256" cy="256" r="244" fill="#101013"/>
     <circle cx="256" cy="256" r="236" fill="none" stroke="url(#ring)" stroke-width="16"/>
     <g mask="url(#cuts)">
       <path d="M350 256 L209 337.41 Q150.54 371.16 74.11 329.02 A196 196 0 0 0 410.19 377.01 Q408.46 289.75 350 256 Z" fill="url(#bladeA)"/>

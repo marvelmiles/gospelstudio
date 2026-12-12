@@ -8,10 +8,8 @@ import {
   TRIAL_DAYS,
   TRIAL_PLAN,
   PLAN_END_REMINDER_DAYS,
-  TEST_PRICE_CENTS,
   TRIAL_REMINDER_DAYS,
   YEARLY_DISCOUNT_PERCENT,
-  formatUsd,
 } from "@/contracts/billingContract";
 import { pageClassName } from "@/components/shared/PageHeader";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
@@ -131,11 +129,6 @@ const SECTIONS: Section[] = [
         <p>
           Yearly billing costs about {YEARLY_DISCOUNT_PERCENT}% less than twelve
           monthly payments.
-        </p>
-        <p>
-          Test servers may also offer a {formatUsd(TEST_PRICE_CENTS)} test plan
-          and {formatUsd(TEST_PRICE_CENTS)} extra time, for checking payments
-          only.
         </p>
         <p>
           To move to another plan, see <a href="#switching">Switching plans</a>.
