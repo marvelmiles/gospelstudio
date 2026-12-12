@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isScrolledToEnd, shouldShowWhatsNew } from "./whatsNew";
 
 const returning = {
-  releaseId: "2026-12-11",
+  releaseId: "2026-12-12",
   seenRelease: "2026-10-01",
   ready: true,
   onboarded: true,
@@ -13,7 +13,7 @@ describe("what's new", () => {
   it("shows a new release once to a returning user", () => {
     expect(shouldShowWhatsNew(returning)).toBe(true);
     expect(
-      shouldShowWhatsNew({ ...returning, seenRelease: "2026-12-11" }),
+      shouldShowWhatsNew({ ...returning, seenRelease: "2026-12-12" }),
     ).toBe(false);
     expect(shouldShowWhatsNew({ ...returning, seenRelease: null })).toBe(true);
   });

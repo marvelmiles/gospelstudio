@@ -7,7 +7,8 @@ import {
   TRIAL_DAYS,
   TRIAL_PLAN,
   billingIntervalSchema,
-  extraTimeNairaOf,
+  extraTimePriceCents,
+  formatUsd,
   isPlanUpgrade,
   paidPlanIdSchema,
   type BillingInterval,
@@ -29,9 +30,7 @@ import {
   PlanCheckoutDialog,
   type PlanChoice,
 } from "../components/PlanCheckoutDialog";
-import { NairaAmount } from "../components/NairaAmount";
-import { useExchangeRate } from "../hooks/useExchangeRate";
-import { formatLongDate, nairaOf } from "../lib/billingFormat";
+import { formatLongDate } from "../lib/billingFormat";
 
 /* A plan chosen while signed out rides through sign-in in the address, so checkout opens on the way back. */
 const PLAN_PARAM = "plan";
@@ -45,9 +44,8 @@ const EXAMPLES = [
 
 const FINE_PRINT = [
   `${TRIAL_DAYS}-day ${PLANS[TRIAL_PLAN].name} trial for new accounts, no card.`,
-  "Prices are in naira. Plans renew by card at the price you signed up for.",
-  "If exchange rates change a plan's price, we email you before your next renewal.",
-  "Cancel any time and keep your plan until its period ends.",
+  "Prices are in US dollars. Checkout can show them in your local currency.",
+  "Plans renew by card. Cancel any time, and keep your plan until its paid period ends.",
   "Monthly plans renew on the same date each month, yearly plans on the same date each year.",
   "Upgrade any time: the new plan is charged in full and starts at once.",
   "To move to a smaller plan or from yearly to monthly, cancel and choose it after your plan ends.",
@@ -153,8 +151,6 @@ export const PricingPage = () => {
   const overview = useBillingStore((state) => state.overview);
   const signedIn = status === "signedIn";
   const accounts = isAccountsAvailable();
-  const pricing = useExchangeRate();
-  const { rate } = pricing;
 
   useEffect(() => {
     if (signedIn) void refreshBilling();
@@ -262,7 +258,6 @@ export const PricingPage = () => {
 
       <PlanCatalog
         interval={interval}
-        pricing={pricing}
         highlight={signedIn && overview ? overview.plan : TRIAL_PLAN}
         includeTestPlan={signedIn && overview?.testPricesAvailable === true}
         actionFor={actionFor}
@@ -282,22 +277,8 @@ export const PricingPage = () => {
           <PanelTitle title="Pay as you go" icon={Clock3} />
           <p className="mt-0 mb-3 text-[13.5px] text-muted-foreground">
             Extra streaming on any plan:{" "}
-            <NairaAmount
-              naira={
-                rate ? nairaOf(EXTRA_TIME.centsPerOutputHour.hd, rate) : null
-              }
-              loading={pricing.loading}
-            />{" "}
-            per output hour at 720p,{" "}
-            <NairaAmount
-              naira={
-                rate
-                  ? nairaOf(EXTRA_TIME.centsPerOutputHour.fullHd, rate)
-                  : null
-              }
-              loading={pricing.loading}
-            />{" "}
-            at 1080p.
+            {formatUsd(EXTRA_TIME.centsPerOutputHour.hd)} per output hour at
+            720p, {formatUsd(EXTRA_TIME.centsPerOutputHour.fullHd)} at 1080p.
           </p>
           <ul className="m-0 grid list-none gap-2 p-0">
             {EXAMPLES.map((example) => (
@@ -310,13 +291,14 @@ export const PricingPage = () => {
                   {example.liveOutputsAtOnce === 1 ? "output" : "outputs"},{" "}
                   {example.quality === "hd" ? "720p" : "1080p"}
                 </span>
-                <NairaAmount
-                  naira={
-                    rate ? extraTimeNairaOf(example, rate.nairaPerDollar) : null
-                  }
-                  loading={pricing.loading}
-                  className="font-semibold text-foreground tabular-nums"
-                />
+                <span className="font-semibold text-foreground tabular-nums">
+                  {formatUsd(
+                    Math.max(
+                      EXTRA_TIME.minimumCents,
+                      extraTimePriceCents(example),
+                    ),
+                  )}
+                </span>
               </li>
             ))}
           </ul>

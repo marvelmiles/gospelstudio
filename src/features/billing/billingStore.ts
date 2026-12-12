@@ -36,7 +36,7 @@ const load = (
 export const refreshBilling = (): Promise<BillingOverview | null> =>
   load(fetchBillingOverview);
 
-/* Like refreshBilling, but the API first checks recent checkouts with Paystack: for the Billing page and after checkout. */
+/* Like refreshBilling, but the API first checks recent checkouts and subscriptions with Bachs: for the Billing page and after checkout. */
 export const syncBilling = (): Promise<BillingOverview | null> =>
   load(syncBillingOverview);
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/* Plans, prices and limits. The API enforces these, the app shows them, and the relay server receives them inside a streaming pass. Prices are kept in US cents and only ever shown and charged in naira, at the month's pricing rate: see nairaPriceOf. */
+/* Plans, prices and limits. The API enforces these, the app shows them, and the relay server receives them inside a streaming pass. Prices are US cents, charged in US dollars through Bachs. */
 
 export const BILLING_PATH = "/v1/billing";
 export const BILLING_CHECKOUT_PATH = "/v1/billing/checkout";
@@ -10,30 +10,62 @@ export const BILLING_INVOICES_PATH = "/v1/billing/invoices";
 export const BILLING_INVOICE_PDF_PATH = "/v1/billing/invoices/:invoiceId/pdf";
 export const billingInvoicePdfPath = (invoiceId: string): string =>
   BILLING_INVOICE_PDF_PATH.replace(":invoiceId", encodeURIComponent(invoiceId));
+/* A link to the Bachs customer portal, for saved cards and receipts. */
+export const BILLING_PORTAL_PATH = "/v1/billing/portal";
 export const BILLING_EXTRA_TIME_CHECKOUT_PATH =
   "/v1/billing/extra-time/checkout";
 export const BILLING_STREAMING_METER_PATH = "/v1/billing/streaming-meter";
-/* Asks the API to check recent payments with Paystack now, such as after returning from checkout. */
+/* Asks the API to check recent payments and subscriptions with Bachs now, such as when Billing opens. */
 export const BILLING_SYNC_PATH = "/v1/billing/sync";
+/* Where one payment has got to, asked for by the Billing page after checkout until the account has what was bought. */
+export const BILLING_PAYMENT_PATH = "/v1/billing/payments/:reference";
+export const billingPaymentPath = (reference: string): string =>
+  BILLING_PAYMENT_PATH.replace(":reference", encodeURIComponent(reference));
 export const BILLING_WEBHOOK_PATH = "/v1/billing/webhooks";
-/* This month's naira rate, for anyone: the Pricing page shows naira prices before sign-in. */
-export const BILLING_RATE_PATH = "/v1/billing/rate";
 export const USAGE_PATH = "/v1/usage";
 
 /* Where checkout sends people back to, and the query it adds. */
 export const BILLING_APP_PATH = "/account/billing";
 export const CHECKOUT_RESULT_PARAM = "checkout";
+/* The payment's reference, so the Billing page can follow that payment until it is applied. */
+export const CHECKOUT_PAYMENT_PARAM = "payment";
 export const CHECKOUT_RESULTS = ["success", "cancelled"] as const;
 export type CheckoutResult = (typeof CHECKOUT_RESULTS)[number];
+
+/* "gs-plan-" or "gs-time-" and 20 hex digits: the API names every checkout it starts this way. */
+export const paymentReferenceSchema = z
+  .string()
+  .regex(/^gs-(plan|time)-[a-f0-9]{20}$/);
+
+/* The reference from a return link, or null. Bachs adds "?checkout_id=..." to the link it sends buyers back to, which can land on the end of the reference. */
+export const paymentReferenceOf = (value: unknown): string | null => {
+  if (typeof value !== "string") return null;
+  const parsed = paymentReferenceSchema.safeParse(value.split("?")[0]);
+  return parsed.success ? parsed.data : null;
+};
+
+const returnQueryOf = (result: CheckoutResult, reference?: string): string =>
+  `${CHECKOUT_RESULT_PARAM}=${result}${reference ? `&${CHECKOUT_PAYMENT_PARAM}=${reference}` : ""}`;
 
 export const billingReturnLink = (
   appOrigin: string,
   result: CheckoutResult,
+  reference?: string,
 ): string =>
-  `${appOrigin}${BILLING_APP_PATH}?${CHECKOUT_RESULT_PARAM}=${result}`;
+  `${appOrigin}${BILLING_APP_PATH}?${returnQueryOf(result, reference)}`;
+
+/* For local testing: Bachs only sends buyers back to public addresses, so checkout returns through the API's public (tunnel) address, which forwards to the app at APP_URL. */
+export const BILLING_RETURN_PATH = "/v1/billing/return";
+
+export const relayedReturnLink = (
+  returnOrigin: string,
+  result: CheckoutResult,
+  reference?: string,
+): string =>
+  `${returnOrigin}${BILLING_RETURN_PATH}?${returnQueryOf(result, reference)}`;
 
 /* Changing the billing terms means raising this, so the app asks people to agree again before the next checkout. */
-export const BILLING_TERMS_VERSION = "2026-12-11";
+export const BILLING_TERMS_VERSION = "2026-12-12";
 export const TERMS_APP_PATH = "/terms";
 export const BILLING_TERMS_SECTION = "billing";
 export const PRICING_APP_PATH = "/pricing";
@@ -57,7 +89,7 @@ export const yearlyPriceOf = (monthlyCents: number): number =>
 const MEGABYTE = 1024 * 1024;
 export const SECONDS_PER_HOUR = 3600;
 
-/* "test" is the 100 naira test plan: see TEST PRICES below. */
+/* "test" is the $1 test plan: see TEST PRICES below. */
 export const PLAN_IDS = [
   "free",
   "church",
@@ -79,7 +111,7 @@ export type PaidPlanId = z.infer<typeof paidPlanIdSchema>;
 
 export const TRIAL_PLAN: PaidPlanId = "church";
 
-/* TEST PRICES: a plan and extra time at TEST_PRICE_NAIRA (100 naira), for checking real payments end to end. The API only offers them when BILLING_TEST_PRICES=true. To remove them, delete "test" from PLAN_IDS and PAID_PLAN_IDS, its PLANS entry, this block, TEST_PRICE_NAIRA, and the testPrice and testPricesAvailable fields. */
+/* TEST PRICES: a $1 plan and $1 extra time, for checking real payments end to end. The API only offers them when BILLING_TEST_PRICES=true. To remove them, delete "test" from PLAN_IDS and PAID_PLAN_IDS, its PLANS entry, this block, and the testPrice and testPricesAvailable fields. */
 export const TEST_PLAN_ID = "test" satisfies PaidPlanId;
 export const TEST_PRICE_CENTS = 100;
 export const isTestPlan = (plan: PlanId): boolean => plan === TEST_PLAN_ID;
@@ -239,11 +271,11 @@ export const PLANS: Record<PlanId, Plan> = {
       signedInDevices: 40,
     },
   },
-  /* TEST PRICES: the Church plan's limits at a token price, so a real payment can be tried cheaply. */
+  /* TEST PRICES: the Church plan's limits for $1, so a real payment can be tried cheaply. */
   test: {
     id: "test",
-    name: "Test",
-    tagline: "Church plan limits at a token price, for testing payments only.",
+    name: "Test ($1)",
+    tagline: "Church plan limits for $1, for testing payments only.",
     prices: { month: TEST_PRICE_CENTS, year: TEST_PRICE_CENTS },
     limits: {
       streaming: {
@@ -318,85 +350,29 @@ export const extraTimeChoiceFieldsSchema = z
     message: "Different platforms can't be more than live outputs.",
   });
 
-const MINIMUM_MESSAGE =
-  "This is below the smallest purchase. Add hours or outputs.";
+export const formatUsd = (cents: number): string =>
+  `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
+
+const MINIMUM_MESSAGE = `The smallest purchase is ${formatUsd(EXTRA_TIME.minimumCents)}. Add hours or outputs.`;
 
 export const extraTimeChoiceSchema = extraTimeChoiceFieldsSchema.refine(
   (choice) => extraTimePriceCents(choice) >= EXTRA_TIME.minimumCents,
   { path: ["hours"], message: MINIMUM_MESSAGE },
 );
 
-export const formatUsd = (cents: number): string =>
-  `$${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
+/* Every price is charged in US dollars. With Bachs adaptive pricing, a buyer may see and pay the converted amount in their own currency; the dollar price is what is billed and invoiced. */
+export const CHARGE_CURRENCY = "USD";
 
-/* Customers see and pay naira only. Each naira price is the US cent price at the month's pricing rate (the market rate plus a margin), set once for each calendar month (UTC) and raised early if the naira falls sharply. */
-export const CHARGE_CURRENCY = "NGN";
-
-/* A subscriber's price stays as it is until a rise is announced by email at least this many days before the renewal it applies to. */
-export const PRICE_NOTICE_DAYS: Record<BillingInterval, number> = {
-  month: 7,
-  year: 30,
-};
-
-export const exchangeRateSchema = z.object({
-  currency: z.literal(CHARGE_CURRENCY),
-  nairaPerDollar: z.number().positive(),
-  /* "2026-12": the month the rate is used for. */
-  month: z.string(),
-});
-
-export type ExchangeRate = z.infer<typeof exchangeRateSchema>;
-
-/* Null when this server takes no payments or has no rate yet. */
-export const exchangeRateResponseSchema = exchangeRateSchema.nullable();
-
-/* Rounded up to whole naira: 600 cents at 1,583.52 is 9,501.12, charged as 9,502. */
-export const nairaPriceOf = (
-  usdCents: number,
-  nairaPerDollar: number,
-): number => Math.ceil(Math.round(usdCents * nairaPerDollar) / 100 - 1e-9);
-
-/* TEST PRICES: the test plan, monthly or yearly, and test extra time cost this much, whatever the rate. */
-export const TEST_PRICE_NAIRA = 100;
-
-/* A plan's price in whole naira at a pricing rate. */
-export const planNairaPriceOf = (
-  plan: PaidPlanId,
-  interval: BillingInterval,
-  nairaPerDollar: number,
-): number =>
-  isTestPlan(plan)
-    ? TEST_PRICE_NAIRA
-    : nairaPriceOf(PLANS[plan].prices[interval], nairaPerDollar);
-
-/* Extra time in whole naira: the naira price of one output-hour times the output-hours, never below the smallest purchase. Pricing each output-hour first keeps "10 output-hours at N" adding up on screen. */
-export const extraTimeNairaOf = (
-  choice: Pick<ExtraTimeChoice, "hours" | "liveOutputsAtOnce" | "quality">,
-  nairaPerDollar: number,
-): number =>
-  Math.max(
-    nairaPriceOf(EXTRA_TIME.minimumCents, nairaPerDollar),
-    nairaPriceOf(
-      EXTRA_TIME.centsPerOutputHour[choice.quality],
-      nairaPerDollar,
-    ) *
-      choice.hours *
-      choice.liveOutputsAtOnce,
-  );
-
-const NAIRA_SIGN = "₦";
-
-export const formatNaira = (naira: number): string =>
-  `${NAIRA_SIGN}${naira.toLocaleString("en-US", {
-    minimumFractionDigits: Number.isInteger(naira) ? 0 : 2,
+/* An amount in the currency's smallest unit, such as an invoice's. Invoices from before the move back to dollars may be in naira (kobo). */
+export const formatMoney = (minorUnits: number, currency: string): string => {
+  const code = currency.toUpperCase();
+  if (code === CHARGE_CURRENCY) return formatUsd(minorUnits);
+  const amount = minorUnits / 100;
+  return `${code} ${amount.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
   })}`;
-
-/* An amount in the currency's smallest unit (kobo or cents), such as an invoice's. */
-export const formatMoney = (minorUnits: number, currency: string): string =>
-  currency.toUpperCase() === CHARGE_CURRENCY
-    ? formatNaira(minorUnits / 100)
-    : formatUsd(minorUnits);
+};
 
 /* Effective limits: what the plan allows. */
 export const effectiveLimitsSchema = z.object({
@@ -431,24 +407,9 @@ export const subscriptionViewSchema = z.object({
   status: subscriptionStatusSchema,
   currentPeriodEnd: z.string().nullable(),
   cancelAtPeriodEnd: z.boolean(),
-  /* What each renewal is charged, in kobo; null for a plan paid before prices were kept per plan. */
-  priceKobo: z.number().int().nullable().default(null),
-  /* An announced price rise and the renewal date it applies from. */
-  nextPrice: z
-    .object({ amountKobo: z.number().int(), from: z.string() })
-    .nullable()
-    .default(null),
 });
 
 export type SubscriptionView = z.infer<typeof subscriptionViewSchema>;
-
-/* The card plans renew on: the one used for the latest plan payment. */
-export const savedCardSchema = z.object({
-  brand: z.string(),
-  last4: z.string(),
-});
-
-export type SavedCardView = z.infer<typeof savedCardSchema>;
 
 export interface PlanChoiceOf {
   plan: PaidPlanId;
@@ -493,10 +454,9 @@ export const billingOverviewSchema = z.object({
   subscription: subscriptionViewSchema.nullable(),
   limits: effectiveLimitsSchema,
   streamingMeter: streamingMeterSchema,
-  card: savedCardSchema.nullable().default(null),
   /* False when this server has no payment provider set up, so checkout is off. */
   paymentsAvailable: z.boolean(),
-  /* TEST PRICES: true when this server offers the test plan and extra time at 100 naira. */
+  /* TEST PRICES: true when this server offers the $1 test plan and $1 extra time. */
   testPricesAvailable: z.boolean().default(false),
   termsVersion: z.string(),
   termsAcceptedVersion: z.string().nullable(),
@@ -529,7 +489,7 @@ export const extraTimeCheckoutRequestSchema = z
   .object({
     choice: extraTimeChoiceFieldsSchema,
     acceptTerms: acceptTermsSchema,
-    /* TEST PRICES: pay 100 naira for this choice. Refused unless the server offers test prices. */
+    /* TEST PRICES: pay $1 for this choice. Refused unless the server offers test prices. */
     testPrice: z.boolean().optional(),
   })
   .superRefine((request, context) => {
@@ -550,6 +510,31 @@ export const checkoutStartedSchema = z.object({
 
 export type CheckoutStarted = z.infer<typeof checkoutStartedSchema>;
 
+/* Where a payment has got to after checkout:
+   confirming: waiting for Bachs to say it was paid;
+   upgrading: paid, and the plan or extra time is being added to the account;
+   completed: the account has what was bought;
+   refunded: paid, but it duplicated a plan the account already had, so it was refunded in full;
+   failed: not paid, or the checkout expired, so nothing was charged. */
+export const PAYMENT_STATES = [
+  "confirming",
+  "upgrading",
+  "completed",
+  "refunded",
+  "failed",
+] as const;
+export type PaymentState = (typeof PAYMENT_STATES)[number];
+
+export const paymentConfirmationSchema = z.object({
+  reference: z.string(),
+  kind: z.enum(["plan", "extraTime"]),
+  state: z.enum(PAYMENT_STATES),
+  /* What was bought, such as "Church Pro plan, monthly". */
+  description: z.string(),
+});
+
+export type PaymentConfirmation = z.infer<typeof paymentConfirmationSchema>;
+
 export const CANCEL_CONFIRMATION = "cancel";
 
 export const cancelRequestSchema = z.object({
@@ -559,6 +544,8 @@ export const cancelRequestSchema = z.object({
   reason: z.string().trim().max(255).optional(),
 });
 
+export const portalLinkSchema = z.object({ url: z.string().url() });
+
 const INVOICE_KINDS = ["plan", "extraTime"] as const;
 const INVOICE_STATUSES = ["paid", "failed", "refunded"] as const;
 
@@ -566,7 +553,7 @@ export const invoiceSchema = z.object({
   id: z.string(),
   kind: z.enum(INVOICE_KINDS),
   description: z.string(),
-  /* In the currency's smallest unit: kobo for NGN, cents for USD. */
+  /* In the currency's smallest unit: cents for USD (kobo for older NGN invoices). */
   amountCents: z.number().int(),
   currency: z.string(),
   status: z.enum(INVOICE_STATUSES),

@@ -6,9 +6,7 @@ import {
   formatSize,
   formatStreamingTime,
   planStatusLine,
-  planNairaOf,
-  nairaLabel,
-  nextPriceLine,
+  planPriceLabel,
 } from "./billingFormat";
 import { allowedLiveQuality } from "../../liveStream/lib/liveQuality";
 
@@ -31,7 +29,6 @@ const overviewOf = (change: Partial<BillingOverview>): BillingOverview => ({
     signedInDevices: 3,
   },
   streamingMeter: { kind: "plan" },
-  card: null,
   paymentsAvailable: true,
   testPricesAvailable: false,
   termsVersion: "2026-12-08",
@@ -71,19 +68,10 @@ describe("formatting", () => {
     expect(formatSize(0)).toBe("0 MB");
   });
 
-  it("prices yearly plans below twelve monthly payments", () => {
-    const rate = {
-      currency: "NGN" as const,
-      nairaPerDollar: 1500,
-      month: "2026-12",
-    };
-    expect(planNairaOf("church", "month", rate)).toBe(9000);
-    expect(planNairaOf("church", "year", rate)).toBe(96_000);
-    expect(planNairaOf("test", "month", rate)).toBe(100);
-    expect(planNairaOf("test", "year", rate)).toBe(100);
-    expect(planNairaOf("church", "year", rate)).toBeLessThan(
-      planNairaOf("church", "month", rate) * 12,
-    );
+  it("prices yearly plans at 10% off, rounded down to a whole dollar", () => {
+    expect(planPriceLabel("church", "year")).toBe("$64/year");
+    expect(planPriceLabel("churchPro", "year")).toBe("$162/year");
+    expect(planPriceLabel("ministry", "year")).toBe("$529/year");
   });
 });
 
@@ -112,8 +100,6 @@ describe("planStatusLine", () => {
           status: "active",
           currentPeriodEnd: "2027-01-08T00:00:00.000Z",
           cancelAtPeriodEnd: true,
-          priceKobo: null,
-          nextPrice: null,
         },
       }),
       NOW,
@@ -133,8 +119,6 @@ describe("planStatusLine", () => {
           status: "active",
           currentPeriodEnd: "2027-01-08T00:00:00.000Z",
           cancelAtPeriodEnd: true,
-          priceKobo: null,
-          nextPrice: null,
         },
       }),
       NOW,
@@ -144,7 +128,7 @@ describe("planStatusLine", () => {
     );
   });
 
-  it("tells a yearly plan when it renews, at its own naira price", () => {
+  it("tells a yearly plan when it renews, at the rounded-down yearly price", () => {
     const line = planStatusLine(
       overviewOf({
         plan: "church",
@@ -155,32 +139,11 @@ describe("planStatusLine", () => {
           status: "active",
           currentPeriodEnd: "2027-12-08T00:00:00.000Z",
           cancelAtPeriodEnd: false,
-          priceKobo: 9_600_000,
-          nextPrice: null,
         },
       }),
       NOW,
     );
-    expect(line).toMatch(/^Renews on .+ at \u20a696,000\/year\.$/);
-  });
-
-  it("shows an announced price rise until the plan is cancelled", () => {
-    const subscription = {
-      plan: "church" as const,
-      interval: "month" as const,
-      status: "active" as const,
-      currentPeriodEnd: "2027-01-08T00:00:00.000Z",
-      cancelAtPeriodEnd: false,
-      priceKobo: 900_000,
-      nextPrice: { amountKobo: 1_055_100, from: "2027-01-08T00:00:00.000Z" },
-    };
-    expect(nextPriceLine(subscription)).toMatch(
-      /^New price from .+: \u20a610,551\/month\.$/,
-    );
-    expect(
-      nextPriceLine({ ...subscription, cancelAtPeriodEnd: true }),
-    ).toBeNull();
-    expect(nextPriceLine({ ...subscription, nextPrice: null })).toBeNull();
+    expect(line).toMatch(/^Renews on .+ at \$64\/year\.$/);
   });
 });
 
@@ -190,17 +153,5 @@ describe("allowedLiveQuality", () => {
     expect(allowedLiveQuality("fullHd", "fullHd")).toBe("fullHd");
     expect(allowedLiveQuality("fullHd", null)).toBe("fullHd");
     expect(allowedLiveQuality("dataSaver", "hd")).toBe("dataSaver");
-  });
-});
-
-describe("naira prices", () => {
-  it("round up to whole naira at the pricing rate", () => {
-    const rate = {
-      currency: "NGN" as const,
-      nairaPerDollar: 1583.52,
-      month: "2026-12",
-    };
-    expect(nairaLabel(600, rate)).toBe("\u20a69,502");
-    expect(nairaLabel(52_900, rate)).toBe("\u20a6837,683");
   });
 });

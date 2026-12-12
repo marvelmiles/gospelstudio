@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
-import { CircleCheck, Info } from "lucide-react";
-import {
-  CHECKOUT_RESULT_PARAM,
-  type BillingOverview,
-} from "@/contracts/billingContract";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Navigate } from "react-router-dom";
+import type { BillingOverview } from "@/contracts/billingContract";
 import { LoadingArea } from "@/components/shared/LoadingArea";
 import { PageHeader, pageClassName } from "@/components/shared/PageHeader";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
@@ -15,82 +9,22 @@ import { OfflineNotice } from "../../account/components/OfflineNotice";
 import { useAuthStore } from "../../account/session/authStore";
 import { syncBilling, useBillingStore } from "../billingStore";
 import { CancelDialog } from "../components/CancelDialog";
+import { CheckoutResultNotice } from "../components/CheckoutResultNotice";
 import { CurrentPlanPanel } from "../components/CurrentPlanPanel";
 import { ExtraTimeDialog } from "../components/ExtraTimeDialog";
 import { ExtraTimePanel } from "../components/ExtraTimePanel";
 import { InvoicesSection } from "../components/InvoicesSection";
-import {
-  PlanCheckoutDialog,
-  type PlanChoice,
-} from "../components/PlanCheckoutDialog";
-
-/* Paystack may still be finishing the payment when checkout sends people back, so the API is asked to check it a few times until it shows. */
-const AFTER_CHECKOUT_REFRESH_MS = [1500, 4000, 9000, 20_000];
-
-const CheckoutResult = () => {
-  const [params, setParams] = useSearchParams();
-  const result = params.get(CHECKOUT_RESULT_PARAM);
-
-  useEffect(() => {
-    if (result !== "success") return;
-    const timers = AFTER_CHECKOUT_REFRESH_MS.map((delay) =>
-      window.setTimeout(() => void syncBilling(), delay),
-    );
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [result]);
-
-  if (result !== "success" && result !== "cancelled") return null;
-  const dismiss = () => {
-    const next = new URLSearchParams(params);
-    next.delete(CHECKOUT_RESULT_PARAM);
-    setParams(next, { replace: true });
-  };
-
-  return result === "success" ? (
-    <Alert className="mb-3.5 border-success/40 bg-success/10">
-      <CircleCheck aria-hidden className="text-success-foreground" />
-      <AlertTitle>Payment received. Thank you!</AlertTitle>
-      <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-        <span>Your plan and invoices update here within a minute.</span>
-        <Button size="sm" variant="ghost" onClick={dismiss}>
-          Dismiss
-        </Button>
-      </AlertDescription>
-    </Alert>
-  ) : (
-    <Alert className="mb-3.5">
-      <Info aria-hidden />
-      <AlertTitle>Checkout cancelled</AlertTitle>
-      <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-        <span>Nothing was charged.</span>
-        <Button size="sm" variant="ghost" onClick={dismiss}>
-          Dismiss
-        </Button>
-      </AlertDescription>
-    </Alert>
-  );
-};
 
 const BillingContent = ({ overview }: { overview: BillingOverview }) => {
   const [cancelling, setCancelling] = useState(false);
   const [buyingTime, setBuyingTime] = useState(false);
-  const [payingFor, setPayingFor] = useState<PlanChoice | null>(null);
-  const { subscription } = overview;
 
   return (
     <>
-      <CheckoutResult />
       <div className="grid gap-3.5">
         <CurrentPlanPanel
           overview={overview}
           onCancelPlan={() => setCancelling(true)}
-          onPayNow={() =>
-            subscription &&
-            setPayingFor({
-              plan: subscription.plan,
-              interval: subscription.interval,
-            })
-          }
         />
         <ExtraTimePanel
           paymentsAvailable={overview.paymentsAvailable}
@@ -104,11 +38,6 @@ const BillingContent = ({ overview }: { overview: BillingOverview }) => {
         onClose={() => setCancelling(false)}
       />
       <ExtraTimeDialog open={buyingTime} onClose={() => setBuyingTime(false)} />
-      <PlanCheckoutDialog
-        overview={overview}
-        choice={payingFor}
-        onClose={() => setPayingFor(null)}
-      />
     </>
   );
 };
@@ -133,6 +62,7 @@ export const BillingPage = () => {
     <div className={pageClassName}>
       <PageHeader title="Billing & plan" subtitle={account.churchName} />
       <OfflineNotice message="You're offline. Billing comes back when you're online." />
+      <CheckoutResultNotice />
       {overview ? <BillingContent overview={overview} /> : <LoadingArea />}
     </div>
   );

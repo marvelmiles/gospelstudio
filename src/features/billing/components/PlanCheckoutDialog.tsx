@@ -1,15 +1,11 @@
 import {
   PLANS,
-  PRICE_NOTICE_DAYS,
-  formatNaira,
   type BillingInterval,
   type BillingOverview,
-  type ExchangeRate,
   type PaidPlanId,
 } from "@/contracts/billingContract";
 import { startCheckout } from "../api/billingApi";
-import { useExchangeRate } from "../hooks/useExchangeRate";
-import { planNairaOf } from "../lib/billingFormat";
+import { planPriceLabel } from "../lib/billingFormat";
 import { CheckoutDialog } from "./CheckoutDialog";
 
 export interface PlanChoice {
@@ -29,25 +25,21 @@ const INTERVAL_NAMES: Record<BillingInterval, string> = {
 };
 
 /* What confirming will do, in plain words: what is charged today, when the plan starts, and what happens to the current one. */
-const textOf = (
-  overview: BillingOverview,
-  choice: PlanChoice,
-  rate: ExchangeRate | null,
-): DialogText => {
+const textOf = (overview: BillingOverview, choice: PlanChoice): DialogText => {
   const name = PLANS[choice.plan].name;
-  const naira = rate
-    ? formatNaira(planNairaOf(choice.plan, choice.interval, rate))
-    : null;
-  const charge = naira ?? "the plan price";
-  const renews = `Renews ${INTERVAL_NAMES[choice.interval]} at ${naira ?? "the same price"}. Any price change is emailed at least ${PRICE_NOTICE_DAYS[choice.interval]} days ahead.`;
-  const confirmLabel = naira ? `Pay ${naira}` : "Pay";
+  const price = planPriceLabel(choice.plan, choice.interval);
   const { subscription } = overview;
+  const renews = `It renews every ${choice.interval} at the same price until you cancel.`;
 
   if (overview.source === "subscription" && subscription?.status === "past_due")
     return {
       title: `Pay for ${name} ${INTERVAL_NAMES[choice.interval]}`,
-      points: [`You pay ${charge} today and ${name} runs from today.`, renews],
-      confirmLabel,
+      points: [
+        `You pay ${price} today and ${name} runs from today.`,
+        "The plan whose payment failed ends, so it isn't charged again.",
+        renews,
+      ],
+      confirmLabel: "Pay by card",
     };
 
   if (overview.source === "subscription" && subscription) {
@@ -55,11 +47,11 @@ const textOf = (
     return {
       title: `Upgrade to ${name} ${INTERVAL_NAMES[choice.interval]}`,
       points: [
-        `You pay ${charge} today and ${name} starts at once.`,
-        `Your ${current} plan ends when you pay, with no refund for the time left.`,
+        `You pay ${price} today and ${name} starts straight away.`,
+        `Your ${current} plan ends as soon as you pay. Time left on it isn't refunded and its usage doesn't carry over.`,
         renews,
       ],
-      confirmLabel,
+      confirmLabel: "Pay and upgrade",
     };
   }
 
@@ -67,12 +59,12 @@ const textOf = (
     title: `Choose ${name}`,
     points: [
       overview.source === "trial"
-        ? `You pay ${charge} today. This ends your free trial.`
-        : `You pay ${charge} today.`,
+        ? `You pay ${price} today. This ends your free trial.`
+        : `You pay ${price} today.`,
       renews,
-      "Cancel any time. No refund for the period paid.",
+      "Cancelling stops the next payment. No refund for the period paid.",
     ],
-    confirmLabel,
+    confirmLabel: "Pay by card",
   };
 };
 
@@ -82,14 +74,13 @@ interface PlanCheckoutDialogProps {
   onClose: () => void;
 }
 
-/* Buying, upgrading or paying again for a plan: what it means and how it is billed, the terms tick, then the card checkout. */
+/* Buying, upgrading or replacing an unpaid plan: what it means and how it is billed, the terms tick, then the card checkout. */
 export const PlanCheckoutDialog = ({
   overview,
   choice,
   onClose,
 }: PlanCheckoutDialogProps) => {
-  const { rate } = useExchangeRate();
-  const text = choice ? textOf(overview, choice, rate) : null;
+  const text = choice ? textOf(overview, choice) : null;
   return (
     <CheckoutDialog
       open={choice !== null}
@@ -102,7 +93,6 @@ export const PlanCheckoutDialog = ({
         </ul>
       }
       confirmLabel={text?.confirmLabel ?? ""}
-      ready={rate !== null}
       start={() => {
         if (!choice) throw new Error("No plan was chosen.");
         return startCheckout({ kind: "plan", ...choice });

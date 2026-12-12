@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { focusDialogItself } from "../../lib/focusDialog";
 import { cn } from "../../lib/utils";
 import { APP_ICON_PATH } from "../../lib/appInfo";
 import { TOUR_STEPS, type TourStep } from "./tourSteps";
@@ -56,6 +57,7 @@ export const GuideModal = () => {
     <Dialog open={showGuide}>
       <DialogContent
         showCloseButton={false}
+        onOpenAutoFocus={focusDialogItself}
         onInteractOutside={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
           event.preventDefault();

@@ -1,11 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowUpRight,
-  CreditCard,
-  FileText,
-  Gauge,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowUpRight, CreditCard, FileText, Gauge } from "lucide-react";
 import {
   PLANS,
   TRIAL_DAYS,
@@ -15,8 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Panel } from "@/components/shared/Panel";
 import { cn } from "../../../lib/utils";
+import { userProblemOf, type UserProblem } from "../../../lib/userProblem";
 import routes from "../../../routes";
-import { daysLeft, nextPriceLine, planStatusLine } from "../lib/billingFormat";
+import { FormProblem } from "../../account/components/FormProblem";
+import { fetchPortalLink } from "../api/billingApi";
+import { daysLeft, planStatusLine } from "../lib/billingFormat";
 
 const SOURCE_LABELS: Record<BillingOverview["source"], string> = {
   free: "Free plan",
@@ -24,22 +22,17 @@ const SOURCE_LABELS: Record<BillingOverview["source"], string> = {
   subscription: "Paid plan",
 };
 
-/* "Visa \u2022\u2022\u2022\u2022 4081" */
-const cardLabel = ({ brand, last4 }: { brand: string; last4: string }) =>
-  `${brand.charAt(0).toUpperCase()}${brand.slice(1)} \u2022\u2022\u2022\u2022 ${last4}`;
-
 interface CurrentPlanPanelProps {
   overview: BillingOverview;
   onCancelPlan: () => void;
-  /* Pays for the plan again now, after its renewal failed. */
-  onPayNow: () => void;
 }
 
 export const CurrentPlanPanel = ({
   overview,
   onCancelPlan,
-  onPayNow,
 }: CurrentPlanPanelProps) => {
+  const [openingPortal, setOpeningPortal] = useState(false);
+  const [problem, setProblem] = useState<UserProblem | null>(null);
   const plan = PLANS[overview.plan];
   const subscription =
     overview.source === "subscription" ? overview.subscription : null;
@@ -52,10 +45,21 @@ export const CurrentPlanPanel = ({
   const isTopPlan =
     subscription?.plan === "ministry" && subscription.interval === "year";
   const isPastDue = subscription?.status === "past_due";
-  const priceNotice = subscription ? nextPriceLine(subscription) : null;
+
+  const openPortal = async () => {
+    setOpeningPortal(true);
+    setProblem(null);
+    try {
+      window.location.assign(await fetchPortalLink());
+    } catch (error) {
+      setProblem(userProblemOf(error));
+      setOpeningPortal(false);
+    }
+  };
 
   return (
     <Panel>
+      <FormProblem problem={problem} />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-[1_1_280px]">
           <span
@@ -74,18 +78,6 @@ export const CurrentPlanPanel = ({
           <p className="m-0 text-[13.5px] text-muted-foreground">
             {planStatusLine(overview)}
           </p>
-          {priceNotice && (
-            <p className="mt-1.5 mb-0 flex items-center gap-1.5 text-xs text-warning-foreground">
-              <TrendingUp size={13} aria-hidden />
-              {priceNotice}
-            </p>
-          )}
-          {subscription && overview.card && (
-            <p className="mt-1.5 mb-0 flex items-center gap-1.5 text-xs text-subtle-foreground">
-              <CreditCard size={13} aria-hidden />
-              Renews on {cardLabel(overview.card)}
-            </p>
-          )}
           {trialLeft !== null && (
             <div className="mt-3 max-w-90">
               <div className="mb-1.5 flex justify-between text-xs text-muted-foreground">
@@ -103,12 +95,6 @@ export const CurrentPlanPanel = ({
           )}
         </div>
         <div className="flex flex-wrap gap-2">
-          {isPastDue && (
-            <Button onClick={onPayNow}>
-              <CreditCard />
-              Pay now
-            </Button>
-          )}
           <Button
             variant={isTopPlan || isPastDue ? "secondary" : "default"}
             asChild
@@ -124,6 +110,16 @@ export const CurrentPlanPanel = ({
               Usage
             </Link>
           </Button>
+          {overview.subscription !== null && (
+            <Button
+              variant={isPastDue ? "default" : "secondary"}
+              busy={openingPortal}
+              onClick={() => void openPortal()}
+            >
+              <CreditCard />
+              {isPastDue ? "Update your card" : "Card & receipts"}
+            </Button>
+          )}
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-3 text-xs">

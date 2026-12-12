@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { isAccountsAvailable } from "../../lib/apiServer";
+import { focusDialogItself } from "../../lib/focusDialog";
 import { useStore } from "../../store/useStore";
 import { RELEASE_ID, RELEASE_NOTES } from "./releaseNotes";
 import { useScrolledToEnd } from "./useScrolledToEnd";
@@ -51,6 +52,7 @@ export const WhatsNewModal = () => {
     <Dialog open={open}>
       <DialogContent
         showCloseButton={false}
+        onOpenAutoFocus={focusDialogItself}
         onInteractOutside={(event) => event.preventDefault()}
         onEscapeKeyDown={(event) => {
           event.preventDefault();
