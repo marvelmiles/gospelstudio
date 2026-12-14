@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { streamQualitySchema, streamingMeterSchema } from "./billingContract";
+import { deviceIdSchema } from "./syncContract";
 
 /* A studio asks the API for a streaming pass before it opens a live session on the relay server. The pass is signed with STREAMING_PASS_SECRET, which the relay server shares, and carries the account's limits so the relay can enforce them. */
 
@@ -14,7 +15,11 @@ export const STREAMING_REPORT_AUDIENCE = "gospelstudio-api";
 
 export const streamingPassRequestSchema = z.object({
   quality: streamQualitySchema,
+  /* The id a device keeps when it signs out and in again, so its streaming time adds up in one row. Older apps don't send it. */
+  deviceId: deviceIdSchema.optional(),
 });
+
+export type StreamingPassRequest = z.infer<typeof streamingPassRequestSchema>;
 
 const countSchema = z.number().int().min(0);
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { accountSchema, type Account } from "@/contracts/accountContract";
+import { accountSchema } from "@/contracts/accountContract";
 import { refreshTokenSchema } from "@/contracts/authContract";
 import {
   deleteRecord,
@@ -14,6 +14,8 @@ const storedCredentialsSchema = z.object({
   id: z.literal(CREDENTIALS_ID),
   refreshToken: refreshTokenSchema,
   account: accountSchema,
+  /* Missing for a sign-in from before sessions had a fixed end, until it next renews. */
+  sessionEndsAt: z.number().optional(),
 });
 
 export type StoredCredentials = z.infer<typeof storedCredentialsSchema>;
@@ -25,13 +27,14 @@ export const readCredentials = async (): Promise<StoredCredentials | null> => {
   return parsed.success ? parsed.data : null;
 };
 
-export const writeCredentials = (
-  refreshToken: string,
-  account: Account,
-): Promise<void> =>
+export const writeCredentials = ({
+  refreshToken,
+  account,
+  sessionEndsAt,
+}: Omit<StoredCredentials, "id">): Promise<void> =>
   saveRecordStrict<StoredCredentials>(
     "credentials",
-    { id: CREDENTIALS_ID, refreshToken, account },
+    { id: CREDENTIALS_ID, refreshToken, account, sessionEndsAt },
     UNTRACKED,
   );
 

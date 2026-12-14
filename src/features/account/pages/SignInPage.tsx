@@ -14,6 +14,7 @@ import { AuthField } from "../components/AuthField";
 import { AuthLink } from "../components/AuthLink";
 import { AuthPageLayout } from "../components/AuthPageLayout";
 import { FormProblem } from "../components/FormProblem";
+import { RememberMeField } from "../components/RememberMeField";
 import { useNextPage } from "../hooks/useNextPage";
 import { forgotPasswordStateOf } from "../lib/forgotPasswordState";
 import { sessionDeviceName } from "../lib/sessionDeviceName";
@@ -38,6 +39,7 @@ export const SignInPage = () => {
     email: "",
     password: "",
   });
+  const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
 
   if (status === "signedIn") return <Navigate to={nextPage} replace />;
@@ -58,6 +60,7 @@ export const SignInPage = () => {
       const session = await signIn({
         ...check.data,
         deviceName: await sessionDeviceName(),
+        rememberMe,
       });
       await completeSignIn(session);
     });
@@ -111,6 +114,7 @@ export const SignInPage = () => {
             />
           )}
         </AuthField>
+        <RememberMeField checked={rememberMe} onChange={setRememberMe} />
         <AuthSubmitButton busy={busy}>Sign in</AuthSubmitButton>
       </form>
     </AuthPageLayout>

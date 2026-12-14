@@ -3,7 +3,7 @@ import { isAccountsAvailable } from "../../lib/apiServer";
 import { listenToOtherTabs } from "../account/session/accountChannel";
 import { signedInAccount, useAuthStore } from "../account/session/authStore";
 import {
-  forgetAccessToken,
+  receiveSessionChange,
   restoreSession,
 } from "../account/session/sessionManager";
 import { refreshAppAfterSync } from "./applyRemoteChanges";
@@ -21,8 +21,7 @@ export const useSyncLifecycle = (): void => {
     void restoreSession();
     return listenToOtherTabs((message) => {
       if (message.type === "session-changed") {
-        forgetAccessToken();
-        void restoreSession();
+        void receiveSessionChange(message.timedOut === true);
         return;
       }
       if (message.type === "library-changed") void refreshAppAfterSync(message);

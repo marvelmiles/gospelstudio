@@ -37,6 +37,7 @@ import {
   callAccountApi,
   sendAccountRequest,
 } from "../../account/api/authorizedApi";
+import { readSyncSettings } from "../../sync/syncSettings";
 
 export const fetchBillingOverview = (): Promise<BillingOverview> =>
   callAccountApi({ path: BILLING_PATH, dataSchema: billingOverviewSchema });
@@ -134,6 +135,6 @@ export const requestStreamingPass = (
   callAccountApi({
     path: STREAMING_PASS_PATH,
     method: "POST",
-    body: { quality },
+    body: { quality, deviceId: readSyncSettings().deviceId },
     dataSchema: streamingPassSchema,
   });

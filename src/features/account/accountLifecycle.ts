@@ -12,6 +12,7 @@ import { reloadChurchLogo } from "./session/churchLogoStore";
 import {
   beginSession,
   endLocalSession,
+  endSessionIfTimedOut,
   rememberAccount,
   signOutOfSession,
 } from "./session/sessionManager";
@@ -49,6 +50,7 @@ export const finishAccountDeletion = async (): Promise<void> => {
 export const endSessionFromElsewhere = async ({
   reason,
 }: SessionEnded): Promise<void> => {
+  if (reason === "signed-out" && (await endSessionIfTimedOut())) return;
   if (reason === "account-deleted") await finishAccountDeletion();
   else {
     stopSyncEngine();

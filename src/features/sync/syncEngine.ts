@@ -308,6 +308,8 @@ export const stopSyncEngine = (): void => {
     activity: null,
     problem: null,
     transfer: null,
+    /* The question is stored, so it is asked again after the next sign-in. */
+    consent: null,
   });
 };
 

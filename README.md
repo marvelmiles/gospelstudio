@@ -57,6 +57,7 @@ It builds to plain static files, can be installed as an app (PWA), and updates i
 **Accounts and sync**
 
 - **Optional church accounts.** Sign up with a church or ministry name, an email and a password. Nothing changes for people who never sign in.
+- **Remember me.** A device stays signed in for 6 hours, or 14 days when Remember me is ticked on Sign in or Create account. The time is counted from signing in, and using the app doesn't extend it. When it runs out, online or offline, the device signs itself out with a "Session timed out" message in every open tab. The library stays on the device, and a live stream or recording already running carries on.
 - **Offline first, always.** Every change is saved on the device first. Signed in or not, online or not, the app keeps working.
 - **You decide when offline work joins your account.** After signing in, and when a device comes back online with changes made while it was offline, a dialog asks before anything is sent. Choose Continue sync, Manage syncs to open Sync activity and pick item by item, or Not now and resume later from the account menu or Account.
 - **Sync in the background.** Manuscripts, Bible passages, images, videos, sounds, backgrounds, themes, settings and Studio productions sync while you keep working. Add, change or remove something on one device and every other device signed in to the account follows. The header shows whether you are up to date, syncing, paused or offline.

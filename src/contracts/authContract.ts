@@ -26,6 +26,12 @@ export const PASSWORD_RESET_EMAIL_PARAM = "email";
 export const passwordResetLink = (appOrigin: string, email: string): string =>
   `${appOrigin}${PASSWORD_RESET_APP_PATH}#${PASSWORD_RESET_EMAIL_PARAM}=${encodeURIComponent(email)}`;
 
+/* How long a device stays signed in, counted from signing in. Using the app doesn't extend it. The sign-in page quotes these. */
+export const SESSION_HOURS = 6;
+export const REMEMBERED_SESSION_DAYS = 14;
+
+const rememberMeSchema = z.boolean().default(false);
+
 export const refreshTokenSchema = z
   .string()
   .regex(
@@ -38,12 +44,14 @@ export const signUpRequestSchema = z.object({
   email: emailSchema,
   password: newPasswordSchema,
   deviceName: deviceNameSchema,
+  rememberMe: rememberMeSchema,
 });
 
 export const signInRequestSchema = z.object({
   email: emailSchema,
   password: currentPasswordSchema,
   deviceName: deviceNameSchema,
+  rememberMe: rememberMeSchema,
 });
 
 export const refreshRequestSchema = z.object({
@@ -68,6 +76,8 @@ export const resetPasswordRequestSchema = verifyResetCodeRequestSchema.extend({
 export const sessionTokensSchema = z.object({
   accessToken: z.string().min(1),
   accessTokenExpiresAt: z.string(),
+  /* Time left until the device is signed out. A length of time, so a device with a wrong clock still counts it correctly. Optional, so the app keeps working against an API from before it was added. */
+  sessionExpiresInSeconds: z.number().int().min(0).optional(),
   refreshToken: refreshTokenSchema,
 });
 
