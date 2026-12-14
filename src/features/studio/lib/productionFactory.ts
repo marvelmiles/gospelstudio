@@ -23,6 +23,7 @@ export const defaultProductionSettings = (): ProductionSettings => ({
   snapToGuides: true,
   defaultTransition: { ...DEFAULT_SCENE_TRANSITION },
   autoUpdateScene: true,
+  breakdownText: true,
 });
 
 export const createScene = (
@@ -137,15 +138,20 @@ export const isSameSnapshot = (
 ): boolean =>
   a.sceneId === b.sceneId &&
   a.background === b.background &&
+  a.breakdownText === b.breakdownText &&
   deepEqual(a.transition, b.transition) &&
   deepEqual(a.layers, b.layers);
 
-export const takeProgramSnapshot = (scene: Scene): ProgramSnapshot => ({
+export const takeProgramSnapshot = (
+  scene: Scene,
+  breakdownText = true,
+): ProgramSnapshot => ({
   sceneId: scene.id,
   sceneName: scene.name,
   layers: structuredClone(scene.layers).map(liveLayerOf),
   background: scene.background,
   transition: { ...scene.transition },
+  breakdownText,
   takenAt: now(),
 });
 

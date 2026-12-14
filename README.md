@@ -81,6 +81,8 @@ It builds to plain static files, can be installed as an app (PWA), and updates i
 
 - **One screen built from layers.** Put a camera, a Bible passage, a manuscript, text, images, videos, announcements, a speaker's name, a QR code, shapes and backgrounds on the projector together. Drag and resize anything, snap it to the edges and centre, and change it from the panel on the left.
 - **Text presets and size presets.** Text can be normal, a heading across the top or a subtitle along the bottom. Images can fill the screen, sit large or medium in the middle, or shrink to a logo in the corner. Ten shapes, from rectangles and circles to stars, arrows, a cross and a slanted tag, sit under Shapes.
+- **Words that fill their box.** Bible passages, manuscripts and text are sized to fill the full width and height of their box, whatever its shape. When they don't all fit at a readable size, the rest moves to another slide by itself, a list keeps its numbers and a passage keeps its reference under every part. Studio settings has a switch for this, Breakdown text into multiple slides, which is on by default. Each item also has Size the words to fill the box, off for text that was given its own size. Slides with placed pictures or text boxes keep the design they have in their editor.
+- **Zoom inside an item.** Select an item and press `+`, `-` or `0`, or use the buttons above the preview or in its PiP window. The words, picture or camera grow inside the box while the box stays put, and the zoom number shows beside it. Zooming in on words makes more slides, and jumping to a number still goes to the same verse or slide.
 - **Borders, shadows and gradients.** Any item can have a border in one colour or blended between two, and a soft shadow or a glow. Shapes and the background behind text can blend between two colours too, and text can be justified across its box.
 - **Corners and exact values.** Round all four corners together or each corner on its own, for tags and badges. Colour boxes take any CSS colour (hex, rgb, hsl or a name), and backgrounds, borders and Studio text also take a CSS gradient. Every slider has a box beside it to type an exact value, and some, such as text size and border thickness, accept values past the end of the slider.
 - **Content keeps its own look.** A manuscript, Bible passage, image or video arrives with the background, animations, auto-play and loop settings from its own page, and every slide enters and leaves with its own animation.
@@ -174,29 +176,34 @@ When a clip is on screen, the playback keys control the clip: Space and `P` play
 
 ### Keyboard shortcuts (Studio)
 
-| Key                  | Action                                           |
-| -------------------- | ------------------------------------------------ |
-| `Ctrl` + `Z`         | Undo                                             |
-| `Ctrl` + `Y`         | Redo                                             |
-| `Ctrl` + `S`         | Save now (it also saves by itself)               |
-| `Ctrl` + `D`         | Duplicate the selected layer                     |
-| Delete               | Delete the selected layer                        |
-| Arrow keys           | Nudge the selected layer (`Shift` moves further) |
-| `Alt` while dragging | Move freely, without snapping                    |
-| Esc                  | Clear the selection                              |
+| Key                                 | Action                                                    |
+| ----------------------------------- | --------------------------------------------------------- |
+| `Ctrl` + `Z`                        | Undo                                                      |
+| `Ctrl` + `Y`                        | Redo                                                      |
+| `Ctrl` + `S`                        | Save now (it also saves by itself)                        |
+| `Ctrl` + `D`                        | Duplicate the selected layer                              |
+| Delete                              | Delete the selected layer                                 |
+| Arrow keys                          | Nudge the selected layer (`Shift` moves further)          |
+| `Alt` while dragging                | Move freely, without snapping                             |
+| `+` / `-` / `0`                     | Zoom what the selected item shows, or reset it            |
+| Page Down / Page Up                 | Next or previous slide of the selected item               |
+| Hold `Ctrl` + `1`, `2`… then let go | Jump to the verse or slide with that number in the editor |
+| Esc                                 | Clear the selection                                       |
 
 ### Keyboard shortcuts (Studio PiP)
 
 Click the floating window first. Stepping an item that is live changes the live screen.
 
-| Key                                 | Action                                      |
-| ----------------------------------- | ------------------------------------------- |
-| Right arrow / Page Down             | Next slide                                  |
-| Left arrow / Page Up                | Previous slide                              |
-| Home / End                          | First or last slide (Home restarts a video) |
-| Hold `Ctrl` + `1`, `2`… then let go | Jump to slide N                             |
-| Space                               | Pause or resume auto-play, or play a video  |
-| Esc                                 | Close the window                            |
+| Key                                        | Action                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------- |
+| Right arrow / Page Down                    | Next slide                                                           |
+| Left arrow / Page Up                       | Previous slide                                                       |
+| Home / End                                 | First or last slide (Home restarts a video)                          |
+| Hold `Ctrl` + `1`, `2`… then let go        | Jump to the verse or slide with that number in the editor            |
+| `Ctrl` + `C`, `B`, `O`, `T`, `P`, `I`, `R` | Jump to the chorus, bridge, outro, tag, pre-chorus, intro or refrain |
+| `+` / `-` / `0`                            | Zoom in, out or back to 100%                                         |
+| Space                                      | Pause or resume auto-play, or play a video                           |
+| Esc                                        | Close the window                                                     |
 
 In an editor opened from the Studio, `Ctrl` + `S` updates the scene and `Ctrl` + `Enter` previews the edited version.
 

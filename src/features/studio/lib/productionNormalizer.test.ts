@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Layer } from "../types/layer";
 import type { MediaSource } from "../types/mediaSource";
+import type { ProductionSettings, ProgramSnapshot } from "../types/production";
 import { createLayer } from "./layerDefaults";
-import { createProduction, createScene } from "./productionFactory";
+import { fillOf } from "./layerFill";
+import { overlayPassage } from "./overlayPassage";
+import {
+  createProduction,
+  createScene,
+  takeProgramSnapshot,
+} from "./productionFactory";
 import {
   normalizeImportedProduction,
   normalizeLayers,
@@ -89,6 +96,46 @@ describe("stored productions", () => {
     }).sources;
 
     expect(source.type === "remote" && source.muted).toBe(false);
+  });
+
+  it("lets words saved before this fill their frame, unless their size was chosen", () => {
+    const { fillFrame: _fills, ...olderText } = createLayer("text");
+    const { fillFrame: _filled, ...olderBible } = createLayer("bible");
+    const [text, sized, bible] = normalizeLayers([
+      storedAs(olderText),
+      storedAs({ ...olderText, text: { ...olderText.text, fontSize: 40 } }),
+      storedAs(olderBible),
+    ]);
+
+    expect(text.type === "text" && text.fillFrame).toBe(true);
+    expect(sized.type === "text" && sized.fillFrame).toBe(false);
+    expect(bible.type === "bible" && bible.fillFrame).toBe(true);
+  });
+
+  it("keeps the look of passages a template placed over a picture", () => {
+    const { fillFrame: _fills, ...overlay } = createLayer("bible", {
+      passage: overlayPassage(),
+      fill: fillOf("none"),
+    });
+    const [layer] = normalizeLayers([storedAs(overlay)]);
+
+    expect(layer.type === "bible" && layer.fillFrame).toBe(false);
+  });
+
+  it("breaks text down in productions saved before that setting", () => {
+    const production = createProduction("Sunday");
+    const { breakdownText: _choice, ...olderSettings } = production.settings;
+    const { breakdownText: _live, ...olderProgram } = takeProgramSnapshot(
+      production.scenes[0],
+    );
+    const normalized = normalizeProduction({
+      ...production,
+      settings: olderSettings as ProductionSettings,
+      program: olderProgram as ProgramSnapshot,
+    });
+
+    expect(normalized.settings.breakdownText).toBe(true);
+    expect(normalized.program?.breakdownText).toBe(true);
   });
 
   it("drops layer types the studio no longer has", () => {

@@ -100,7 +100,7 @@ export const TimecodeInput = ({
       {error && (
         <span
           role="alert"
-          className="mt-1.5 block text-[11.5px] leading-[1.45] tracking-normal text-destructive-soft normal-case"
+          className="mt-1.5 block text-[12.5px] leading-[1.45] font-medium tracking-normal text-destructive-soft normal-case"
         >
           {error}
         </span>

@@ -1,13 +1,16 @@
 import {
-  ArrowUpRight,
+  Circle,
   Clock3,
-  CreditCard,
+  Copy,
   Gauge,
-  Globe,
   Layers,
-  LoaderCircle,
+  MonitorSmartphone,
+  Radio,
   ReceiptText,
-  ShieldCheck,
+  RefreshCw,
+  Smartphone,
+  Type,
+  ZoomIn,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { PLANS, TRIAL_DAYS, TRIAL_PLAN } from "@/contracts/billingContract";
@@ -19,28 +22,55 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-12";
+export const RELEASE_ID = "2026-12-14";
+
+const { free, ministry } = PLANS;
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
-    icon: Globe,
-    title: "Pay from anywhere",
-    text: "Prices are now in US dollars, paid securely through Bachs. Cards from any country work, and checkout can show the price in your local currency.",
+    icon: Type,
+    title: "Words that fill the screen",
+    text: "In the Studio, Bible passages, manuscripts and text now grow to fill their box. When they don't all fit, the rest moves to another slide by itself. You can turn that off in Studio settings.",
   },
   {
-    icon: LoaderCircle,
-    title: "See your payment go through",
-    text: "After checkout, the Billing page shows your payment being confirmed and your account being upgraded, so you know when it's ready.",
+    icon: ZoomIn,
+    title: "Zoom any item in a scene",
+    text: "Click an item and press + or - to zoom what it shows, or 0 to go back to 100%. The zoom number is beside it. Ctrl and a number still jumps to the same verse or slide.",
   },
   {
-    icon: ShieldCheck,
-    title: "Paid twice? Refunded automatically",
-    text: "If the same plan is paid for twice, the second payment is refunded in full and your plan stays as it was.",
+    icon: Copy,
+    title: "Clone items in the Studio",
+    text: "Clone anything in a scene to show it in two places. What you change on one changes on both.",
   },
   {
-    icon: CreditCard,
-    title: "Card & receipts",
-    text: "Update your card and see your receipts from the Billing page.",
+    icon: Circle,
+    title: "Record your service",
+    text: "Record the live screen with its sound, pause as you go, then save the recording to your account or download it.",
+  },
+  {
+    icon: Radio,
+    title: "Stream to many platforms at once",
+    text: "Go live on YouTube, Facebook, Instagram, TikTok, X, Twitch, LinkedIn, Kick or your own RTMP address, all from one Studio. Your plan sets how many at once.",
+  },
+  {
+    icon: MonitorSmartphone,
+    title: "Stream from several devices",
+    text: "On a paid plan, devices signed in to your account can stream at the same time, each to its own platforms.",
+  },
+  {
+    icon: Gauge,
+    title: "Higher streaming limits",
+    text: `Plans go up to ${ministry.limits.streaming.hoursPerMonth} hours a month, ${ministry.limits.streaming.platformsAtOnce} platforms and ${ministry.limits.streaming.liveOutputsAtOnce} live streams at once.`,
+  },
+  {
+    icon: Smartphone,
+    title: "Sign in on all your devices",
+    text: `Use one church account on your laptops, tablets and phones: ${free.limits.signedInDevices} devices on Free and up to ${ministry.limits.signedInDevices} on Ministry. Any of them can be a camera.`,
+  },
+  {
+    icon: RefreshCw,
+    title: "Everything stays in sync",
+    text: "Manuscripts, Bible passages, pictures, videos, themes and Studio scenes follow you. Change something on one device and the others update.",
   },
   {
     icon: Layers,
@@ -53,18 +83,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     text: "Running short on hours? Top up on any plan. Extra time lasts 12 months.",
   },
   {
-    icon: ArrowUpRight,
-    title: "Upgrade any time",
-    text: "A bigger plan starts straight away. Cancel any time and keep your plan until its period ends.",
-  },
-  {
-    icon: Gauge,
-    title: "See your usage",
-    text: "The Usage page shows streaming time for each device. We email you at 80% and 95% of your hours.",
-  },
-  {
     icon: ReceiptText,
-    title: "Invoices on hand",
-    text: "Every payment is listed on the Billing page, with a PDF invoice to download.",
+    title: "Usage and invoices",
+    text: "The Usage page shows streaming time for each device. The Billing page keeps every payment with a PDF invoice.",
   },
 ];

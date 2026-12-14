@@ -75,6 +75,7 @@ const base = (type: LayerType, frame: LayerFrame, entrance: LayerEntrance) => ({
   locked: false,
   ...placement(frame),
   opacity: 100,
+  zoom: 100,
   rotation: 0,
   radius: 0,
   corners: null,
@@ -102,6 +103,8 @@ const BUILDERS: LayerBuilders = {
     passageId: null,
     passage: null,
     slideIndex: 0,
+    part: 0,
+    fillFrame: true,
     fill: fillOf("source", { opacity: 55 }),
   }),
   manuscript: () => ({
@@ -110,12 +113,16 @@ const BUILDERS: LayerBuilders = {
     manuscriptId: null,
     manuscript: null,
     slideIndex: 0,
+    part: 0,
+    fillFrame: true,
     fill: fillOf("source", { opacity: 55 }),
   }),
   text: () => ({
     ...base("text", FULL_FRAME, "fade"),
     type: "text",
     content: "Your text here",
+    part: 0,
+    fillFrame: true,
     ...textPresetPatch("body", DEFAULT_TEXT_APPEARANCE),
   }),
   image: () => ({
@@ -125,7 +132,6 @@ const BUILDERS: LayerBuilders = {
     overrides: {},
     focusX: 50,
     focusY: 50,
-    zoom: 100,
   }),
   video: () => ({
     ...base("video", centeredFrame({ width: 960, height: 540 }), "fade"),
@@ -148,7 +154,7 @@ const BUILDERS: LayerBuilders = {
     fill: colorFill(PANEL_COLOR, 92),
     text: textAppearance({
       fontFamily: "Sora",
-      fontSize: 48,
+      fontSize: 64,
       fontWeight: 500,
       align: "center",
       shadow: false,

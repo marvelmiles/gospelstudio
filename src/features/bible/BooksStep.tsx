@@ -305,7 +305,9 @@ const PassageJump = ({
       >
         {loading && <Spinner size={16} />}
         {error && (
-          <span className="text-[13px] text-destructive-soft">{error}</span>
+          <span className="text-[13px] font-medium text-destructive-soft">
+            {error}
+          </span>
         )}
         {!loading && !error && (
           <span className="text-[13.5px] leading-[1.55] text-muted-foreground">

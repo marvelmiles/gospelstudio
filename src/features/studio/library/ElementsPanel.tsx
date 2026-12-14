@@ -15,6 +15,9 @@ import {
   Webcam,
   type LucideIcon,
 } from "lucide-react";
+import type { MediaItem } from "../../../types";
+import { useMediaLibrary } from "../../../hooks/useMediaLibrary";
+import { findMediaItem } from "../../../lib/media";
 import { useStore } from "../../../store/useStore";
 import { PassagePicker, type PassagePick } from "../../bible/PassagePicker";
 import type { Layer, ShapeKind } from "../types/layer";
@@ -26,6 +29,7 @@ import {
 } from "../lib/canvasCoordinates";
 import { passagePatch } from "../lib/deckContent";
 import { ICONS, type IconName } from "../lib/iconCatalog";
+import { mediaFrame } from "../lib/mediaFrame";
 import { SHAPES } from "../lib/shapeCatalog";
 import { addLayer } from "../store/layerActions";
 import { showSidebarView } from "../store/editorStore";
@@ -63,7 +67,9 @@ interface ElementGroup {
 const layerFromLibrary = (
   library: LibraryKind,
   choice: LibraryChoice,
+  media: MediaItem | null,
 ): Layer => {
+  const frame = media ? placement(mediaFrame(media)) : {};
   switch (library) {
     case "manuscript":
       return createLayer("manuscript", {
@@ -71,9 +77,17 @@ const layerFromLibrary = (
         manuscriptId: choice.id,
       });
     case "image":
-      return createLayer("image", { name: choice.name, mediaId: choice.id });
+      return createLayer("image", {
+        name: choice.name,
+        mediaId: choice.id,
+        ...frame,
+      });
     case "video":
-      return createLayer("video", { name: choice.name, mediaId: choice.id });
+      return createLayer("video", {
+        name: choice.name,
+        mediaId: choice.id,
+        ...frame,
+      });
     case "background":
       return createLayer("background", {
         name: choice.name,
@@ -109,6 +123,7 @@ const tickerLayer = (): Layer =>
 export const ElementsPanel = () => {
   const scene = usePreviewScene();
   const pushToast = useStore((state) => state.pushToast);
+  const mediaLibrary = useMediaLibrary();
   const [pending, setPending] = useState<PendingPick | null>(null);
 
   const add = (layer: Layer) => {
@@ -293,7 +308,13 @@ export const ElementsPanel = () => {
         kind={pending?.kind === "library" ? pending.library : null}
         onPick={(choice) => {
           if (pending?.kind === "library")
-            add(layerFromLibrary(pending.library, choice));
+            add(
+              layerFromLibrary(
+                pending.library,
+                choice,
+                findMediaItem(mediaLibrary, choice.id) ?? null,
+              ),
+            );
         }}
         onClose={() => setPending(null)}
       />

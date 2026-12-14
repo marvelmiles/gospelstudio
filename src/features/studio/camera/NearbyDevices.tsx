@@ -140,7 +140,7 @@ export const NearbyDevices = ({ pairingId, onUseCode }: NearbyDevicesProps) => {
                     <span
                       className={
                         hasFailed
-                          ? "block text-[12px] text-destructive-soft"
+                          ? "block text-[12.5px] font-medium text-destructive-soft"
                           : "block text-[12px] text-muted-foreground"
                       }
                     >

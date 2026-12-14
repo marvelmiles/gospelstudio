@@ -27,6 +27,7 @@ export const StudioRuntime = () => {
   const isOutputActive = connection !== "closed";
   const isLoaded = production !== null;
   const previewScene = production ? previewSceneOf(production) : null;
+  const breakdownText = production?.settings.breakdownText;
 
   const neededSourceIds = useMemo(() => {
     const ids = new Set<string>();
@@ -50,7 +51,7 @@ export const StudioRuntime = () => {
       PREVIEW_PUBLISH_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [previewScene]);
+  }, [previewScene, breakdownText]);
 
   useEffect(() => {
     if (isLoaded) publishProgram(program);

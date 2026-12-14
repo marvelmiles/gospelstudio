@@ -78,6 +78,12 @@ const KEY_BY_TOKEN = new Map<string, InlineStyleKey>(
   INLINE_STYLE_KEYS.map((key) => [ATTRIBUTES[key].token, key]),
 );
 
+/* Raised words, such as verse numbers, next to the words around them. */
+export const RAISED_SCALE = 0.6;
+
+export const boldWeight = (baseWeight: number): number =>
+  Math.min(900, Math.max(700, Math.round(baseWeight) + 200));
+
 export const isInlineStyleKey = (key: string): key is InlineStyleKey =>
   key in ATTRIBUTES;
 

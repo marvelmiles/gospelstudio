@@ -333,6 +333,10 @@ export const updateSettings = (patch: Partial<ProductionSettings>): void =>
     (production) => ({
       ...production,
       settings: { ...production.settings, ...patch },
+      program:
+        production.program && patch.breakdownText !== undefined
+          ? { ...production.program, breakdownText: patch.breakdownText }
+          : production.program,
     }),
     { record: false },
   );

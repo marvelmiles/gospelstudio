@@ -6,11 +6,14 @@ import { openPreviewChannel, postPreviewMessage } from "./previewChannel";
 
 let channel: BroadcastChannel | null = null;
 
+const breaksDownText = (): boolean =>
+  useProductionStore.getState().production?.settings.breakdownText ?? true;
+
 export const publishPreview = (scene: Scene, show = false): void =>
   postPreviewMessage(channel, {
     type: "frame",
     frame: {
-      program: takeProgramSnapshot(scene),
+      program: takeProgramSnapshot(scene, breaksDownText()),
       assets: collectProgramAssets(scene.layers),
     },
     show,

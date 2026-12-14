@@ -15,7 +15,10 @@ const BLACK_SCREEN_FADE_MS = 500;
 export const goLive = (mode: TakeMode): void => {
   const { production } = useProductionStore.getState();
   if (!production) return;
-  const snapshot = takeProgramSnapshot(previewSceneOf(production));
+  const snapshot = takeProgramSnapshot(
+    previewSceneOf(production),
+    production.settings.breakdownText,
+  );
   const program: ProgramSnapshot =
     mode === "cut"
       ? { ...snapshot, transition: { kind: "cut", durationMs: 0 } }
@@ -34,6 +37,7 @@ export const showBlackScreen = (): void =>
         layers: [],
         background: "#000000",
         transition: { kind: "fade", durationMs: BLACK_SCREEN_FADE_MS },
+        breakdownText: production.settings.breakdownText,
         takenAt: now(),
       },
     }),

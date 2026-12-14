@@ -14,6 +14,7 @@ import {
   defaultProductionSettings,
 } from "./productionFactory";
 import { DEFAULT_SCENE_TRANSITION } from "./sceneTransitions";
+import { storedFillsFrame } from "./storedFill";
 
 interface StoredLayer {
   type: unknown;
@@ -39,6 +40,8 @@ const completeLayer = (type: LayerType, stored: StoredLayer): Layer => {
     completed.fit = "cover";
     completed.fitRevision = CAMERA_FIT_REVISION;
   }
+  if ("fillFrame" in defaults && !("fillFrame" in stored))
+    completed.fillFrame = storedFillsFrame(type, stored);
   for (const [key, fallback] of Object.entries(defaults)) {
     const value = completed[key];
     if (isPlainObject(fallback) && isPlainObject(value) && value !== fallback)
@@ -69,6 +72,7 @@ export const normalizeProduction = (production: Production): Production => ({
   program: production.program
     ? {
         ...production.program,
+        breakdownText: production.program.breakdownText ?? true,
         layers: normalizeLayers(production.program.layers),
       }
     : null,

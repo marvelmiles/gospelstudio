@@ -26,6 +26,16 @@ export const fitCanvas = (container: Dimensions): CanvasFit => {
   };
 };
 
+/* Where content of another size lands when it is made as large as the canvas allows. */
+export const fitInCanvas = ({ width, height }: Dimensions): CanvasFit => {
+  const scale = Math.min(CANVAS_WIDTH / width, CANVAS_HEIGHT / height);
+  return {
+    scale,
+    offsetX: (CANVAS_WIDTH - width * scale) / 2,
+    offsetY: (CANVAS_HEIGHT - height * scale) / 2,
+  };
+};
+
 export type StageFit = "contain" | "stretch";
 
 export interface StageTransform {

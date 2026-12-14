@@ -1,10 +1,8 @@
 import { memo, type CSSProperties } from "react";
 import { cn } from "../../../lib/utils";
-import { stripInlineFormatting } from "../../../lib/inlineFormat";
 import { findMediaItem, type MediaLibrary } from "../../../lib/media";
-import { FormattedText } from "../../../components/FormattedText";
 import { useMediaLibrary } from "../../../hooks/useMediaLibrary";
-import type { DeckLayer, Layer, TextLayer } from "../types/layer";
+import type { DeckLayer, Layer } from "../types/layer";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../lib/canvasCoordinates";
 import { isDeckLayer } from "../lib/deckContent";
 import { LAYER_ICONS, LAYER_TINTS } from "../lib/layerCatalog";
@@ -13,7 +11,7 @@ import { clampIndex } from "../lib/slidePosition";
 import { useDeckLook } from "../hooks/useContentLook";
 import { FittedSlide } from "../elements/DeckElement";
 import { IconElement } from "../elements/IconElement";
-import { panelStyle, typeStyle } from "../elements/textAppearanceStyle";
+import { FittedText } from "../elements/TextElement";
 
 const percent = (value: number, total: number): string =>
   `${(value / total) * 100}%`;
@@ -79,57 +77,6 @@ const frameStyle = (
     : undefined,
 });
 
-const MIN_FIT_SCALE = 0.4;
-const GLYPH_WIDTH = 0.56;
-const CAPITAL_GLYPH_WIDTH = 0.7;
-
-const wrappedLineCount = (text: string, charsPerLine: number): number =>
-  text.split("\n").reduce((count, paragraph) => {
-    let lines = 1;
-    let used = 0;
-    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
-      const needed = used === 0 ? word.length : used + 1 + word.length;
-      if (needed > charsPerLine && used > 0) {
-        lines += 1;
-        used = word.length;
-      } else used = needed;
-    }
-    return count + lines;
-  }, 0);
-
-const fittedFontSize = ({ content, text, dimensions }: TextLayer): number => {
-  const width = Math.max(1, dimensions.width - text.padding * 2);
-  const height = Math.max(1, dimensions.height - text.padding * 2);
-  const glyph = text.uppercase ? CAPITAL_GLYPH_WIDTH : GLYPH_WIDTH;
-  const minimum = text.fontSize * MIN_FIT_SCALE;
-  const visible = stripInlineFormatting(content);
-  let size = text.fontSize;
-  while (size > minimum) {
-    const charsPerLine = Math.max(1, Math.floor(width / (glyph * size)));
-    const lines = wrappedLineCount(visible, charsPerLine);
-    if (lines * size * text.lineHeight <= height) break;
-    size = Math.max(minimum, size * 0.92);
-  }
-  return size;
-};
-
-const DiagramWords = ({ layer }: { layer: TextLayer }) => (
-  <span
-    style={{ ...panelStyle(layer.text), padding: scaled(layer.text.padding) }}
-    className="absolute inset-0 flex flex-col overflow-hidden"
-  >
-    <span
-      style={{
-        ...typeStyle({ ...layer.text, shadow: false }),
-        fontSize: scaled(fittedFontSize(layer)),
-      }}
-      className="block w-full whitespace-pre-wrap"
-    >
-      <FormattedText text={layer.content} baseWeight={layer.text.fontWeight} />
-    </span>
-  </span>
-);
-
 const TINTED_FRAME = "border border-white/25 text-white/80";
 
 const DiagramDeckLayer = ({
@@ -153,7 +100,13 @@ const DiagramDeckLayer = ({
       )}
     >
       {doc && slide && theme ? (
-        <FittedSlide doc={doc} slide={slide} theme={theme} live={false} />
+        <FittedSlide
+          layer={layer}
+          doc={doc}
+          slide={slide}
+          theme={theme}
+          live={false}
+        />
       ) : (
         !paint && <Icon className="size-[min(14px,60%)]" />
       )}
@@ -192,7 +145,13 @@ const DiagramLayer = ({
         showsIcon && "text-white/80",
       )}
     >
-      {showsWords && <DiagramWords layer={layer} />}
+      {showsWords && (
+        <FittedText
+          layer={layer}
+          containerWidth={CANVAS_WIDTH}
+          shadow={false}
+        />
+      )}
       {showsIcon && !showsWords && (
         <Icon
           style={layer.type === "qr" ? { color: layer.foreground } : undefined}

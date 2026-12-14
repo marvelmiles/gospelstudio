@@ -2,12 +2,14 @@ import { Eye, EyeOff, SlidersHorizontal } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { MiniButton } from "@/components/shared/MiniButton";
 import type { DeckLayer, Layer } from "../types/layer";
+import { slideName, type PagedLayer } from "../lib/contentPaging";
 import { LAYER_ICONS } from "../lib/layerCatalog";
 import { clampIndex } from "../lib/slidePosition";
 import { useProgram } from "../store/productionStore";
+import { showItemPage } from "../store/itemActions";
 import { updateLiveLayer } from "../store/programActions";
 import { useDeckLook } from "../hooks/useContentLook";
-import { StepControl } from "../properties/StepControl";
+import { PageStepper } from "../properties/PageStepper";
 import { VideoTransport } from "./VideoTransport";
 
 export const LiveControls = ({ className }: { className?: string }) => {
@@ -66,6 +68,8 @@ const LiveContentControl = ({ layer }: { layer: Layer }) => {
     case "manuscript":
     case "bible":
       return <LiveDeck layer={layer} />;
+    case "text":
+      return <LivePages layer={layer} />;
     case "video":
       return (
         <div className="mt-2">
@@ -77,41 +81,46 @@ const LiveContentControl = ({ layer }: { layer: Layer }) => {
   }
 };
 
+const LivePages = ({ layer }: { layer: PagedLayer }) => (
+  <div className="mt-2 empty:hidden">
+    <PageStepper
+      layer={layer}
+      label="On screen"
+      onShow={(position) => showItemPage(layer, position)}
+    />
+  </div>
+);
+
 const LiveDeck = ({ layer }: { layer: DeckLayer }) => {
   const slides = useDeckLook(layer).doc?.slides ?? [];
-  if (slides.length < 2) return null;
   const current = clampIndex(layer.slideIndex, slides.length);
-  const show = (slideIndex: number) =>
-    updateLiveLayer<DeckLayer>(layer.id, { slideIndex });
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
-      <StepControl
-        label="Slide on screen"
-        index={current}
-        count={slides.length}
-        describe={(index) => slides[index].label || `Slide ${index + 1}`}
-        onChange={show}
-      />
-      <div className="flex flex-wrap gap-1">
-        {slides.map((slide, index) => (
-          <button
-            key={slide.id}
-            type="button"
-            onClick={() => show(index)}
-            aria-pressed={index === current}
-            title={slide.lines.join(" / ")}
-            className={cn(
-              "rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors",
-              index === current
-                ? "border-destructive/60 bg-destructive/18 text-foreground"
-                : "border-border bg-secondary text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {slide.label || `Slide ${index + 1}`}
-          </button>
-        ))}
-      </div>
-    </div>
+    <>
+      <LivePages layer={layer} />
+      {slides.length > 1 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() =>
+                showItemPage(layer, { slideIndex: index, part: 0 })
+              }
+              aria-pressed={index === current}
+              title={slide.lines.join(" / ")}
+              className={cn(
+                "rounded-md border px-2 py-1 text-[11px] font-semibold transition-colors",
+                index === current
+                  ? "border-destructive/60 bg-destructive/18 text-foreground"
+                  : "border-border bg-secondary text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {slideName(slide, index)}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
   );
 };

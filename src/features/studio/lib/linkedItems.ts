@@ -10,11 +10,12 @@ const OWN_KEYS: ReadonlySet<string> = new Set([
   "rotation",
   "visible",
   "locked",
+  "zoom",
 ]);
 
 const OWN_FRAMING: Partial<Record<LayerType, readonly string[]>> = {
   camera: ["fit", "keepAspect"],
-  image: ["focusX", "focusY", "zoom"],
+  image: ["focusX", "focusY"],
 };
 
 const isOwnKey = (type: LayerType, key: string): boolean =>

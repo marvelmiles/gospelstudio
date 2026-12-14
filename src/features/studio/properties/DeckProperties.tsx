@@ -4,14 +4,21 @@ import { useStore } from "../../../store/useStore";
 import { PassagePicker } from "../../bible/PassagePicker";
 import { Button } from "@/components/ui/button";
 import type { BibleLayer, DeckLayer, ManuscriptLayer } from "../types/layer";
-import { libraryDeckDoc, ownDeckDoc, passagePatch } from "../lib/deckContent";
+import {
+  FIRST_PART,
+  libraryDeckDoc,
+  ownDeckDoc,
+  passagePatch,
+} from "../lib/deckContent";
 import { useDeckLook } from "../hooks/useContentLook";
-import { updateLayer } from "../store/layerActions";
+import { showLayerPage, updateLayer } from "../store/layerActions";
 import { LibraryPicker } from "../library/LibraryPicker";
 import { BackgroundFields } from "./BackgroundFields";
 import { ContentPickerRow } from "./ContentPickerRow";
 import { PropertySection } from "./fields";
+import { FillFrameField } from "./FillFrameField";
 import { ItemEditorActions } from "./ItemEditorActions";
+import { PageStepper } from "./PageStepper";
 import { useLayerEditor } from "./useLayerEditor";
 
 interface DeckCopy {
@@ -65,6 +72,15 @@ export const DeckProperties = ({ layer }: { layer: DeckLayer }) => {
           onPick={() => setIsPicking(true)}
         />
         <ItemEditorActions layer={layer} />
+        <PageStepper
+          layer={layer}
+          label="Slide in the preview"
+          onShow={(position) => showLayerPage(layer, position)}
+        />
+        <FillFrameField
+          checked={layer.fillFrame}
+          onChange={(fillFrame) => edit({ fillFrame, part: 0 })}
+        />
         {hasOwnCopy && hasLibraryDoc && (
           <Button
             size="sm"
@@ -119,7 +135,7 @@ const ManuscriptChooser = ({
       updateLayer<ManuscriptLayer>(layer.id, {
         manuscriptId: choice.id,
         manuscript: null,
-        slideIndex: 0,
+        ...FIRST_PART,
         name: choice.name,
       });
       onClose();

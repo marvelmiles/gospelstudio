@@ -18,6 +18,7 @@ interface MonitorFrameProps {
   description: string;
   badge?: MonitorBadge;
   sceneName?: string;
+  actions?: ReactNode;
   className?: string;
   children: ReactNode;
 }
@@ -27,6 +28,7 @@ export const MonitorFrame = ({
   description,
   badge,
   sceneName,
+  actions,
   className,
   children,
 }: MonitorFrameProps) => (
@@ -60,6 +62,7 @@ export const MonitorFrame = ({
           {sceneName}
         </span>
       )}
+      {actions && <div className="ml-auto shrink-0">{actions}</div>}
     </header>
     {children}
   </section>

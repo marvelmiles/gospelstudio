@@ -31,6 +31,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "../../lib/utils";
+import { zoomLabel } from "./zoomLabel";
 
 const VIEW_OPTIONS: {
   value: PresentationView;
@@ -185,7 +186,7 @@ export const PresentationControls = ({
           className="h-10 min-w-12 gap-1.25 rounded-[10px] border-stage-line bg-white/6 px-2 text-[12.5px] font-normal text-white tabular-nums enabled:hover:bg-white/14 enabled:hover:text-white"
         >
           <RotateCcw className="size-3.25" />
-          {Math.round(zoom * 100)}%
+          {zoomLabel(zoom)}
         </Button>
         <StageButton icon={ZoomIn} title="Zoom in (+)" onClick={onZoomIn} />
       </span>

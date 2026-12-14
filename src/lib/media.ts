@@ -4,6 +4,7 @@ import type {
   Background,
   ImageSettings,
   MediaAdjustments,
+  MediaFit,
   MediaItem,
   MediaKind,
   VideoSettings,
@@ -121,6 +122,12 @@ export const backgroundVideoSettings = (item?: MediaItem): VideoSettings => ({
   muted: true,
   loop: true,
 });
+
+/* A backdrop behind words has to reach every edge of its frame, whatever shape the frame is. */
+export const withoutEmptyBars = <Settings extends { fit: MediaFit }>(
+  settings: Settings,
+): Settings =>
+  settings.fit === "contain" ? { ...settings, fit: "cover" } : settings;
 
 export const NO_AUDIO_ID = "none";
 

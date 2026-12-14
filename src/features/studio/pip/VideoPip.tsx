@@ -44,10 +44,10 @@ export const VideoPip = ({
       isLive={isLive}
       sceneName={sceneName}
       stackIndex={stackIndex}
-      shortcutsHint="Shortcuts active: Space to play or pause, Home to restart, Esc."
+      shortcutsHint="Shortcuts active: Space to play or pause, Home to restart, + and - to zoom, Esc."
       onKeyDown={handleKey}
       controls={
-        <PipToolbar layerId={layer.id}>
+        <PipToolbar layer={layer}>
           <MiniButton
             icon={playing ? Pause : Play}
             title={playing ? "Pause (Space)" : "Play (Space)"}

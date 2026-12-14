@@ -6,6 +6,7 @@ export interface ProductionSettings {
   snapToGuides: boolean;
   defaultTransition: SceneTransition;
   autoUpdateScene: boolean;
+  breakdownText: boolean;
 }
 
 export interface ProgramSnapshot {
@@ -14,6 +15,7 @@ export interface ProgramSnapshot {
   layers: Layer[];
   background: string;
   transition: SceneTransition;
+  breakdownText: boolean;
   takenAt: string;
 }
 

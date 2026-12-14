@@ -1,13 +1,14 @@
 import type { LowerThirdLayer } from "../types/layer";
 import { withOpacity } from "../lib/colors";
 import { LayerBackdrop } from "./LayerBackdrop";
-import { fontStack, typeStyle } from "./textAppearanceStyle";
+import { fontStack, typeStyle, zoomedText } from "./textAppearanceStyle";
 
 const ACCENT_WIDTH = 14;
 const SUBTITLE_STRENGTH = 78;
 
 export const LowerThirdElement = ({ layer }: { layer: LowerThirdLayer }) => {
-  const { title, subtitle, accent, text, variant } = layer;
+  const { title, subtitle, accent, variant } = layer;
+  const text = zoomedText(layer);
   const isBar = variant === "bar";
 
   return (

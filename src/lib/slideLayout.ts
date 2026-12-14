@@ -5,12 +5,17 @@ export const SLIDE_ASPECT = 16 / 9;
 
 const SLIDE_HEIGHT_CQW = 100 / SLIDE_ASPECT;
 
-const SLIDE_BODY_PADDING_Y_CQW = 5;
-const SLIDE_BODY_PADDING_X_CQW = 9;
+export const SLIDE_BODY_PADDING_Y_CQW = 5;
+export const SLIDE_BODY_PADDING_X_CQW = 9;
 
 const SLIDE_BREATHING_ROOM_CQW = 0.5;
 
 export const SLIDE_BODY_PADDING = `${SLIDE_BODY_PADDING_Y_CQW}cqw ${SLIDE_BODY_PADDING_X_CQW}cqw`;
+
+/* How far list items sit from the edge, and how much room their markers take. */
+export const LIST_INDENT_CQW = 3.2;
+export const LIST_MARKER_GAP_CQW = 0.9;
+export const LIST_MARKER_MIN_CQW = 2.6;
 
 export const DEFAULT_SLIDE_FONT_SIZE = 6;
 const DEFAULT_SLIDE_LINE_HEIGHT = 1.25;

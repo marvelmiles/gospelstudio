@@ -5,12 +5,15 @@ import {
   parseInlineSegments,
 } from "../lib/inlineFormat";
 import type { FormattedSegment } from "../lib/inlineFormat";
+import { RAISED_SCALE, boldWeight } from "../lib/inlineStyle";
 import type { InlineTextStyle } from "../lib/inlineStyle";
 
 interface FormattedTextProps {
   text: string;
   baseWeight?: number;
   sourceBase?: number;
+  /* Multiplies sizes set inside the text, when the text around them is scaled too. */
+  scale?: number;
 }
 
 const isStyled = (segment: FormattedSegment): boolean =>
@@ -31,15 +34,12 @@ const decorationOf = (segment: FormattedSegment): string | undefined => {
   return lines.length ? lines.join(" ") : undefined;
 };
 
-const RAISED_SIZE = "0.6em";
-
-const boldWeight = (baseWeight: number): number => {
-  return Math.min(900, Math.max(700, Math.round(baseWeight) + 200));
-};
+const RAISED_SIZE = `${RAISED_SCALE}em`;
 
 const styleOf = (
   segment: FormattedSegment,
   baseWeight: number,
+  scale: number,
 ): CSSProperties => {
   const inline: InlineTextStyle = segment.style ?? {};
   const weight = inline.fontWeight ?? baseWeight;
@@ -47,7 +47,7 @@ const styleOf = (
     fontFamily: inline.fontFamily ? `'${inline.fontFamily}', serif` : undefined,
     fontSize:
       inline.fontSize != null
-        ? `${inline.fontSize}cqw`
+        ? `${inline.fontSize * scale}cqw`
         : inline.raised
           ? RAISED_SIZE
           : undefined,
@@ -56,7 +56,9 @@ const styleOf = (
     fontWeight: segment.bold ? boldWeight(weight) : inline.fontWeight,
     color: inline.color,
     letterSpacing:
-      inline.letterSpacing != null ? `${inline.letterSpacing}cqw` : undefined,
+      inline.letterSpacing != null
+        ? `${inline.letterSpacing * scale}cqw`
+        : undefined,
     textTransform:
       inline.uppercase === undefined
         ? undefined
@@ -78,6 +80,7 @@ export const FormattedText = ({
   text,
   baseWeight = 400,
   sourceBase,
+  scale = 1,
 }: FormattedTextProps) => {
   const merged = useMemo(
     () => (sourceBase === undefined ? parseInlineFormatting(text) : []),
@@ -102,7 +105,7 @@ export const FormattedText = ({
             key={index}
             data-src-start={sourceBase + segment.sourceStart}
             data-src-end={sourceBase + segment.sourceEnd}
-            style={styleOf(segment, baseWeight)}
+            style={styleOf(segment, baseWeight, scale)}
           >
             {segment.text}
           </span>
@@ -117,7 +120,7 @@ export const FormattedText = ({
   return (
     <>
       {merged.map((segment, index) => (
-        <span key={index} style={styleOf(segment, baseWeight)}>
+        <span key={index} style={styleOf(segment, baseWeight, scale)}>
           {segment.text}
         </span>
       ))}

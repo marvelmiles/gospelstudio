@@ -6,6 +6,7 @@ import {
   isTrimmed,
   mediaPlayLength,
   trimmedDuration,
+  withoutEmptyBars,
 } from "./media";
 import type { AudioItem, MediaItem } from "../types";
 
@@ -80,5 +81,17 @@ describe("play lengths", () => {
     };
     expect(audioPlayLength(sound)).toBe(60);
     expect(audioPlayLength({ ...sound, settings: undefined })).toBe(120);
+  });
+});
+
+describe("withoutEmptyBars", () => {
+  it("covers the frame when the picture would leave bars around it", () => {
+    const settings = { ...DEFAULT_VIDEO_SETTINGS, fit: "contain" as const };
+    expect(withoutEmptyBars(settings)).toEqual({ ...settings, fit: "cover" });
+  });
+
+  it("keeps a fit that already reaches every edge", () => {
+    const stretched = { ...DEFAULT_VIDEO_SETTINGS, fit: "fill" as const };
+    expect(withoutEmptyBars(stretched)).toBe(stretched);
   });
 });

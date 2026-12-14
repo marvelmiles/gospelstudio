@@ -101,6 +101,13 @@ const sliceContent = (
   return out;
 };
 
+/* Part of a formatted text, with its formatting kept on both sides of the cut. */
+export const sliceInlineText = (
+  content: string,
+  from: number,
+  to: number,
+): string => writeInlineSegments(sliceContent(content, from, to)).text;
+
 const segmentBefore = (
   content: string,
   offset: number,

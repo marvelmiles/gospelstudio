@@ -271,7 +271,7 @@ export const PassageSettingsModal = ({
         <RefreshCw size={15} />
         Apply & rebuild slides
       </Button>
-      <p className="mt-2.5 mb-0 text-xs text-destructive-soft opacity-85">
+      <p className="mt-2.5 mb-0 text-[12.5px] font-medium text-destructive-soft">
         Rebuilding refetches the verses and resets per-slide overrides.
       </p>
 

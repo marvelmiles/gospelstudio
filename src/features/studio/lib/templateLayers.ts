@@ -109,6 +109,7 @@ export const words = (
   createLayer("text", {
     name,
     content,
+    fillFrame: false,
     radius,
     fill: paint ? colorFill(paint, 100) : fillOf("none"),
     text: textAppearance({ shadow: false, ...text }),

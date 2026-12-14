@@ -8,6 +8,7 @@ import type { VideoLayer } from "../types/layer";
 import { videoLookOf } from "../lib/mediaLooks";
 import { useRenderSurface } from "../render/renderSurface";
 import { ElementPlaceholder } from "./ElementPlaceholder";
+import { zoomTransform } from "./zoomTransform";
 
 export const VideoElement = ({ layer }: { layer: VideoLayer }) => {
   const surface = useRenderSurface();
@@ -44,12 +45,17 @@ export const VideoElement = ({ layer }: { layer: VideoLayer }) => {
     );
 
   return (
-    <VideoSurface
-      item={item}
-      settings={settings}
-      playback={playback}
-      forceMuted={surface !== "output"}
-      className="bg-transparent"
-    />
+    <div
+      style={{ transform: zoomTransform(layer.zoom) }}
+      className="relative size-full"
+    >
+      <VideoSurface
+        item={item}
+        settings={settings}
+        playback={playback}
+        forceMuted={surface !== "output"}
+        className="bg-transparent"
+      />
+    </div>
   );
 };

@@ -14,7 +14,7 @@ import { userProblemOf, type UserProblem } from "../../../lib/userProblem";
 import routes from "../../../routes";
 import { FormProblem } from "../../account/components/FormProblem";
 import { fetchPortalLink } from "../api/billingApi";
-import { daysLeft, planStatusLine } from "../lib/billingFormat";
+import { planStatusLine, trialDaysLeft } from "../lib/billingFormat";
 
 const SOURCE_LABELS: Record<BillingOverview["source"], string> = {
   free: "Free plan",
@@ -38,7 +38,7 @@ export const CurrentPlanPanel = ({
     overview.source === "subscription" ? overview.subscription : null;
   const trialLeft =
     overview.source === "trial" && overview.trialEndsAt
-      ? daysLeft(overview.trialEndsAt)
+      ? trialDaysLeft(overview.trialEndsAt)
       : null;
   const canCancel = subscription !== null && !subscription.cancelAtPeriodEnd;
   /* Nothing is above Ministry yearly, so there is nothing to upgrade to. */

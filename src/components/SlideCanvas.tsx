@@ -4,6 +4,7 @@ import type {
   ImageSettings,
   ResolvedStyle,
   Slide,
+  VerticalAlign,
   VideoSettings,
 } from "../types";
 import { cn } from "../lib/utils";
@@ -14,6 +15,7 @@ import {
 } from "../lib/media";
 import { BackgroundSurface } from "./media/BackgroundSurface";
 import { SlideMediaLayers } from "./media/SlideMediaLayers";
+import type { ListLine } from "../lib/lists";
 import type { SlideTextEditing } from "../hooks/useSlideTextEditor";
 import { SlideTextBlock } from "./SlideTextBlock";
 import { SlideTextBoxLayers } from "./SlideTextBoxLayers";
@@ -23,6 +25,14 @@ import { slideBodySyntax } from "../lib/textSyntax";
 export interface ClickPoint {
   x: number;
   y: number;
+}
+
+export interface FittedBody {
+  items: ListLine[];
+  lineStyles: ResolvedStyle[];
+  scale: number;
+  padding: string;
+  verticalAlign?: VerticalAlign;
 }
 
 interface SlideCanvasProps {
@@ -45,6 +55,8 @@ interface SlideCanvasProps {
   playBackground?: boolean;
   overlay?: ReactNode;
   contentRef?: Ref<HTMLDivElement>;
+  /* Words already sized and cut to fit, in place of the slide's own body text. */
+  fittedBody?: FittedBody;
 }
 
 export const SlideCanvas = ({
@@ -67,6 +79,7 @@ export const SlideCanvas = ({
   playBackground,
   overlay,
   contentRef,
+  fittedBody,
 }: SlideCanvasProps) => {
   const editable = Boolean(editing);
   const paintsPicture = !noBackground && isImageBackground(bg);
@@ -121,12 +134,14 @@ export const SlideCanvas = ({
             lines={bodyLines}
             syntax={slideBodySyntax(slide)}
             style={style}
-            lineStyles={lineStyles}
+            lineStyles={fittedBody?.lineStyles ?? lineStyles}
+            lineItems={fittedBody?.items}
+            scale={fittedBody?.scale}
             selectedLine={bodyActive ? selectedLine : null}
             editing={bodyActive ? editing : undefined}
             marked={editable}
-            verticalAlign={style.verticalAlign}
-            padding={SLIDE_BODY_PADDING}
+            verticalAlign={fittedBody?.verticalAlign ?? style.verticalAlign}
+            padding={fittedBody?.padding ?? SLIDE_BODY_PADDING}
             onPointerDown={
               onActivateText ? (event) => activate(null, event) : undefined
             }

@@ -25,13 +25,13 @@
   --accent: #28292d;
   --accent-foreground: #fafafa;
   --destructive: #dc2626;
-  --destructive-foreground: color-mix(in srgb, #dc2626 28%, white);
-  /* Red for text and icons: light enough to read on the dark theme and on red-tinted panels. --destructive stays for fills. */
-  --destructive-soft: #fca5a5;
+  /* Red for text and icons: a strong red that still reads clearly on the dark theme and on red-tinted panels. --destructive-foreground is for longer messages on those panels, and --destructive stays for fills. */
+  --destructive-foreground: #ff9a9a;
+  --destructive-soft: #ff6b6b;
   --success: #16a34a;
   --success-foreground: color-mix(in srgb, #16a34a 28%, white);
   --warning: #f59e0b;
-  --warning-foreground: color-mix(in srgb, #f59e0b 28%, white);
+  --warning-foreground: #ffc94d;
   --info: #2563eb;
   --info-foreground: #2563eb;
   --border: rgb(255 255 255 / 0.07);

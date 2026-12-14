@@ -336,6 +336,7 @@ const productionSettingsSchema = z
     snapToGuides: z.boolean(),
     defaultTransition: sceneTransitionSchema,
     autoUpdateScene: z.boolean(),
+    breakdownText: z.boolean(),
   })
   .partial()
   .catch({});

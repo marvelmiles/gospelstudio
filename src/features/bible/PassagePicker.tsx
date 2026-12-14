@@ -228,7 +228,9 @@ const PassageGroups = ({
         >
           {loading && <Spinner size={16} />}
           {error && (
-            <span className="text-[12.5px] text-destructive-soft">{error}</span>
+            <span className="text-[12.5px] font-medium text-destructive-soft">
+              {error}
+            </span>
           )}
           {!isUnavailable && (
             <span className="text-[13px] leading-[1.55] text-muted-foreground">

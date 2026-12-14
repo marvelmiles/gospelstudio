@@ -4,31 +4,34 @@ import {
   resolveLoopSlides,
   resolveSlideDuration,
 } from "../../../lib/resolve";
-import { useStore } from "../../../store/useStore";
 import { nextSlideIndex } from "../../presentation/lib/slideOrder";
 import type { DeckLayer } from "../types/layer";
 import type { ProgramSnapshot } from "../types/production";
-import { deckDocOf, fallbackThemeIdOf, isDeckLayer } from "../lib/deckContent";
+import { isDeckLayer } from "../lib/deckContent";
+import {
+  pageIndexOf,
+  positionOf,
+  type ContentPosition,
+} from "../lib/contentPaging";
+import { deckLookOf, itemPages } from "../lib/itemPages";
 import { linkGroupOf } from "../lib/linkedItems";
-import { clampIndex } from "../lib/slidePosition";
 import { updateLiveLayer } from "../store/programActions";
 import { usePipStore } from "../pip/pipStore";
+import { useContentLibrary } from "./useContentPages";
+import { useTextFitting } from "./useTextFitting";
 
 interface AutoPlayStep {
   layerId: string;
-  nextIndex: number;
+  next: ContentPosition;
   delayMs: number;
 }
 
 export const useDeckAutoPlay = (program: ProgramSnapshot | null): void => {
-  const manuscripts = useStore((state) => state.manuscripts);
-  const scriptures = useStore((state) => state.scriptures);
-  const themes = useStore((state) => state.themes);
-  const prefs = useStore((state) => state.prefs);
+  const library = useContentLibrary();
+  const fitting = useTextFitting();
   const pausedLayerIds = usePipStore((state) => state.pausedLayerIds);
 
   const steps = useMemo<AutoPlayStep[]>(() => {
-    const library = { manuscripts, scriptures };
     const layers = program?.layers ?? [];
     const pausedGroups = new Set(
       layers.filter((layer) => pausedLayerIds.has(layer.id)).map(linkGroupOf),
@@ -38,37 +41,33 @@ export const useDeckAutoPlay = (program: ProgramSnapshot | null): void => {
       if (!isDeckLayer(layer) || !layer.visible) return [];
       const group = linkGroupOf(layer);
       if (pausedGroups.has(group) || steppedGroups.has(group)) return [];
-      const doc = deckDocOf(layer, library);
-      const count = doc?.slides?.length ?? 0;
-      if (!doc || count < 2) return [];
-      const themeId = doc.defaultThemeId || fallbackThemeIdOf(layer, prefs);
-      const theme = themes.find((entry) => entry.id === themeId) ?? themes[0];
-      if (!resolveAutoPlay(doc, theme)) return [];
+      const look = deckLookOf(layer, library);
+      if (!look || !resolveAutoPlay(look.doc, look.theme)) return [];
+      const { doc, theme } = look;
+      const pages = itemPages(layer, layers, library, fitting);
       const nextIndex = nextSlideIndex(
-        clampIndex(layer.slideIndex, count),
-        count,
+        pageIndexOf(pages, positionOf(layer)),
+        pages.length,
         resolveLoopSlides(doc, theme),
       );
       if (nextIndex === null) return [];
       steppedGroups.add(group);
+      const { slideIndex, part } = pages[nextIndex];
       return [
         {
           layerId: layer.id,
-          nextIndex,
+          next: { slideIndex, part },
           delayMs: resolveSlideDuration(doc, theme) * 1000,
         },
       ];
     });
-  }, [program, manuscripts, scriptures, themes, prefs, pausedLayerIds]);
+  }, [program, library, fitting, pausedLayerIds]);
 
   const plan = JSON.stringify(steps);
   const schedule = useEffectEvent(() =>
     steps.map((step) =>
       window.setTimeout(
-        () =>
-          updateLiveLayer<DeckLayer>(step.layerId, {
-            slideIndex: step.nextIndex,
-          }),
+        () => updateLiveLayer<DeckLayer>(step.layerId, step.next),
         step.delayMs,
       ),
     ),

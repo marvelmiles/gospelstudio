@@ -3,13 +3,18 @@ import { applyAssetUsage, type AssetUsageEdit } from "../../../lib/assetUsage";
 import { useStore } from "../../../store/useStore";
 import type {
   BibleLayer,
-  DeckLayer,
   Layer,
   LayerPatch,
   ManuscriptLayer,
   VideoLayer,
 } from "../types/layer";
 import { libraryManuscriptOf, libraryPassageOf } from "../lib/deckContent";
+import {
+  positionPatch,
+  type ContentPosition,
+  type PagedLayer,
+} from "../lib/contentPaging";
+import { steppedZoom, zoomRangeOf, type ZoomStep } from "../lib/layerZoom";
 import { patchItem } from "../lib/linkedItems";
 import { findItemLayer, holdsLayer } from "../lib/sceneItems";
 import { trackSceneEdited } from "../lib/studioAnalytics";
@@ -74,8 +79,17 @@ const updateQuietly = <T extends Layer>(
   );
 };
 
-export const showItemSlide = (layerId: string, slideIndex: number): void =>
-  updateQuietly<DeckLayer>(layerId, { slideIndex });
+export const showItemPage = (
+  layer: PagedLayer,
+  position: ContentPosition,
+): void => updateQuietly<PagedLayer>(layer.id, positionPatch(layer, position));
+
+export const zoomSceneItem = (layer: Layer, step: ZoomStep): void => {
+  const range = zoomRangeOf(layer);
+  if (!range) return;
+  const zoom = steppedZoom(layer.zoom, step, range);
+  if (zoom !== layer.zoom) updateSceneItem(layer.id, { zoom });
+};
 
 export const setItemPlayback = (
   layerId: string,

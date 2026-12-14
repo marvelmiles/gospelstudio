@@ -7,6 +7,7 @@ import { useSourceState } from "../store/cameraStore";
 import { useSources } from "../store/productionStore";
 import { useSourceStream } from "../render/renderSurface";
 import { ElementPlaceholder } from "./ElementPlaceholder";
+import { zoomTransform } from "./zoomTransform";
 
 const STATUS_TITLES: Partial<Record<CameraStatus, string>> = {
   starting: "Starting the camera",
@@ -30,7 +31,7 @@ export const CameraElement = ({ layer }: { layer: CameraLayer }) => {
   }, [stream]);
 
   return (
-    <div className="relative size-full bg-black">
+    <div className="relative size-full overflow-hidden">
       <video
         ref={videoRef}
         autoPlay
@@ -38,7 +39,7 @@ export const CameraElement = ({ layer }: { layer: CameraLayer }) => {
         muted
         style={{
           objectFit: layer.fit,
-          transform: layer.mirror ? "scaleX(-1)" : undefined,
+          transform: zoomTransform(layer.zoom, layer.mirror),
         }}
         className="size-full"
       />

@@ -1,17 +1,23 @@
 import { MarqueeTrack } from "@/components/shared/MarqueeTrack";
 import type { AnnouncementLayer } from "../types/layer";
 import { LayerBackdrop } from "./LayerBackdrop";
-import { fontStack, textPaint } from "./textAppearanceStyle";
+import { fontStack, textPaint, zoomedText } from "./textAppearanceStyle";
 import { TextPanel } from "./TextPanel";
 
 const ACCENT_BAR_HEIGHT = 14;
 
-export const AnnouncementElement = ({ layer }: { layer: AnnouncementLayer }) =>
-  layer.variant === "ticker" ? (
-    <AnnouncementTicker layer={layer} />
+export const AnnouncementElement = ({
+  layer,
+}: {
+  layer: AnnouncementLayer;
+}) => {
+  const zoomed = { ...layer, text: zoomedText(layer) };
+  return layer.variant === "ticker" ? (
+    <AnnouncementTicker layer={zoomed} />
   ) : (
-    <AnnouncementCard layer={layer} />
+    <AnnouncementCard layer={zoomed} />
   );
+};
 
 const AnnouncementCard = ({ layer }: { layer: AnnouncementLayer }) => {
   const { heading, body, detail, accent, text } = layer;

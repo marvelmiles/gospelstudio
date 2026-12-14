@@ -282,6 +282,7 @@ describe("studio productions", () => {
       layers: liveScene.layers,
       background: liveScene.background,
       transition: liveScene.transition,
+      breakdownText: true,
       takenAt: STAMP,
     },
   };

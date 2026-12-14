@@ -106,6 +106,18 @@ export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
       keys: ["Alt"],
       description: "Hold while dragging to move freely, without snapping",
     },
+    { keys: ["+"], description: "Zoom in on what the selected item shows" },
+    { keys: ["-"], description: "Zoom out" },
+    { keys: ["0"], description: "Zoom back to 100%" },
+    {
+      keys: ["Page Dn"],
+      description: "Next slide or part of the selected item",
+    },
+    { keys: ["Page Up"], description: "Previous slide or part" },
+    {
+      keys: ["Ctrl", "hold", "3", "then release Ctrl"],
+      description: "Jump to the slide or verse numbered 3 in its editor",
+    },
     { keys: ["Esc"], description: "Clear the selection" },
   ],
 };
@@ -120,8 +132,16 @@ export const STUDIO_PIP_SHORTCUT_GROUP: ShortcutGroup = {
     { keys: ["End"], description: "Last slide" },
     {
       keys: ["Ctrl", "hold", "3", "then release Ctrl"],
-      description: "Jump to slide 3",
+      description: "Jump to the slide or verse numbered 3 in its editor",
     },
+    {
+      keys: ["Ctrl", "+", "C"],
+      description:
+        "Jump to the chorus. The other letters from the editor work too",
+    },
+    { keys: ["+"], description: "Zoom in, on the Live screen too" },
+    { keys: ["-"], description: "Zoom out" },
+    { keys: ["0"], description: "Zoom back to 100%" },
     {
       keys: ["Space"],
       description: "Pause or resume auto-play, or play and pause a video",

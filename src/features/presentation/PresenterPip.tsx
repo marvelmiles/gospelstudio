@@ -28,6 +28,7 @@ import { PortalSlot } from "@/components/shared/PortalSlot";
 import { MiniButton } from "@/components/shared/MiniButton";
 import { VideoTimecode } from "../../components/media/VideoTimecode";
 import type { StageFrame } from "./stageContent";
+import { zoomLabel } from "./zoomLabel";
 import { cn } from "../../lib/utils";
 
 const WIDTH = 320;
@@ -42,6 +43,8 @@ interface PresenterPipProps {
   slideIndex: number;
   total: number;
   paused: boolean;
+  zoom: number;
+  onResetZoom: () => void;
   isLive: boolean;
   videoHost: HTMLElement;
   videoProgress?: VideoProgress;
@@ -68,6 +71,8 @@ export const PresenterPip = ({
   slideIndex,
   total,
   paused,
+  zoom,
+  onResetZoom,
   isLive,
   videoHost,
   videoProgress,
@@ -216,6 +221,16 @@ export const PresenterPip = ({
             {navigable && currentLabel ? " · " : ""}
             {currentLabel}
           </span>
+          {zoom !== 1 && (
+            <button
+              type="button"
+              title="Back to 100% (0)"
+              onClick={onResetZoom}
+              className="rounded-md px-1 py-1 text-[11.5px] font-bold text-primary tabular-nums outline-none hover:bg-foreground/8 focus-visible:ring-[3px] focus-visible:ring-ring"
+            >
+              {zoomLabel(zoom)}
+            </button>
+          )}
           {isLive ? (
             <MiniButton
               icon={MonitorOff}
@@ -253,7 +268,7 @@ export const PresenterPip = ({
           )}
         >
           {focused
-            ? "Shortcuts active: arrows, Ctrl+number, P, Esc."
+            ? "Shortcuts active: arrows, Ctrl+number, + and - to zoom, P, Esc."
             : "Click this window to use presentation shortcuts."}
         </div>
       </div>

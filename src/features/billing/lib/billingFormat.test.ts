@@ -7,6 +7,7 @@ import {
   formatStreamingTime,
   planStatusLine,
   planPriceLabel,
+  trialDaysLeft,
 } from "./billingFormat";
 import { allowedLiveQuality } from "../../liveStream/lib/liveQuality";
 
@@ -42,6 +43,20 @@ describe("trial days", () => {
     expect(daysLeft(new Date(NOW + 13.5 * 24 * HOUR).toISOString(), NOW)).toBe(
       14,
     );
+  });
+
+  it("starts a new trial at 14 days even when this device's clock runs behind", () => {
+    const trialEndsAt = new Date(NOW + 14 * 24 * HOUR).toISOString();
+    const fiveMinutesBehind = NOW - HOUR / 12;
+    expect(trialDaysLeft(trialEndsAt, NOW)).toBe(14);
+    expect(trialDaysLeft(trialEndsAt, fiveMinutesBehind)).toBe(14);
+    expect(trialDaysLeft(trialEndsAt, NOW + 24 * HOUR)).toBe(13);
+    expect(
+      planStatusLine(
+        overviewOf({ plan: "church", source: "trial", trialEndsAt }),
+        fiveMinutesBehind,
+      ),
+    ).toContain("14 days left");
   });
 
   it("never goes below zero", () => {

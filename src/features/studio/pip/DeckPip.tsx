@@ -1,18 +1,21 @@
-import { useRef, type KeyboardEvent } from "react";
+import type { KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { resolveAutoPlay } from "../../../lib/resolve";
 import { MiniButton } from "@/components/shared/MiniButton";
 import type { DeckLayer } from "../types/layer";
+import { pageName } from "../lib/contentPaging";
+import { slideForNumber, slideForTagLetter } from "../lib/slideJumps";
 import { clampIndex } from "../lib/slidePosition";
+import { useContentPages } from "../hooks/useContentPages";
 import { useDeckLook } from "../hooks/useContentLook";
-import { showItemSlide } from "../store/itemActions";
+import { useTypedNumber } from "../hooks/useTypedNumber";
+import { showItemPage } from "../store/itemActions";
 import { toggleAutoPlayPaused, useIsAutoPlayPaused } from "./pipStore";
 import { PipFrame } from "./PipFrame";
 import { PipToolbar } from "./PipToolbar";
 
 const NEXT_KEYS = new Set(["ArrowRight", "ArrowDown", "PageDown"]);
 const PREVIOUS_KEYS = new Set(["ArrowLeft", "ArrowUp", "PageUp"]);
-const DIGIT = /^[0-9]$/;
 
 interface DeckPipProps {
   layer: DeckLayer;
@@ -29,39 +32,44 @@ export const DeckPip = ({
 }: DeckPipProps) => {
   const { doc, theme } = useDeckLook(layer);
   const isPaused = useIsAutoPlayPaused(layer.id);
-  const typedNumber = useRef("");
+  const { pages, pageIndex } = useContentPages(layer);
   const slides = doc?.slides ?? [];
-  const count = slides.length;
-  const index = clampIndex(layer.slideIndex, count);
-  const slide = slides[index];
+  const count = pages.length;
+  const page = pages[pageIndex];
+  const slide = page && slides[page.slideIndex];
   const autoPlays = Boolean(doc && theme && resolveAutoPlay(doc, theme));
   const canStepAutoPlay = autoPlays && isLive;
 
   const show = (target: number) => {
     if (count === 0) return;
     const next = clampIndex(target, count);
-    if (next !== index) showItemSlide(layer.id, next);
+    if (next !== pageIndex) showItemPage(layer, pages[next]);
   };
 
+  const jumpToSlide = (slideIndex: number | null) => {
+    if (slideIndex !== null) showItemPage(layer, { slideIndex, part: 0 });
+  };
+  const typedNumber = useTypedNumber((number) => {
+    if (doc) jumpToSlide(slideForNumber(doc, number));
+  });
+
   const handleKey = (event: KeyboardEvent<HTMLDivElement>): boolean => {
-    if (event.ctrlKey && DIGIT.test(event.key)) {
-      typedNumber.current += event.key;
-      return true;
+    if (typedNumber.press(event)) return true;
+    if (event.ctrlKey) {
+      const tagged = doc
+        ? slideForTagLetter(doc, event.key.toLowerCase())
+        : null;
+      jumpToSlide(tagged);
+      return tagged !== null;
     }
-    if (NEXT_KEYS.has(event.key)) show(index + 1);
-    else if (PREVIOUS_KEYS.has(event.key)) show(index - 1);
+    if (NEXT_KEYS.has(event.key)) show(pageIndex + 1);
+    else if (PREVIOUS_KEYS.has(event.key)) show(pageIndex - 1);
     else if (event.key === "Home") show(0);
     else if (event.key === "End") show(count - 1);
     else if (event.key === " " && canStepAutoPlay)
       toggleAutoPlayPaused(layer.id);
     else return false;
     return true;
-  };
-
-  const jumpToTypedNumber = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Control" || !typedNumber.current) return;
-    show(Number(typedNumber.current) - 1);
-    typedNumber.current = "";
   };
 
   return (
@@ -71,17 +79,17 @@ export const DeckPip = ({
       sceneName={sceneName}
       stackIndex={stackIndex}
       notes={slide?.notes?.trim() || undefined}
-      shortcutsHint="Shortcuts active: arrows, Home, End, Ctrl+number, Space, Esc."
+      shortcutsHint="Shortcuts active: arrows, Home, End, Ctrl+number, + and - to zoom, Space, Esc."
       onKeyDown={handleKey}
-      onKeyUp={jumpToTypedNumber}
+      onKeyUp={typedNumber.release}
       controls={
-        <PipToolbar layerId={layer.id}>
+        <PipToolbar layer={layer}>
           {count > 1 && (
             <MiniButton
               icon={ChevronLeft}
               title="Previous slide (Left arrow)"
-              disabled={index === 0}
-              onClick={() => show(index - 1)}
+              disabled={pageIndex === 0}
+              onClick={() => show(pageIndex - 1)}
             />
           )}
           {canStepAutoPlay && (
@@ -100,13 +108,14 @@ export const DeckPip = ({
             <MiniButton
               icon={ChevronRight}
               title="Next slide (Right arrow)"
-              disabled={index >= count - 1}
-              onClick={() => show(index + 1)}
+              disabled={pageIndex >= count - 1}
+              onClick={() => show(pageIndex + 1)}
             />
           )}
           <span className="min-w-0 flex-1 truncate text-center text-[10.5px] font-semibold text-subtle-foreground tabular-nums">
-            {count > 0 ? `${index + 1}/${count}` : "No slides"}
-            {slide?.label ? ` · ${slide.label}` : ""}
+            {page
+              ? `${pageIndex + 1}/${count} · ${pageName(slides, page)}`
+              : "No slides"}
           </span>
         </PipToolbar>
       }

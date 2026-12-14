@@ -9,6 +9,7 @@ import {
 import { SlideCanvas } from "../../../components/SlideCanvas";
 import { TransitionLayers } from "@/components/shared/TransitionLayers";
 import type { DeckLayer } from "../types/layer";
+import { layoutDeckSlide } from "../lib/deckLayout";
 import { clampIndex } from "../lib/slidePosition";
 import { backdropKeyOf } from "../lib/layerFill";
 import {
@@ -17,8 +18,10 @@ import {
   useFallbackAnimation,
   useResolvedBackground,
 } from "../hooks/useContentLook";
+import { useTextFitting } from "../hooks/useTextFitting";
 import { ElementPlaceholder } from "./ElementPlaceholder";
 import { LayerBackdrop } from "./LayerBackdrop";
+import { zoomTransform } from "./zoomTransform";
 
 export const DeckElement = ({ layer }: { layer: DeckLayer }) => {
   const { doc, theme } = useDeckLook(layer);
@@ -45,11 +48,11 @@ export const DeckElement = ({ layer }: { layer: DeckLayer }) => {
         <LayerBackdrop fill={layer.fill} source={background} />
       </TransitionLayers>
       <TransitionLayers
-        transitionKey={`${doc.id}:${slideIndex}`}
+        transitionKey={`${doc.id}:${slideIndex}:${layer.part}`}
         transition={transitions.content}
         className="absolute inset-0"
       >
-        <FittedSlide doc={doc} slide={slide} theme={theme} live />
+        <FittedSlide layer={layer} doc={doc} slide={slide} theme={theme} live />
       </TransitionLayers>
     </div>
   );
@@ -91,21 +94,26 @@ const EMPTY_BACKGROUND: Background = {
 };
 
 interface SlideContentProps {
+  layer: DeckLayer;
   doc: SlideDeckDoc;
   slide: Slide;
   theme: Theme;
   live: boolean;
 }
 
-export const FittedSlide = (props: SlideContentProps) => (
-  <div className="@container-size grid size-full place-items-center">
-    <div className="aspect-video w-[min(100cqw,calc(100cqh*16/9))]">
-      <DesignedSlide {...props} />
-    </div>
-  </div>
-);
-
-const DesignedSlide = ({ doc, slide, theme, live }: SlideContentProps) => {
+/* Words are sized to the item's own frame. A slide with placed pictures or text boxes keeps its 16:9 design instead. */
+export const FittedSlide = ({
+  layer,
+  doc,
+  slide,
+  theme,
+  live,
+}: SlideContentProps) => {
+  const fitting = useTextFitting();
+  const layout = useMemo(
+    () => layoutDeckSlide(layer, slide, { doc, theme }, fitting),
+    [layer, slide, doc, theme, fitting],
+  );
   const looks = useMemo(
     () => ({
       style: resolveStyle(slide, doc, theme),
@@ -115,16 +123,28 @@ const DesignedSlide = ({ doc, slide, theme, live }: SlideContentProps) => {
     }),
     [slide, doc, theme],
   );
-  return (
+  const canvas = (
     <SlideCanvas
       slide={slide}
       style={looks.style}
       lineStyles={looks.lineStyles}
+      fittedBody={layout?.bodyAt(layer.part)}
       bg={EMPTY_BACKGROUND}
       radius={0}
       fill
       noBackground
       live={live}
     />
+  );
+  if (layout) return canvas;
+  return (
+    <div className="@container-size grid size-full place-items-center overflow-hidden">
+      <div
+        style={{ transform: zoomTransform(layer.zoom) }}
+        className="aspect-video w-[min(100cqw,calc(100cqh*16/9))]"
+      >
+        {canvas}
+      </div>
+    </div>
   );
 };

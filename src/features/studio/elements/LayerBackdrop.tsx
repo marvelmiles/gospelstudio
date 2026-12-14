@@ -51,6 +51,7 @@ const SourceBackdrop = ({ source }: { source: ResolvedBackground }) => (
         background={source.background}
         settings={source.image}
         videoSettings={source.video}
+        coversFrame
       />
     )}
   </div>

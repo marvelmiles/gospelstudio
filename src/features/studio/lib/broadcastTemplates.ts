@@ -39,6 +39,7 @@ const sermonPassage = () => {
   return createLayer("bible", {
     name: passage.title,
     passage,
+    fillFrame: false,
     fill: fillOf("none"),
     ...placement({ x: 720, y: 405, width: 1200, height: 675 }),
   });

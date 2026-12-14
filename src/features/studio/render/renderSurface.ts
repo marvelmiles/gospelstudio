@@ -9,6 +9,9 @@ export const SourceStreamsContext = createContext<SourceStreams>(EMPTY_STREAMS);
 
 export const StageScaleContext = createContext(1);
 
+/* What the snapshot on this stage was taken with, or null where the production's own setting applies. */
+export const TextBreakdownContext = createContext<boolean | null>(null);
+
 export const useRenderSurface = (): RenderSurface =>
   useContext(RenderSurfaceContext);
 

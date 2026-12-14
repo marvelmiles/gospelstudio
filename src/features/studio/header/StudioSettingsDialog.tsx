@@ -45,6 +45,17 @@ export const StudioSettingsDialog = ({ onClose }: { onClose: () => void }) => {
       </PropertySection>
 
       <PropertySection
+        title="Long text"
+        info="Words are sized to fill their box. When they don't all fit, or you zoom in, the rest moves to another slide that you reach with Next. With this off, everything stays on one slide and words that don't fit are cut off."
+      >
+        <SwitchField
+          label="Breakdown text into multiple slides"
+          checked={settings.breakdownText}
+          onChange={(breakdownText) => updateSettings({ breakdownText })}
+        />
+      </PropertySection>
+
+      <PropertySection
         title="Transition for new scenes"
         info="Each scene can still have its own. Click an empty part of the preview to change it for that scene."
       >

@@ -22,6 +22,8 @@ import type {
 
 const STUDIO_VERSES_PER_SLIDE = 2;
 
+export const FIRST_PART = { slideIndex: 0, part: 0 };
+
 interface DeckLibrary {
   manuscripts: Manuscript[];
   scriptures: ScripturePassage[];
@@ -87,7 +89,7 @@ const passageInLook = (
     name: passage.title,
     passageId: pick.kind === "saved" ? pick.passage.id : null,
     passage,
-    slideIndex: 0,
+    ...FIRST_PART,
   };
 };
 
@@ -101,7 +103,7 @@ export const passagePatch = (
       name: pick.passage.title,
       passageId: pick.passage.id,
       passage: null,
-      slideIndex: 0,
+      ...FIRST_PART,
     };
   const themeId = useStore.getState().prefs.defaultScriptureThemeId;
   const passage = buildScripturePassage(
@@ -118,6 +120,6 @@ export const passagePatch = (
     name: passage.title,
     passageId: null,
     passage,
-    slideIndex: 0,
+    ...FIRST_PART,
   };
 };

@@ -6,10 +6,13 @@ import { lineContentOffsets } from "../lib/inlineDocument";
 import { analyzeLines, listMarkerLabel } from "../lib/lists";
 import type { ListKind, ListLine } from "../lib/lists";
 import type { TextSyntax } from "../lib/textSyntax";
+import {
+  LIST_INDENT_CQW,
+  LIST_MARKER_GAP_CQW,
+  LIST_MARKER_MIN_CQW,
+} from "../lib/slideLayout";
 import type { SlideTextEditing } from "../hooks/useSlideTextEditor";
 import { FormattedText } from "./FormattedText";
-
-const INDENT_STEP_CQW = 3.2;
 
 const FLEX_VERTICAL: Record<VerticalAlign, string> = {
   top: "items-start",
@@ -22,6 +25,7 @@ interface ListItemLineProps {
   align: Align;
   painted: ReactNode;
   editable: boolean;
+  scale: number;
 }
 
 const ListItemLine = ({
@@ -29,9 +33,11 @@ const ListItemLine = ({
   align,
   painted,
   editable,
+  scale,
 }: ListItemLineProps) => {
   const label = listMarkerLabel(item.kind, item.index, item.level);
   const marker = cn("tabular-nums", editable && "select-none");
+  const gap = `${LIST_MARKER_GAP_CQW * scale}cqw`;
 
   if (align !== "left")
     return (
@@ -39,7 +45,8 @@ const ListItemLine = ({
         <span
           aria-hidden
           contentEditable={false}
-          className={cn(marker, "me-[0.9cqw]")}
+          style={{ marginInlineEnd: gap }}
+          className={marker}
         >
           {label}
         </span>
@@ -48,11 +55,12 @@ const ListItemLine = ({
     );
 
   return (
-    <span className="flex items-baseline gap-[0.9cqw]">
+    <span style={{ gap }} className="flex items-baseline">
       <span
         aria-hidden
         contentEditable={false}
-        className={cn(marker, "min-w-[2.6cqw] flex-none text-end")}
+        style={{ minWidth: `${LIST_MARKER_MIN_CQW * scale}cqw` }}
+        className={cn(marker, "flex-none text-end")}
       >
         {label}
       </span>
@@ -71,6 +79,10 @@ interface SlideTextBlockProps {
   marked?: boolean;
   verticalAlign?: VerticalAlign;
   padding?: string;
+  /* Lines already worked out by the caller, so a list cut into parts keeps its numbers. */
+  lineItems?: ListLine[];
+  /* Multiplies every text size, for words sized to their box. */
+  scale?: number;
   onPointerDown?: (event: PointerEvent<HTMLDivElement>) => void;
 }
 
@@ -84,11 +96,16 @@ export const SlideTextBlock = ({
   marked,
   verticalAlign = "middle",
   padding,
+  lineItems,
+  scale = 1,
   onPointerDown,
 }: SlideTextBlockProps) => {
   const editable = Boolean(editing);
   const content = useMemo(() => (lines.length ? lines : [""]), [lines]);
-  const items = useMemo(() => analyzeLines(content, syntax), [content, syntax]);
+  const items = useMemo(
+    () => lineItems ?? analyzeLines(content, syntax),
+    [lineItems, content, syntax],
+  );
   const sourceOffsets = useMemo(
     () => (editable ? lineContentOffsets(content, syntax) : null),
     [editable, content, syntax],
@@ -124,6 +141,7 @@ export const SlideTextBlock = ({
                 text={item.content}
                 baseWeight={lineStyle.fontWeight}
                 sourceBase={sourceOffsets?.[index]}
+                scale={scale}
               />
             ) : (
               " "
@@ -136,12 +154,12 @@ export const SlideTextBlock = ({
                 color: lineStyle.color,
                 fontFamily: `'${lineStyle.fontFamily}', serif`,
                 fontWeight: lineStyle.fontWeight,
-                fontSize: `${lineStyle.fontSize}cqw`,
+                fontSize: `${lineStyle.fontSize * scale}cqw`,
                 lineHeight: lineStyle.lineHeight,
-                letterSpacing: `${lineStyle.letterSpacing || 0}cqw`,
+                letterSpacing: `${(lineStyle.letterSpacing || 0) * scale}cqw`,
                 textShadow: lineStyle.textShadow,
                 paddingInlineStart: item.level
-                  ? `${item.level * INDENT_STEP_CQW + (outlined ? 0.6 : 0)}cqw`
+                  ? `${item.level * LIST_INDENT_CQW * scale + (outlined ? 0.6 : 0)}cqw`
                   : undefined,
               }}
               className={cn(
@@ -161,6 +179,7 @@ export const SlideTextBlock = ({
                   align={align}
                   painted={painted}
                   editable={editable}
+                  scale={scale}
                 />
               ) : (
                 painted

@@ -11,6 +11,7 @@ import {
   snapResize,
   type SnapResult,
 } from "../lib/snapping";
+import { zoomRangeOf } from "../lib/layerZoom";
 import { LayerSurface } from "../elements/LayerContent";
 import { clearGuides, selectLayer, showGuides } from "../store/editorStore";
 import { setLayerFrame } from "../store/layerActions";
@@ -221,7 +222,7 @@ export const EditableLayer = memo(
         >
           <div className="relative size-full">
             <LayerSurface layer={layer} />
-            {isSelected && <NameTag name={layer.name} scale={scale} />}
+            {isSelected && <NameTag layer={layer} scale={scale} />}
           </div>
         </ActionContextMenu>
       </Rnd>
@@ -231,11 +232,12 @@ export const EditableLayer = memo(
 
 EditableLayer.displayName = "EditableLayer";
 
-const NameTag = ({ name, scale }: { name: string; scale: number }) => (
+const NameTag = ({ layer, scale }: { layer: Layer; scale: number }) => (
   <span
     style={{ transform: `scale(${1 / scale})` }}
     className="pointer-events-none absolute bottom-full left-0 mb-1 origin-bottom-left rounded-md bg-primary px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-primary-foreground shadow"
   >
-    {name}
+    {layer.name}
+    {zoomRangeOf(layer) && ` · ${layer.zoom}%`}
   </span>
 );

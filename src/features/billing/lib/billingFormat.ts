@@ -1,5 +1,6 @@
 import {
   PLANS,
+  TRIAL_DAYS,
   formatUsd,
   type BillingInterval,
   type BillingOverview,
@@ -11,6 +12,12 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /* Whole days left, counting a part day as a day, so the last day reads "1 day left". Matches the API's count in its emails. */
 export const daysLeft = (until: string, now: number = Date.now()): number =>
   Math.max(0, Math.ceil((new Date(until).getTime() - now) / DAY_MS));
+
+/* Never more than the trial itself: a device whose clock runs behind the API's would otherwise round a new trial up to an extra day. */
+export const trialDaysLeft = (
+  trialEndsAt: string,
+  now: number = Date.now(),
+): number => Math.min(TRIAL_DAYS, daysLeft(trialEndsAt, now));
 
 export const daysLeftLabel = (days: number): string =>
   days === 0 ? "Ends today" : `${days} ${days === 1 ? "day" : "days"} left`;
@@ -52,7 +59,7 @@ export const planStatusLine = (
 ): string => {
   const { subscription } = overview;
   if (overview.source === "trial" && overview.trialEndsAt)
-    return `Free ${PLANS[overview.plan].name} trial. ${daysLeftLabel(daysLeft(overview.trialEndsAt, now))}; then the account moves to Free unless you choose a plan.`;
+    return `Free ${PLANS[overview.plan].name} trial. ${daysLeftLabel(trialDaysLeft(overview.trialEndsAt, now))}; then the account moves to Free unless you choose a plan.`;
   if (overview.source === "subscription" && subscription) {
     const end = subscription.currentPeriodEnd
       ? formatLongDate(subscription.currentPeriodEnd)

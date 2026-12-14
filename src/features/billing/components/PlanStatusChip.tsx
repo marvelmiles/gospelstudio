@@ -4,7 +4,7 @@ import { PLANS } from "@/contracts/billingContract";
 import { cn } from "../../../lib/utils";
 import routes from "../../../routes";
 import { useBillingStore } from "../billingStore";
-import { daysLeft, daysLeftLabel } from "../lib/billingFormat";
+import { daysLeftLabel, trialDaysLeft } from "../lib/billingFormat";
 
 const URGENT_DAYS = 3;
 
@@ -30,7 +30,7 @@ export const PlanStatusChip = ({ compact }: PlanStatusChipProps) => {
     );
 
   if (overview.source !== "trial" || !overview.trialEndsAt) return null;
-  const days = daysLeft(overview.trialEndsAt);
+  const days = trialDaysLeft(overview.trialEndsAt);
   const urgent = days <= URGENT_DAYS;
   const planName = PLANS[overview.plan].name;
   const label = daysLeftLabel(days);

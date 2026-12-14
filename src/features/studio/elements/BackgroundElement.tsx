@@ -16,5 +16,7 @@ export const BackgroundElement = ({ layer }: { layer: BackgroundLayer }) => {
         hint="Pick a colour, image or moving background from your library."
       />
     );
-  return <BackgroundSurface background={background} variant="full" />;
+  return (
+    <BackgroundSurface background={background} variant="full" coversFrame />
+  );
 };

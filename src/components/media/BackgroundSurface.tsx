@@ -1,9 +1,12 @@
+import { useMemo } from "react";
 import type { Background, ImageSettings, VideoSettings } from "../../types";
 import {
   backgroundImageSettings,
+  backgroundVideoSettings,
   findBackgroundClip,
   isImageBackground,
   isVideoBackground,
+  withoutEmptyBars,
 } from "../../lib/media";
 import { useBlobUrl, useThumbUrl } from "../../lib/blobUrls";
 import { cn } from "../../lib/utils";
@@ -25,6 +28,7 @@ interface BackgroundSurfaceProps {
   settings?: ImageSettings | null;
   videoSettings?: VideoSettings | null;
   variant?: SurfaceVariant;
+  coversFrame?: boolean;
   className?: string;
 }
 
@@ -33,6 +37,7 @@ export const BackgroundSurface = ({
   settings,
   videoSettings,
   variant = "full",
+  coversFrame = false,
   className,
 }: BackgroundSurfaceProps) => {
   if (isVideoBackground(background))
@@ -41,6 +46,7 @@ export const BackgroundSurface = ({
         mediaId={background?.mediaId ?? ""}
         settings={videoSettings}
         variant={variant}
+        coversFrame={coversFrame}
         className={className}
       />
     );
@@ -50,6 +56,7 @@ export const BackgroundSurface = ({
         background={background}
         settings={settings}
         variant={variant}
+        coversFrame={coversFrame}
         className={className}
       />
     );
@@ -65,9 +72,10 @@ const ImageBackgroundSurface = ({
   background,
   settings,
   variant,
+  coversFrame,
   className,
-}: Required<Pick<BackgroundSurfaceProps, "variant">> &
-  Omit<BackgroundSurfaceProps, "variant">) => {
+}: Required<Pick<BackgroundSurfaceProps, "variant" | "coversFrame">> &
+  Omit<BackgroundSurfaceProps, "variant" | "coversFrame">) => {
   const blobId = background?.blobId;
   const thumbUrl = useThumbUrl(variant === "thumb" ? blobId : null);
   const fullUrl = useBlobUrl(variant === "full" ? blobId : null);
@@ -80,12 +88,13 @@ const ImageBackgroundSurface = ({
       ? thumbUrl
       : fullUrl
     : fileSrc || null;
+  const look = settings ?? backgroundImageSettings(background);
 
   return (
     <ImageLayer
       src={src}
       alt={background?.name || ""}
-      settings={settings ?? backgroundImageSettings(background)}
+      settings={coversFrame ? withoutEmptyBars(look) : look}
       className={cn("bg-thumbnail", className)}
     />
   );
@@ -95,14 +104,20 @@ const VideoBackgroundSurface = ({
   mediaId,
   settings,
   variant,
+  coversFrame,
   className,
 }: {
   mediaId: string;
   settings?: VideoSettings | null;
   variant: SurfaceVariant;
+  coversFrame: boolean;
   className?: string;
 }) => {
   const item = useStore((s) => findBackgroundClip(s, mediaId));
+  const look = useMemo(() => {
+    const chosen = settings ?? backgroundVideoSettings(item);
+    return coversFrame ? withoutEmptyBars(chosen) : chosen;
+  }, [settings, item, coversFrame]);
   const surfaceClassName = cn("absolute inset-0 bg-thumbnail", className);
 
   if (!item) return <div className={surfaceClassName} />;
@@ -110,7 +125,7 @@ const VideoBackgroundSurface = ({
     return (
       <BackgroundVideoLayer
         item={item}
-        settings={settings}
+        settings={look}
         className={cn("bg-thumbnail", className)}
       />
     );

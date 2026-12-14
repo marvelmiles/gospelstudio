@@ -142,7 +142,7 @@ export const EditorTopBar = ({
         {titleError && (
           <span
             role="alert"
-            className="mt-0.75 block text-[11.5px] leading-[1.4] text-destructive-soft"
+            className="mt-0.75 block text-[12.5px] leading-[1.4] font-medium text-destructive-soft"
           >
             {titleError}
           </span>

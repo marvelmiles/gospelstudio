@@ -7,6 +7,7 @@ import { ImageLayer as ImagePicture } from "../../../components/media/ImageLayer
 import type { ImageLayer } from "../types/layer";
 import { imageLookOf } from "../lib/mediaLooks";
 import { ElementPlaceholder } from "./ElementPlaceholder";
+import { zoomTransform } from "./zoomTransform";
 
 export const ImageElement = ({ layer }: { layer: ImageLayer }) => {
   const library = useMediaLibrary();
@@ -32,8 +33,7 @@ export const ImageElement = ({ layer }: { layer: ImageLayer }) => {
     <div className="relative size-full overflow-hidden">
       <div
         style={{
-          transform:
-            layer.zoom !== 100 ? `scale(${layer.zoom / 100})` : undefined,
+          transform: zoomTransform(layer.zoom),
           transformOrigin: focus,
         }}
         className="absolute inset-0 select-none"

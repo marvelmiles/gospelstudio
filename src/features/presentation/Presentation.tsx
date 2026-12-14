@@ -27,6 +27,7 @@ import { Stage } from "./Stage";
 import { PresentationControls } from "./PresentationControls";
 import { PresenterBar } from "./PresenterBar";
 import { PresenterPip } from "./PresenterPip";
+import { ZoomBadge } from "./ZoomBadge";
 import { VideoSurface } from "../../components/media/VideoSurface";
 import { AudioSurface } from "../../components/media/AudioSurface";
 import { VideoTransportBar } from "../../components/media/VideoTransportBar";
@@ -261,6 +262,8 @@ export const Presentation = () => {
           slideIndex={slideIndex}
           total={presentation.slides.length}
           paused={presentation.playbackPaused}
+          zoom={zoom}
+          onResetZoom={presentation.resetZoom}
           isLive={isBroadcasting}
           videoHost={videoHost}
           videoProgress={videoProgress}
@@ -308,6 +311,8 @@ export const Presentation = () => {
           easing={presentation.prefs.easing}
           videoHost={videoHost}
         />
+
+        <ZoomBadge zoom={zoom} />
 
         <PresentationControls
           paused={presentation.playbackPaused}

@@ -109,6 +109,8 @@ interface LayerBase {
   position: Position;
   dimensions: Dimensions;
   opacity: number;
+  /* How large the content is drawn inside its frame, as a percentage. */
+  zoom: number;
   rotation: number;
   radius: number;
   corners: CornerRadii | null;
@@ -131,7 +133,13 @@ export interface CameraLayer extends LayerBase {
   keepAspect: boolean;
 }
 
-interface DeckLayerBase extends LayerBase {
+/* Words that size themselves to their frame, shown in several parts when they don't all fit. */
+interface FittedWords {
+  part: number;
+  fillFrame: boolean;
+}
+
+interface DeckLayerBase extends LayerBase, FittedWords {
   slideIndex: number;
   fill: LayerFill;
 }
@@ -152,7 +160,7 @@ export type DeckLayer = BibleLayer | ManuscriptLayer;
 
 export type TextPreset = "body" | "heading" | "subtitle";
 
-export interface TextLayer extends LayerBase {
+export interface TextLayer extends LayerBase, FittedWords {
   type: "text";
   preset: TextPreset;
   content: string;
@@ -166,7 +174,6 @@ export interface ImageLayer extends LayerBase {
   overrides: Partial<ImageSettings>;
   focusX: number;
   focusY: number;
-  zoom: number;
 }
 
 interface VideoPlayback {

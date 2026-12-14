@@ -188,7 +188,7 @@ export const DataSection = () => {
       )}
 
       {isMemoryFallback() && (
-        <p className="mt-3 mb-0 text-xs text-destructive-soft opacity-85">
+        <p className="mt-3 mb-0 text-[12.5px] font-medium text-destructive-soft">
           Memory-only storage: data won&apos;t survive a refresh.
         </p>
       )}

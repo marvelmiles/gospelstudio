@@ -3,6 +3,7 @@ import { TransitionLayers } from "@/components/shared/TransitionLayers";
 import type { ProgramSnapshot } from "../types/production";
 import type { SceneTransition } from "../types/scene";
 import { sceneTransitionMotion } from "../lib/sceneTransitions";
+import { TextBreakdownContext } from "./renderSurface";
 import { SceneLayers } from "./SceneLayers";
 
 const NO_TRANSITION: SceneTransition = { kind: "cut", durationMs: 0 };
@@ -25,11 +26,13 @@ export const ProgramStage = ({
       className="absolute inset-0"
     >
       {program ? (
-        <SceneLayers
-          layers={program.layers}
-          background={program.background}
-          geometryMs={geometryMs}
-        />
+        <TextBreakdownContext.Provider value={program.breakdownText}>
+          <SceneLayers
+            layers={program.layers}
+            background={program.background}
+            geometryMs={geometryMs}
+          />
+        </TextBreakdownContext.Provider>
       ) : (
         <div style={{ background: BLACK }} className="absolute inset-0" />
       )}

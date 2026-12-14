@@ -24,7 +24,7 @@ export const Field = ({ label, info, error, children }: FieldProps) => (
     {error && (
       <span
         role="alert"
-        className="mt-1.5 block text-[11.5px] leading-[1.45] text-destructive-soft"
+        className="mt-1.5 block text-[12.5px] leading-[1.45] font-medium text-destructive-soft"
       >
         {error}
       </span>

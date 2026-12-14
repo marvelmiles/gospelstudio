@@ -171,6 +171,7 @@ const scripturePanel = () => {
     createLayer("bible", {
       name: passage.title,
       passage,
+      fillFrame: false,
       fill: fillOf("none"),
       ...placement({ x: 1253, y: 240, width: 658, height: 370 }),
     }),

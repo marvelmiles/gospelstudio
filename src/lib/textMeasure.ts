@@ -38,12 +38,28 @@ const isFontReady = (cssFont: string): boolean => {
   }
 };
 
+/* Starts loading a font that nothing on the page has used yet, so it can be measured properly. */
+export const requestTextFont = (font: TextFont): void => {
+  if (!font.fontFamily || typeof document === "undefined") return;
+  const cssFont = canvasFont(font);
+  if (!isFontReady(cssFont))
+    void document.fonts?.load(cssFont).catch(() => undefined);
+};
+
 const estimatedMeasure =
   (font: TextFont, spacing: number): TextMeasure =>
   (text) =>
     text.length * (font.fontSize * AVERAGE_GLYPH_WIDTH_RATIO + spacing);
 
-export const textMeasurer = (font: TextFont): TextMeasure => {
+interface MeasurerOptions {
+  /* Letter spacing keeps letters such as "Th" from joining, which makes words wider than the spacing alone. Slides split before this was known keep their old measure. */
+  splitsLigatures?: boolean;
+}
+
+export const textMeasurer = (
+  font: TextFont,
+  { splitsLigatures = false }: MeasurerOptions = {},
+): TextMeasure => {
   const spacing = font.letterSpacing ?? 0;
   const context = font.fontFamily ? canvasContext() : null;
   if (!context) return estimatedMeasure(font, spacing);
@@ -51,15 +67,19 @@ export const textMeasurer = (font: TextFont): TextMeasure => {
   const cssFont = canvasFont(font);
   if (!isFontReady(cssFont)) return estimatedMeasure(font, spacing);
 
+  const spacesItself =
+    splitsLigatures && spacing !== 0 && "letterSpacing" in context;
   const cache = new Map<string, number>();
   return (text) => {
     const cached = cache.get(text);
     if (cached !== undefined) return cached;
     context.font = cssFont;
+    if (spacesItself) context.letterSpacing = `${spacing * MEASURE_SCALE_PX}px`;
     const shaped = font.uppercase ? text.toUpperCase() : text;
     const width =
       context.measureText(shaped).width / MEASURE_SCALE_PX +
-      spacing * text.length;
+      (spacesItself ? 0 : spacing * text.length);
+    if (spacesItself) context.letterSpacing = "0px";
     cache.set(text, width);
     return width;
   };

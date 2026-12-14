@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { VerticalAlign } from "../../../types";
 import { isGradientValue } from "../../../lib/cssColors";
 import type { TextAppearance } from "../types/layer";
+import { DEFAULT_ZOOM } from "../lib/layerZoom";
 
 const TEXT_SHADOW =
   "0 2px 12px rgba(0, 0, 0, 0.65), 0 1px 3px rgba(0, 0, 0, 0.6)";
@@ -16,6 +17,17 @@ const JUSTIFY_BY_VERTICAL_ALIGN: Record<VerticalAlign, string> = {
 
 export const fontStack = (fontFamily: string): string =>
   `'${fontFamily}', 'Inter', system-ui, sans-serif`;
+
+export const zoomedText = ({
+  text,
+  zoom,
+}: {
+  text: TextAppearance;
+  zoom: number;
+}): TextAppearance => ({
+  ...text,
+  fontSize: (text.fontSize * zoom) / DEFAULT_ZOOM,
+});
 
 export const panelStyle = (text: TextAppearance): CSSProperties => ({
   padding: text.padding,

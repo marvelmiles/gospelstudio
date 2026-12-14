@@ -32,6 +32,7 @@ const programOf = (layers: Layer[]): ProgramSnapshot => ({
   layers,
   background: "#000000",
   transition: { kind: "cut", durationMs: 0 },
+  breakdownText: true,
   takenAt: "2026-11-12T00:00:00.000Z",
 });
 
