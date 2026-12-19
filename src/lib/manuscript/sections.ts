@@ -1,4 +1,5 @@
 import { extractRepeatCount } from "./repeats";
+import { canonicalSectionName, readSectionLine } from "./sectionNames";
 
 export interface SectionMeta {
   type: string;
@@ -56,6 +57,8 @@ export interface SectionHeaderMatch {
   num: number | null;
   repeat: number | null;
   content: string;
+  /** "Verse 1 (cont.)": the words belong to the verse above. */
+  continued: boolean;
 }
 
 const BRACKET_FORM = /^\[\s*([^\]]{1,32}?)\s*\]$/;
@@ -65,7 +68,8 @@ const EMPHASIS_FORM =
 const COLON_FORM = /^([^:]{1,32}?)\s*:\s*(.*)$/;
 const DASH_FORM = /^([a-zA-Z][a-zA-Z0-9 '()/-]{0,31}?)\s*[-–—]\s+(\S.*)$/;
 const PAREN_FORM = /^\(\s*([a-zA-Z][^()]{0,30}?)\s*\)$/;
-const BARE_FORM = /^([a-zA-Z][a-zA-Z0-9 '/-]{0,31})$/;
+const BARE_FORM = /^([a-zA-Z][a-zA-Z0-9 '/#-]{0,31})$/;
+const ORDINAL_FORM = /^(\d{1,2}(?:st|nd|rd|th)\s+[a-zA-Z][a-zA-Z -]{2,15})$/i;
 
 const splitTagNumber = (
   raw: string,
@@ -140,20 +144,23 @@ const build = (
   explicit: boolean,
 ): SectionHeaderMatch | null => {
   const { text, count } = extractRepeatCount(nameRaw);
-  const name = text.trim();
-  if (!name) return null;
+  const written = text.trim();
+  if (!written) return null;
+  const canonical = canonicalSectionName(written);
+  const name = isKnownSection(canonical) ? canonical : written;
   if (!explicit && !isKnownSection(name)) return null;
   const { base, num } = splitTagNumber(name);
   if (!base) return null;
-  return { base, num, repeat: count, content: content.trim() };
+  return {
+    base,
+    num,
+    repeat: count,
+    content: content.trim(),
+    continued: false,
+  };
 };
 
-export const matchSectionHeader = (
-  rawLine: string,
-): SectionHeaderMatch | null => {
-  const line = rawLine.trim();
-  if (!line) return null;
-
+const matchHeaderForm = (line: string): SectionHeaderMatch | null => {
   const bracket = line.match(BRACKET_FORM) || line.match(HEADING_FORM);
   if (bracket) return build(bracket[1], "", true);
 
@@ -175,8 +182,20 @@ export const matchSectionHeader = (
   const paren = line.match(PAREN_FORM);
   if (paren) return build(paren[1], "", false);
 
-  const bare = line.match(BARE_FORM);
+  const bare = line.match(BARE_FORM) || line.match(ORDINAL_FORM);
   if (bare) return build(bare[1], "", false);
 
   return null;
+};
+
+export const matchSectionHeader = (
+  rawLine: string,
+): SectionHeaderMatch | null => {
+  const { text, continued } = readSectionLine(rawLine);
+  if (!text) return null;
+  const header = matchHeaderForm(text);
+  if (!continued) return header;
+  return header && !header.content && isKnownSection(header.base)
+    ? { ...header, continued }
+    : null;
 };

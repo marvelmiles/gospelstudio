@@ -30,6 +30,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
         answer: `No. Once the page has loaded one time, ${APP_NAME} works fully offline. You can also install it like a normal app. On a computer, click the Install icon in your browser's address bar. On a phone or tablet, choose "Add to Home Screen". It then opens in its own window. The only parts that use the internet are the one-tap connect for cameras and finding nearby devices in Share, and both have an offline option called Pair with a code.`,
       },
       {
+        question: "How does the app update?",
+        answer: `${APP_NAME} downloads a new version in the background and never reloads while you are working. When it is ready, a small message offers Update now or Later. Update now reloads every open ${APP_NAME} tab. The message stays away while you are uploading, editing unsaved work, presenting, recording, streaming, sharing or using a camera. If a projector window or another tab is in use, Update now asks you to finish there first. If you choose Later, the new version starts the next time you open the app after closing all its tabs and windows.`,
+      },
+      {
         question: "Does it work on a phone or tablet?",
         answer:
           "Yes. Every page fits small screens. On a phone, the editors split into Slides, Edit and Style tabs, and any header icons that do not fit move into a menu. To send slides to a projector you still need a computer, but a phone makes a great camera for the Studio. Open the Share camera page on it and press Start sharing.",
@@ -56,7 +60,31 @@ export const FAQ_GROUPS: FaqGroup[] = [
     faqs: [
       {
         question: "How do I turn lyrics into slides?",
-        answer: `Paste your lyrics, a hymn or a sermon outline into a manuscript, and ${APP_NAME} makes the slides for you. You can mark each part with a tag like [verse], [chorus], [bridge], [intro], [outro], [tag], [refrain] or [pre-chorus], and the slides get clean labels and numbers. [solo] counts as a verse. You can also give a part its own number, like [Verse 3], and the verses are put in the right order for you. If you do not use tags, a blank line between parts works too. Start the text with a line like HYMN: Amazing Grace or SERMON: The Good Shepherd and that line becomes the title and puts the manuscript in the right collection. To make words bold, italic, underlined, crossed out or highlighted, select them and use the formatting bar.`,
+        answer: `Paste your lyrics, a hymn or a sermon outline into a manuscript, and ${APP_NAME} makes the slides for you. You can mark each part with a tag like [verse], [chorus], [bridge], [intro], [outro], [tag], [refrain] or [pre-chorus], and the slides get clean labels and numbers. [solo] counts as a verse. You can also give a part its own number, like [Verse 3], and the verses are put in the right order for you. Tags work without brackets too, so Verse 1, V1, 1st Verse, Chorus: and Bridge on a line of their own are all understood. If you do not use tags, a blank line between parts works too. Start the text with a line like HYMN: Amazing Grace or SERMON: The Good Shepherd and that line becomes the title and puts the manuscript in the right collection. If it only has a number, like HYMN 02, the line after it becomes the title. To make words bold, italic, underlined, crossed out or highlighted, select them and use the formatting bar.`,
+      },
+      {
+        question: "Can I upload Word, PowerPoint or PDF files?",
+        answer: `Yes. On the Manuscripts page press Upload, then choose files or a whole folder. ${APP_NAME} reads each file and makes a manuscript for every song or sermon it finds, even when one file holds many. The window lists every file with the titles found, and you can choose the format type for each one: Song for hymns and lyrics, or Sermon for paragraphs. Nothing is added until you press Create. Older .doc and .ppt files must be saved as .docx or .pptx first, and pages that were scanned come in as pictures because they hold no text.`,
+      },
+      {
+        question: "Which files are read when I upload a folder?",
+        answer:
+          "The Word, PowerPoint and PDF files in the folder you choose, and the ones in the folders directly inside it. It goes no deeper than that: a folder inside one of those folders is not opened, and the window tells you how many files were left out. To add them, upload the folder that holds them. Other file types are skipped. Each file from an inner folder shows that folder's name in the list, and you can remove any file before you press Create.",
+      },
+      {
+        question: "How should I write my file so every song is found?",
+        answer:
+          "Put each title in a heading, or on a line like HYMN: Amazing Grace. A number works too: write HYMN 02 with the title on the next line. In PowerPoint, put the title on the first slide of the song. Then mark the parts with Verse 1, Chorus or Bridge, with the words after them. You can repeat the title above each verse, because it is not shown as a lyric. If a title in the upload window looks wrong, fix it in the file and upload the file again, or rename the manuscript afterwards.",
+      },
+      {
+        question: "What happens to the pictures in a file I upload?",
+        answer:
+          "They become backgrounds. If a song or sermon has one picture, it goes behind every slide. If it has several, each slide keeps its own, and a picture on a slide by itself goes behind the words that come next.",
+      },
+      {
+        question: "What does Regenerate slides do?",
+        answer:
+          "Open a manuscript, press Text, change the words and press Regenerate slides. All the slides are built again from that text, so anything you set on a single slide is cleared: its own style, background, sound, notes, pictures and text boxes. If you uploaded a file with several pictures, the picture behind each slide is cleared too. A background set for the whole manuscript stays. To fix a word or two, type on the slide instead. If you regenerate by mistake, press Ctrl+Z.",
       },
       {
         question: "Why do slides sometimes split on their own?",
@@ -213,6 +241,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
           "Can I change the manuscript or verses without starting again?",
         answer:
           "Yes. Live controls sit under the GO LIVE button. Use them to step through the slides of a manuscript or passage, play or pause a video, or hide and show anything in the scene. The camera keeps running while you do. For a smaller remote, open the item's PiP window.",
+      },
+      {
+        question: "How do I swap the passage or song a scene shows?",
+        answer:
+          "Right-click the scene and choose Change passage, Change manuscript, Change image or whatever the scene holds. Pick something new and it takes the same place and size. On a touch screen, use the three dots on the scene. If the scene is live, the room sees the change after you press GO LIVE.",
       },
       {
         question:

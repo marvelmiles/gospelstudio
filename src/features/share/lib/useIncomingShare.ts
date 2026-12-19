@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../../../store/useStore";
 import { useBackgroundKeepAlive } from "../../../hooks/useBackgroundKeepAlive";
+import { useWorkInProgress } from "../../../hooks/useWorkInProgress";
 import { useScreenWakeLock } from "../../../hooks/useScreenWakeLock";
 import { connectFromNetworkCall } from "./networkShareConnection";
 import type { ShareOfferMessage } from "./shareProtocol";
@@ -68,6 +69,7 @@ export const useIncomingShare = (
   const isWorking = incoming !== null && incoming.stage !== "asking";
   useScreenWakeLock(isWorking);
   useBackgroundKeepAlive(isWorking);
+  useWorkInProgress(isWorking);
 
   const patch = useCallback((changes: Partial<IncomingShare>) => {
     setIncoming((current) => (current ? { ...current, ...changes } : current));

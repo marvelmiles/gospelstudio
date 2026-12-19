@@ -28,6 +28,8 @@ import { useLibraryLayout } from "../../hooks/useLibraryLayout";
 import { useIncrementalList } from "../../hooks/useIncrementalList";
 import routes from "../../routes";
 import { useLibrarySort } from "@/hooks/useLibrarySort";
+import { ImportMenuButton } from "./import/ImportMenuButton";
+import { useImportPicker } from "./import/useImportPicker";
 import {
   ManuscriptCard,
   ManuscriptRow,
@@ -68,6 +70,7 @@ export const ManuscriptLibrary = () => {
   const sharing = useShareTarget();
   const openShare = sharing.open;
   const { layout, setLayout } = useLibraryLayout("manuscripts");
+  const importPicker = useImportPicker();
 
   const onNew = () => navigate(routes.newManuscript());
 
@@ -122,10 +125,16 @@ export const ManuscriptLibrary = () => {
         title="Manuscripts"
         subtitle="Turn lyrics, hymns and sermons into slides."
         actions={
-          <Button onClick={onNew}>
-            <Plus size={16} />
-            New Manuscript
-          </Button>
+          <>
+            <ImportMenuButton
+              chooseFiles={importPicker.chooseFiles}
+              chooseFolder={importPicker.chooseFolder}
+            />
+            <Button onClick={onNew}>
+              <Plus size={16} />
+              New Manuscript
+            </Button>
+          </>
         }
       />
 
@@ -165,12 +174,18 @@ export const ManuscriptLibrary = () => {
           <EmptyState
             icon={FileText}
             title="No manuscripts yet"
-            message="Its text turns into styled slides, ready to present."
+            message="Type or paste the words, or upload Word, PowerPoint and PDF files to turn them into slides."
             action={
-              <Button onClick={onNew}>
-                <Plus size={15} />
-                New Manuscript
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2.5">
+                <ImportMenuButton
+                  chooseFiles={importPicker.chooseFiles}
+                  chooseFolder={importPicker.chooseFolder}
+                />
+                <Button onClick={onNew}>
+                  <Plus size={15} />
+                  New Manuscript
+                </Button>
+              </div>
             }
           />
         ))}
@@ -188,6 +203,8 @@ export const ManuscriptLibrary = () => {
         ))}
       </div>
       <LoadMoreFooter list={shown} noun="manuscripts" />
+
+      {importPicker.dialog}
 
       {sharing.target && (
         <ShareModal

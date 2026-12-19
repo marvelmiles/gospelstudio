@@ -11,6 +11,7 @@ import {
 } from "./slideLayout";
 import { defaultFormatForCollection } from "./manuscript/format";
 import { extractManuscriptMetadata } from "./manuscript/metadata";
+import { withoutRunningTitles } from "./manuscript/titles";
 import { readHymnalSource } from "./manuscript/hymnal";
 import { buildSermonSlides } from "./manuscript/sermon";
 import {
@@ -140,6 +141,26 @@ const startsUntagged = (lines: string[]): boolean => {
   return false;
 };
 
+/* With a gap under every tag, a tag above a gap holds the words that follow. Otherwise a tag on its own, for a part already written out, asks to sing that part again. */
+const tagsStandApart = (lines: string[]): boolean => {
+  const seen = new Set<string>();
+  return lines.some((line, index) => {
+    const header = matchSectionHeader(line);
+    if (!header) return false;
+    const { label } = sectionMetaFor(header.base);
+    const isFirst = !seen.has(label);
+    seen.add(label);
+    const next = lines.slice(index + 1).find((below) => !isBreak(below));
+    return (
+      isFirst &&
+      !header.content &&
+      isBreak(lines[index + 1] ?? "") &&
+      next !== undefined &&
+      matchSectionHeader(next) === null
+    );
+  });
+};
+
 const buildSections = (
   lines: string[],
   allowBareNumbers: boolean,
@@ -148,6 +169,16 @@ const buildSections = (
   const sections: Section[] = [];
   let current: Section | null = null;
   let pendingBreak = true;
+  let awaitsWords = false;
+  const spacedTags = tagsStandApart(lines);
+
+  const isWritten = (label: string, number: number | null): boolean =>
+    sections.some(
+      (section) =>
+        section.baseLabel === label &&
+        (number === null || section.explicitNum === number) &&
+        hasContent(section),
+    );
 
   const addCue = (cue: RepeatCue) => {
     const host =
@@ -170,6 +201,16 @@ const buildSections = (
     const header = matchSectionHeader(line);
     if (header) {
       const meta = sectionMetaFor(header.base);
+      if (
+        header.continued &&
+        current?.baseLabel === meta.label &&
+        (header.num === null || header.num === current.explicitNum)
+      ) {
+        current.lines.push({ text: "", repeat: null, reference: null });
+        awaitsWords = true;
+        continue;
+      }
+      awaitsWords = spacedTags || !isWritten(meta.label, header.num);
       current = newSection(
         meta.type,
         meta.label,
@@ -191,7 +232,16 @@ const buildSections = (
     }
 
     const stanza = readStanzaOpener(line, allowBareNumbers);
-    if (
+    /* "Verse 2" above "2. Holy, holy" numbers the same verse twice. */
+    const isNumberedTwice =
+      stanza !== null &&
+      current?.named === true &&
+      current.type === "verse" &&
+      !hasContent(current) &&
+      (current.explicitNum === null || current.explicitNum === stanza.number);
+    if (current && (isNumberedTwice || (awaitsWords && stanza === null))) {
+      if (isNumberedTwice) current.explicitNum = stanza.number;
+    } else if (
       stanza !== null ||
       !current ||
       (pendingBreak && (stanzaMode || !current.named))
@@ -200,6 +250,7 @@ const buildSections = (
       sections.push(current);
     }
     pendingBreak = false;
+    awaitsWords = false;
     pushLine(current, stanza?.text ?? line);
   }
 
@@ -337,7 +388,10 @@ export const parseManuscript = (
   const source = readHymnalSource(text);
   const allLines = source.text.split("\n");
   const metadata = extractManuscriptMetadata(allLines);
-  const lines = allLines.slice(metadata.consumed);
+  const body = allLines.slice(metadata.consumed);
+  const lines = metadata.title
+    ? withoutRunningTitles(body, metadata.title)
+    : body;
 
   const format =
     options.format ??

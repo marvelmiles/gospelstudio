@@ -18,9 +18,11 @@ import {
 } from "../lib/linkedItems";
 import { moveLayerTo, stepLayer, type LayerStep } from "../lib/layerOrdering";
 import { previewSceneOf } from "../lib/productionFactory";
+import { findSceneItem } from "../lib/sceneItems";
 import { selectLayer } from "./editorStore";
 import {
   editPreviewLayers,
+  editScene,
   useProductionStore,
   type EditOptions,
 } from "./productionStore";
@@ -58,6 +60,23 @@ export const updateLayer = <T extends Layer>(
   options?: EditOptions,
 ): void =>
   editPreviewLayers((layers) => patchItem(layers, layerId, patch), options);
+
+/* Reaches an item in any scene, so a scene can be changed without opening it first. */
+export const changeLayerContent = <T extends Layer>(
+  layerId: string,
+  patch: LayerPatch<T>,
+): void => {
+  const item = findSceneItem(useProductionStore.getState().production, layerId);
+  if (!item) return;
+  editScene(item.sceneId, (scene) => ({
+    ...scene,
+    layers: patchItem(scene.layers, layerId, patch),
+  }));
+  if (item.isLive)
+    useStore
+      .getState()
+      .pushToast("Changed in the scene. Press GO LIVE to show it live.");
+};
 
 export const setLayerFrame = (
   layerId: string,

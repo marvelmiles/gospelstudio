@@ -117,7 +117,7 @@ export default defineConfig({
     tailwindcss(),
     appHtmlIdentity(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       injectRegister: false,
       includeAssets: [
         "favicon.svg",
@@ -180,7 +180,6 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
         navigateFallback: "index.html",
         runtimeCaching: [
           {

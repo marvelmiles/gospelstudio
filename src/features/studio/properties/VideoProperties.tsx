@@ -5,7 +5,7 @@ import { findMediaItem } from "../../../lib/media";
 import { SwitchField } from "@/components/shared/SwitchField";
 import type { VideoLayer } from "../types/layer";
 import { useProgram } from "../store/productionStore";
-import { LibraryPicker } from "../library/LibraryPicker";
+import { LayerContentPicker } from "../library/LayerContentPicker";
 import { VideoTransport } from "../program/VideoTransport";
 import { ContentPickerRow } from "./ContentPickerRow";
 import { ItemEditorActions } from "./ItemEditorActions";
@@ -50,12 +50,8 @@ export const VideoProperties = ({ layer }: { layer: VideoLayer }) => {
         </PropertySection>
       )}
 
-      <LibraryPicker
-        kind={isPicking ? "video" : null}
-        onPick={(choice) => {
-          edit({ mediaId: choice.id, name: choice.name, overrides: {} });
-          setIsPicking(false);
-        }}
+      <LayerContentPicker
+        layer={isPicking ? layer : null}
         onClose={() => setIsPicking(false)}
       />
     </>

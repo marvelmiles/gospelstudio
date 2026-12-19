@@ -1,5 +1,11 @@
 import { matchSectionHeader } from "./sections";
 import { matchDelimitedStanzaNumber } from "./numbering";
+import {
+  isTitleCase,
+  isTitleText,
+  matchTitleReference,
+  titleUnderReference,
+} from "./titles";
 import { DEFAULT_COLLECTION, SERMON_COLLECTION } from "../../data/collections";
 import type { Collection } from "../../data/collections";
 
@@ -82,6 +88,34 @@ const findCredit = (
   return null;
 };
 
+const withCredit = (
+  metadata: ManuscriptMetadata,
+  lines: string[],
+): ManuscriptMetadata => {
+  const credit = findCredit(lines, metadata.consumed);
+  return credit ? { ...metadata, ...credit } : metadata;
+};
+
+/* "HYMN 02" points at the title, which is on the same line or the one after it. */
+const readReferencedTitle = (
+  lines: string[],
+  first: number,
+): ManuscriptMetadata | null => {
+  const found = matchTitleReference(lines[first]);
+  if (!found) return null;
+  const { reference, title, collection } = found;
+  const below = title ? null : titleUnderReference(lines, first);
+  return withCredit(
+    {
+      title: clean(title ?? below?.title ?? reference),
+      author: null,
+      collection,
+      consumed: below?.standsAlone ? below.index + 1 : first + 1,
+    },
+    lines,
+  );
+};
+
 export const extractManuscriptMetadata = (
   lines: string[],
 ): ManuscriptMetadata => {
@@ -90,21 +124,21 @@ export const extractManuscriptMetadata = (
 
   const line = lines[first].trim();
 
+  const referenced = readReferencedTitle(lines, first);
+  if (referenced) return referenced;
+
   const declared = line.match(DECLARED_HEADING);
   const declaredTitle = declared ? clean(declared[2]) : "";
   if (declared && declaredTitle) {
-    const metadata: ManuscriptMetadata = {
-      title: declaredTitle,
-      author: null,
-      collection: DECLARED_KINDS[declared[1].toLowerCase()],
-      consumed: first + 1,
-    };
-    const credit = findCredit(lines, first + 1);
-    if (credit) {
-      metadata.author = credit.author;
-      metadata.consumed = credit.consumed;
-    }
-    return metadata;
+    return withCredit(
+      {
+        title: declaredTitle,
+        author: null,
+        collection: DECLARED_KINDS[declared[1].toLowerCase()],
+        consumed: first + 1,
+      },
+      lines,
+    );
   }
 
   if (looksLikeSection(line)) return EMPTY;
@@ -118,8 +152,11 @@ export const extractManuscriptMetadata = (
   const separated = parts.length === 2;
 
   const next = lines.slice(first + 1).find((value) => value.trim() !== "");
+  const isSetApart =
+    lines[first + 1]?.trim() === "" ||
+    (isTitleText(heading) && isTitleCase(heading));
   const standsAboveSection = Boolean(
-    next && looksLikeSection(next) && lines[first + 1]?.trim() === "",
+    next && looksLikeSection(next) && isSetApart,
   );
 
   if (!heading || (!fromLyricsSite && !separated && !standsAboveSection))
@@ -138,13 +175,5 @@ export const extractManuscriptMetadata = (
     consumed: first + 1,
   };
 
-  if (metadata.author) return metadata;
-
-  const credit = findCredit(lines, first + 1);
-  if (credit) {
-    metadata.author = credit.author;
-    metadata.consumed = credit.consumed;
-  }
-
-  return metadata;
+  return metadata.author ? metadata : withCredit(metadata, lines);
 };

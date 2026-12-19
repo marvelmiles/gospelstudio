@@ -37,7 +37,9 @@ export const ManuscriptFormatGuideModal = ({
         Paste the text as it comes. Open with <Mark>HYMN: Ancient Words</Mark>,{" "}
         <Mark>SONG: Way Maker</Mark> or <Mark>SERMON: Grace</Mark> and that line
         names the manuscript and files it in the matching collection instead of
-        becoming a slide.
+        becoming a slide. With a number such as <Mark>HYMN 02</Mark>, the title
+        is read from the same line or the line after it. A manuscript that
+        already has a name keeps it.
       </GuideSection>
 
       <div className="mt-1 mb-3.5">
@@ -54,9 +56,13 @@ export const ManuscriptFormatGuideModal = ({
             Sections are picked up however they are written:{" "}
             <Mark>[Chorus]</Mark>, <Mark>## Chorus</Mark>,{" "}
             <Mark>**Chorus**</Mark>, <Mark>Chorus:</Mark>,{" "}
-            <Mark>Chorus: first line</Mark> or a bare <Mark>Bridge</Mark>.
-            Performer cues like <Mark>Soloist:</Mark> and <Mark>Choir:</Mark>{" "}
-            are kept too.
+            <Mark>Chorus: first line</Mark> or a bare <Mark>Bridge</Mark>, with
+            or without a gap before the words. <Mark>V2</Mark>,{" "}
+            <Mark>Verse Two</Mark>, <Mark>2nd Verse</Mark> and{" "}
+            <Mark>Stanza 2</Mark> all mean verse 2, and{" "}
+            <Mark>Verse 1 (cont.)</Mark> carries on verse 1. The song title
+            repeated above a part is left out of the lyrics. Performer cues like{" "}
+            <Mark>Soloist:</Mark> and <Mark>Choir:</Mark> are kept too.
           </GuideSection>
           <GuideSection title="Verses and numbering">
             Untagged stanzas become verses. A stanza opening <Mark>1.</Mark>{" "}
@@ -145,7 +151,9 @@ const RegenerateWarning = () => (
     className="flex items-start gap-2.25 rounded-[11px] border border-destructive/42 bg-destructive/15 px-3 py-2.5 text-[12.5px] leading-[1.55] text-destructive-foreground"
   >
     <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-    Regenerating rebuilds every slide from the text and resets per-slide styling
-    and overrides.
+    Regenerating rebuilds every slide from the text and clears what was set on
+    single slides: styles, backgrounds, sounds, notes and pictures, including
+    pictures from an uploaded file. A background for the whole manuscript stays.
+    Ctrl+Z brings the old slides back.
   </div>
 );

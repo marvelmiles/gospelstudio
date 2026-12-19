@@ -1,18 +1,12 @@
 import { useState } from "react";
 import { BookOpen, FileText, RotateCcw } from "lucide-react";
 import { useStore } from "../../../store/useStore";
-import { PassagePicker } from "../../bible/PassagePicker";
 import { Button } from "@/components/ui/button";
 import type { BibleLayer, DeckLayer, ManuscriptLayer } from "../types/layer";
-import {
-  FIRST_PART,
-  libraryDeckDoc,
-  ownDeckDoc,
-  passagePatch,
-} from "../lib/deckContent";
+import { libraryDeckDoc, ownDeckDoc } from "../lib/deckContent";
 import { useDeckLook } from "../hooks/useContentLook";
 import { showLayerPage, updateLayer } from "../store/layerActions";
-import { LibraryPicker } from "../library/LibraryPicker";
+import { LayerContentPicker } from "../library/LayerContentPicker";
 import { BackgroundFields } from "./BackgroundFields";
 import { ContentPickerRow } from "./ContentPickerRow";
 import { PropertySection } from "./fields";
@@ -101,57 +95,10 @@ export const DeckProperties = ({ layer }: { layer: DeckLayer }) => {
         onChange={(fill, field) => edit({ fill }, field)}
       />
 
-      {layer.type === "manuscript" ? (
-        <ManuscriptChooser
-          layer={layer}
-          open={isPicking}
-          onClose={() => setIsPicking(false)}
-        />
-      ) : (
-        <PassageChooser
-          layer={layer}
-          open={isPicking}
-          onClose={() => setIsPicking(false)}
-        />
-      )}
+      <LayerContentPicker
+        layer={isPicking ? layer : null}
+        onClose={() => setIsPicking(false)}
+      />
     </>
   );
 };
-
-interface ChooserProps<T extends DeckLayer> {
-  layer: T;
-  open: boolean;
-  onClose: () => void;
-}
-
-const ManuscriptChooser = ({
-  layer,
-  open,
-  onClose,
-}: ChooserProps<ManuscriptLayer>) => (
-  <LibraryPicker
-    kind={open ? "manuscript" : null}
-    onPick={(choice) => {
-      updateLayer<ManuscriptLayer>(layer.id, {
-        manuscriptId: choice.id,
-        manuscript: null,
-        ...FIRST_PART,
-        name: choice.name,
-      });
-      onClose();
-    }}
-    onClose={onClose}
-  />
-);
-
-const PassageChooser = ({ layer, open, onClose }: ChooserProps<BibleLayer>) => (
-  <PassagePicker
-    open={open}
-    destination="this scene"
-    onClose={onClose}
-    onPick={(pick) => {
-      updateLayer<BibleLayer>(layer.id, passagePatch(pick, layer.passage));
-      onClose();
-    }}
-  />
-);

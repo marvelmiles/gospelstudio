@@ -13,7 +13,7 @@ import { retrySource } from "../lib/cameraService";
 import { useCameraStore, useSourceState } from "../store/cameraStore";
 import { useSources } from "../store/productionStore";
 import { updateLocalCamera } from "../store/productionActions";
-import { CameraPicker } from "../camera/CameraPicker";
+import { LayerContentPicker } from "../library/LayerContentPicker";
 import { ContentPickerRow } from "./ContentPickerRow";
 import { ChoiceField, PropertySection, SelectField } from "./fields";
 import { useLayerEditor } from "./useLayerEditor";
@@ -135,10 +135,8 @@ export const CameraProperties = ({ layer }: { layer: CameraLayer }) => {
         />
       </PropertySection>
 
-      <CameraPicker
-        open={isPicking}
-        currentSourceId={source?.id}
-        onChoose={(sourceId) => edit({ sourceId })}
+      <LayerContentPicker
+        layer={isPicking ? layer : null}
         onClose={() => setIsPicking(false)}
       />
     </>

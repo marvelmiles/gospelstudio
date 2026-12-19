@@ -34,13 +34,14 @@ GospelStudio is a single page React and TypeScript app that works like a desktop
 - **Plans** add streaming hours, cloud storage and more devices, monthly or yearly (yearly saves 10%, rounded down to whole dollars). Prices are in US dollars, paid through Bachs, and checkout can show them in the buyer's local currency. Plans are paid by card and renew automatically; extra time can use any payment method Bachs offers in the buyer's country. After checkout the Billing page follows the payment (confirming, then upgrading) until the account has what was bought, and a second payment for the same plan is refunded automatically. Plans only move up: an upgrade is charged in full and starts at once, with no refund for the old plan. To move down, a church cancels, keeps its plan until the period ends, and then chooses the smaller one. Reminder emails go out 3 days and 1 day before a cancelled plan ends.
 - **Usage records** tell the GospelStudio team which parts of the app churches with an account use and for how long, so the product improves where it matters. Content, file names and stream keys are never sent, and turning analytics off in Settings leaves only a bare heartbeat.
 
-It builds to plain static files, can be installed as an app (PWA), and updates itself in the background.
+It builds to plain static files, can be installed as an app (PWA), and downloads updates in the background, then lets you choose when to reload.
 
 ## Features
 
 **Songs, slides and editing**
 
-- **Paste and it becomes slides.** Tags like `[verse]` and `[chorus]` are recognised and numbered, and long parts are split across slides so the text stays big enough to read.
+- **Paste and it becomes slides.** Tags like `[verse]`, `Verse 1`, `V2` or `Chorus` take the words after them and are numbered, a line like `HYMN 02` takes the next line as the title, and long parts are split across slides so the text stays big enough to read.
+- **Upload Word, PowerPoint and PDF files.** Pick files or a whole folder (its own files and those in the folders directly inside it, no deeper) and every song or sermon in them becomes its own manuscript, also when one file holds many. Check the titles and choose the format type for each file before anything is created. One picture in a manuscript becomes its background. With several, each goes behind the words it was with, and a picture on a slide of its own goes behind the words that follow it. Files are read on your device, with no internet needed.
 - **Manuscript library.** Lyrics, hymns, sermons and other decks, sorted into collections. Search by title, author or words.
 - **Pin your favourites.** Keep up to five items at the top of each library.
 - **Offline Bible.** The King James Version and the American Standard Version are built in. Read, search, save and present any passage with no internet, or have it read aloud. Verse numbers can be written inline or as small raised numbers.
@@ -88,6 +89,7 @@ It builds to plain static files, can be installed as an app (PWA), and updates i
 - **Corners and exact values.** Round all four corners together or each corner on its own, for tags and badges. Colour boxes take any CSS colour (hex, rgb, hsl or a name), and backgrounds, borders and Studio text also take a CSS gradient. Every slider has a box beside it to type an exact value, and some, such as text size and border thickness, accept values past the end of the slider.
 - **Content keeps its own look.** A manuscript, Bible passage, image or video arrives with the background, animations, auto-play and loop settings from its own page, and every slide enters and leaves with its own animation.
 - **Right-click anything in a scene.** Right-click an item on the preview for the same menu as its three dots in the item list: open its editor or PiP, rename, duplicate, clone, hide, lock, change its order or delete it. Right-click an empty part of the preview to add to the scene, open scene settings, duplicate the scene or save it for offline.
+- **Swap what a scene shows.** Right-click a scene, or anything on it, and choose Change passage, Change manuscript, Change image and so on. The new content takes the same place and size.
 - **Edit content for one production.** The three-dot menu on anything in a scene has Open editor, which opens the manuscript, Bible, image or video editor on that production's own copy. The library stays as it was. Auto update (on by default) sends each change to the scene as you make it, or turn it off and press Update scene. Preview shows the edited version on your own screen first.
 - **A PiP remote for each item.** Open PiP shows a small floating window for a manuscript, passage or video in a scene, with the slide's presenter notes, so you can step through slides with the keyboard from any page. Every item gets its own window, so a hymn, a sermon and a passage can be open together. It opens by itself when you open the editor of an item that is in the Preview or live, and it pauses and resumes auto-play.
 - **Ready-made layouts.** Full-screen camera, camera with a Bible passage, camera with a manuscript, camera with a speaker's name, picture-in-picture, split screen, preacher with scripture and a subtitle, a welcome screen for new believers with a QR code, full-screen image, video or announcement, and a worship manuscript over a moving background. Save any scene as your own layout to reuse it.
@@ -320,6 +322,7 @@ The request and response shapes this app shares with its servers live in `src/co
 - **Interface helpers:** Sonner for toasts, usehooks-ts for window size, media queries, element size and local storage, @dnd-kit for dragging slides, scenes and layers, react-rnd for moving and resizing layers in the Studio, and lucide-react for icons.
 - **Slide and scene transitions:** the browser's Web Animations API.
 - **Storage:** IndexedDB for documents and files, Zod to check backups, and fflate for the `.zip` format.
+- **Manuscript uploads:** fflate and the browser's XML parser for Word and PowerPoint, and pdfjs-dist in a web worker for PDF, loaded only when a file needs them.
 - **Live streaming:** WebCodecs for H.264 and AAC encoding in a Web Worker, `@sapphi-red/web-noise-suppressor` (RNNoise) for noise cancellation, Web Audio for the sound mix and polish, and Simple Icons (`@icons-pack/react-simple-icons`) for platform logos. The relay server is a separate project built with Express, `ws`, Zod, `express-rate-limit` and FFmpeg.
 - **Cameras and sharing:** getUserMedia for webcams in the Studio, WebRTC for cameras on other devices, jsQR and qrcode-generator for pairing codes and on-screen QR codes, and the API's `/signal` Socket.IO namespace to introduce nearby devices.
 - **Accounts and sync:** the separate GospelStudio API (Express, MongoDB, Redis, Zod). In the browser, a change journal and download queue in IndexedDB, Socket.IO for realtime events, presence and the area of the app each device has open, Web Locks so only one tab syncs or renews the sign-in at a time, and BroadcastChannel to refresh other tabs.
@@ -348,7 +351,8 @@ src/
   hooks/           shared behaviour (text editing, media playback, wake lock, Go live, layout)
   features/
     dashboard/     Dashboard
-    manuscripts/   Manuscript library, editor, text and settings modals
+    manuscripts/   Manuscript library, editor, text and settings modals, and file uploads (import/):
+                   readers/ turns each file type into plain blocks, then those are split into manuscripts
     editor/        Shared slide workspace, its edit hooks (deckEditor/) and slide list
     bible/         Reader, passage editor and the reader's selection and save hooks
     media/         Image and video libraries and editors
@@ -378,6 +382,7 @@ src/
     settings/      Settings modal, split into one file per section
     about/         About & Help modal and its FAQ list
     analytics/     Admin analytics dashboard (/admin/analytics), its charts and report hooks
+    appUpdate/     Finds new versions and asks before reloading into them
     onboarding/    First-run welcome guide
     shortcuts/     Keyboard shortcuts modal
   routes.ts        every path in the app, one function per route
@@ -397,6 +402,8 @@ Components are written as `const` functions, each file does one job, and anythin
 - **`components/ui` is our own code.** Primitives are added with `pnpm dlx shadcn@latest add <name>` (see `components.json`) and then adjusted: the app's variants live in them, floating layers open inside the full screen element when there is one, and dialogs sit above the app's floating windows. App-specific components belong in `components/shared`.
 - **Fields save straight to the store.** Editing updates the store as you type, so the preview changes instantly. Zod checks the one place where it really matters: imported backups.
 - **The presenter view is a bar or a floating window**, not a separate app on a second monitor.
+- **Uploaded files are split by rules, not AI.** `import/splitDocument.ts` tries the surest sign of a new song first (`HYMN:` lines and hymn numbers, then headings, repeated slide titles, title slides, verses counting from 1 again, sections and page breaks) and uses the first one that finds more than one. The upload window lists the titles it found so people can check them.
+- **Uploads need `.docx`, `.pptx` or `.pdf`.** Word and PowerPoint 97-2003 files get a message on how to save them again. Scanned PDF pages hold no text, so they become picture slides.
 - **Only the current `.zip` backup format can be imported.** Older JSON exports are not supported.
 - **The Studio draws on a fixed 1920 by 1080 stage.** Every layer is positioned in those units. The preview and live monitors scale it evenly, and the projector window and Preview tab stretch it to fill the whole screen, so a 16:9 projector shows it exactly and other shapes have no black bars. Layer order in the list is the stacking order.
 - **Cameras on other devices come from the Share camera page.** The studio receives a device through one-tap signalling or a QR code exchange (`features/pairing`), and a dropped link restarts itself for a few minutes. Its picture goes into the same camera list as a webcam, so every scene and the projector window use it the same way.
@@ -407,6 +414,7 @@ Components are written as `const` functions, each file does one job, and anythin
 - **The browser encodes, the relay only copies.** Browsers cannot send RTMP, so the Studio encodes H.264 and AAC itself with WebCodecs, with 2 second keyframes and a bitrate that adapts to the upload, and sends FLV over a WebSocket. The relay server copies it to every platform with FFmpeg without re-encoding, so it needs very little CPU and no third-party streaming service.
 - **Record and Stream share one capture.** `studio/capture/programCapture.ts` hands out leases on a single screen capture and sound mix, so the projector window is picked once and closing it ends both.
 - **Noise cancellation works offline too.** RNNoise's WebAssembly files (about 155 kB) are precached, so recordings made without internet are cleaned up as well.
+- **An update never reloads the page on its own.** A new service worker waits until the user presses Update now (`features/appUpdate`). Anything a reload would interrupt holds a shared Web Lock through `lib/workInProgress.ts` (`useWorkInProgress`, `duringWork`), so one tab can tell that another tab or the projector window is in use and refuse. New features with long-running or unsaved work should hold it too.
 - **The service worker also runs in development**, so you can test offline and install behaviour without a production build.
 - **Sync rides on the existing storage, not beside it.** Every save already goes through `lib/storage.ts`, so it reports each changed record to a small journal (`gospelstudio-sync`), and the sync engine pushes whatever the journal lists by reading the record as it is now. Seeding, resets and changes downloaded from the account are written with `{ tracked: false }`, so the 845 built-in hymns, the first-run tour and the Studio's starter production never fill an account, and nothing echoes back.
 - **Asking before uploading.** Signing in sets a stored "awaiting decision" flag. If this device has work the account does not, the sync dialog asks first, and the question survives a reload. Nothing syncs until it is answered.

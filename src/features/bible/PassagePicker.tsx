@@ -34,6 +34,7 @@ export type PassagePick =
 
 interface PassagePickerProps {
   open: boolean;
+  title?: string;
   destination: string;
   onClose: () => void;
   onPick: (pick: PassagePick) => void;
@@ -41,6 +42,7 @@ interface PassagePickerProps {
 
 export const PassagePicker = ({
   open,
+  title = "Add a passage",
   destination,
   onClose,
   onPick,
@@ -87,7 +89,7 @@ export const PassagePicker = ({
     !search.enabled;
 
   return (
-    <Modal open onClose={onClose} title="Add a passage" width={520}>
+    <Modal open onClose={onClose} title={title} width={520}>
       <div className="mb-3.5">
         <SearchInput
           value={query}

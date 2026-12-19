@@ -3,10 +3,11 @@ import ReactDOM from "react-dom/client";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import "./fonts";
 import "./index.css";
-import "./pwa";
 import clearEverything, { FRESH_START_MESSAGE } from "./lib/clearEverything";
 import { hasIncompatibleDatabase } from "./lib/storage";
 import { isAccountsAvailable } from "./lib/apiServer";
+import { holdWork } from "./lib/workInProgress";
+import { startAppUpdates } from "./features/appUpdate/appUpdate";
 import { startChangeJournal } from "./features/sync/syncJournal";
 import routes from "./routes";
 
@@ -17,6 +18,10 @@ const PROJECTION_PATHS = new Set([
 ]);
 
 const isProjectionWindow = PROJECTION_PATHS.has(window.location.pathname);
+
+/* What the room is looking at must never reload for an update. */
+if (isProjectionWindow) holdWork();
+startAppUpdates();
 
 const loadRoot = () =>
   isProjectionWindow ? import("./ProjectionApp") : import("./App");

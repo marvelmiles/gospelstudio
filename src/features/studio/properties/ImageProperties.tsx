@@ -12,7 +12,7 @@ import {
 } from "../lib/imagePresets";
 import { placement } from "../lib/layerDefaults";
 import { imageLookOf } from "../lib/mediaLooks";
-import { LibraryPicker } from "../library/LibraryPicker";
+import { LayerContentPicker } from "../library/LayerContentPicker";
 import { ContentPickerRow } from "./ContentPickerRow";
 import { ItemEditorActions } from "./ItemEditorActions";
 import {
@@ -95,12 +95,8 @@ export const ImageProperties = ({ layer }: { layer: ImageLayer }) => {
         />
       </PropertySection>
 
-      <LibraryPicker
-        kind={isPicking ? "image" : null}
-        onPick={(choice) => {
-          edit({ mediaId: choice.id, name: choice.name, overrides: {} });
-          setIsPicking(false);
-        }}
+      <LayerContentPicker
+        layer={isPicking ? layer : null}
         onClose={() => setIsPicking(false)}
       />
     </>

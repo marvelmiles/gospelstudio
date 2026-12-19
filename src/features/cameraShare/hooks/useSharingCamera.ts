@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useStore } from "../../../store/useStore";
 import { useScreenWakeLock } from "../../../hooks/useScreenWakeLock";
 import { useBackgroundKeepAlive } from "../../../hooks/useBackgroundKeepAlive";
+import { useWorkInProgress } from "../../../hooks/useWorkInProgress";
 import { useResumePlaybackOnVisible } from "../../../hooks/useResumePlaybackOnVisible";
 import {
   listCameras,
@@ -35,6 +36,7 @@ export const useSharingCamera = (getSender: () => SenderHandle | null) => {
 
   useScreenWakeLock(isCapturing);
   useBackgroundKeepAlive(isCapturing);
+  useWorkInProgress(isCapturing);
   useResumePlaybackOnVisible(videoRef);
 
   const showStream = useCallback((next: MediaStream) => {

@@ -3,12 +3,12 @@ export interface ValidationIssue {
   message: string;
 }
 
-const NAME_MAX_LENGTH = 120;
+export const MAX_NAME_LENGTH = 120;
 
 export const validateName = (value: string, label: string): string | null => {
   const trimmed = value.trim();
   if (!trimmed) return `Enter a ${label}.`;
-  if (trimmed.length > NAME_MAX_LENGTH)
-    return `A ${label} can be at most ${NAME_MAX_LENGTH} characters.`;
+  if (trimmed.length > MAX_NAME_LENGTH)
+    return `A ${label} can be at most ${MAX_NAME_LENGTH} characters.`;
   return null;
 };

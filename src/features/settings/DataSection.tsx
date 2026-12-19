@@ -11,6 +11,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { ImportMode } from "../../types";
 import { useStore } from "../../store/useStore";
+import { duringWork } from "../../lib/workInProgress";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/shared/InfoTip";
 import { SectionTitle } from "@/components/shared/Field";
@@ -66,8 +67,8 @@ export const DataSection = () => {
     if (busyWith) return;
     setBusyWith("export");
     setProgress(0);
-    const result = await exportData((fraction) =>
-      setProgress(Math.round(fraction * 100)),
+    const result = await duringWork(() =>
+      exportData((fraction) => setProgress(Math.round(fraction * 100))),
     );
     setProgress(100);
     await delay(EXPORT_SETTLE_MS);
@@ -84,8 +85,10 @@ export const DataSection = () => {
     setIsChoosingMode(false);
     setBusyWith("import");
     setProgress(0);
-    const result = await importData(file, mode, (fraction) =>
-      setProgress(Math.round(fraction * 100)),
+    const result = await duringWork(() =>
+      importData(file, mode, (fraction) =>
+        setProgress(Math.round(fraction * 100)),
+      ),
     );
     setProgress(100);
     await delay(IMPORT_SETTLE_MS);

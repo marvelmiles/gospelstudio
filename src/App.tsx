@@ -13,6 +13,8 @@ import { ResetOverlay } from "@/components/shared/ResetOverlay";
 import { LoadingArea } from "@/components/shared/LoadingArea";
 import { GuideModal } from "./features/onboarding/GuideModal";
 import { WhatsNewModal } from "./features/whatsNew/WhatsNewModal";
+import { UpdateNotice } from "./features/appUpdate/UpdateNotice";
+import { useAppWork } from "./features/appUpdate/useAppWork";
 import { Dashboard } from "./features/dashboard/Dashboard";
 import { ManuscriptLibrary } from "./features/manuscripts/ManuscriptLibrary";
 import { ManuscriptEditor } from "./features/manuscripts/ManuscriptEditor";
@@ -97,6 +99,7 @@ const App = () => {
   useRealtimeLifecycle();
   useActivityReporting();
   useBillingLifecycle();
+  useAppWork();
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
@@ -210,6 +213,7 @@ const App = () => {
       <ResetOverlay />
       <StorageGate />
       <Toaster position="bottom-center" duration={3400} />
+      <UpdateNotice />
     </div>
   );
 };

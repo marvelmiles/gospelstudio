@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "../../../store/useStore";
 import { useBackgroundKeepAlive } from "../../../hooks/useBackgroundKeepAlive";
+import { useWorkInProgress } from "../../../hooks/useWorkInProgress";
 import { useScreenWakeLock } from "../../../hooks/useScreenWakeLock";
 import { packBackupZip } from "../../../lib/backup";
 import { buildBackup, describeSelection } from "../../../lib/backupPayload";
@@ -106,6 +107,7 @@ export const useOutgoingShares = ({
 
   useScreenWakeLock(isBusy);
   useBackgroundKeepAlive(isBusy);
+  useWorkInProgress(isBusy);
 
   useEffect(
     () => () => {

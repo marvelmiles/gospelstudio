@@ -2,20 +2,11 @@ import { PictureInPicture2, SquarePen } from "lucide-react";
 import type { MenuItem } from "@/components/shared/menuItem";
 import type { Layer } from "../types/layer";
 import { isDeckLayer } from "./deckContent";
+import { hasContent } from "./layerContent";
 
-export const hasItemEditor = (layer: Layer): boolean => {
-  switch (layer.type) {
-    case "manuscript":
-      return Boolean(layer.manuscript || layer.manuscriptId);
-    case "bible":
-      return Boolean(layer.passage || layer.passageId);
-    case "image":
-    case "video":
-      return Boolean(layer.mediaId);
-    default:
-      return false;
-  }
-};
+export const hasItemEditor = (layer: Layer): boolean =>
+  (isDeckLayer(layer) || layer.type === "image" || layer.type === "video") &&
+  hasContent(layer);
 
 export const hasItemPip = (layer: Layer): boolean =>
   (isDeckLayer(layer) || layer.type === "video") && hasItemEditor(layer);

@@ -23,6 +23,7 @@ import {
   toggleLayerVisible,
 } from "../store/layerActions";
 import { useItemOpeners } from "../hooks/useItemOpeners";
+import { useContentChanger } from "../library/useContentChanger";
 import { NameDialog } from "../scenes/NameDialog";
 import { cloneMenuItems, deleteItemLabel } from "./cloneMenuItems";
 
@@ -37,18 +38,23 @@ export interface LayerMenu {
     all: Layer[],
     options?: LayerMenuOptions,
   ) => MenuItem[];
-  /** Render this once; it shows the rename dialog when Rename is picked. */
+  /** Render this once; it shows the dialogs that Rename and Change open. */
   dialogs: ReactNode;
 }
 
 /* One menu for an item in the scene, shared by the item list and a right-click on the preview. */
 export const useLayerMenu = (): LayerMenu => {
   const openers = useItemOpeners();
+  const contentChanger = useContentChanger();
+  const changeContentItems = contentChanger.menuItems;
   const [renaming, setRenaming] = useState<Layer | null>(null);
 
   const menuItems = useCallback(
     (layer: Layer, all: Layer[], options: LayerMenuOptions = {}) => {
-      const itemActions = itemMenuItems(layer, openers);
+      const itemActions = [
+        ...changeContentItems([layer]),
+        ...itemMenuItems(layer, openers),
+      ];
       const items: MenuItem[] = [
         ...itemActions,
         ...(itemActions.length > 0 ? [{ divider: true }] : []),
@@ -113,18 +119,23 @@ export const useLayerMenu = (): LayerMenu => {
       );
       return items;
     },
-    [openers],
+    [openers, changeContentItems],
   );
 
-  const dialogs = renaming ? (
-    <NameDialog
-      title="Rename"
-      label="Name"
-      initialName={renaming.name}
-      onSave={(name) => renameLayer(renaming.id, name)}
-      onClose={() => setRenaming(null)}
-    />
-  ) : null;
+  const dialogs = (
+    <>
+      {contentChanger.dialog}
+      {renaming && (
+        <NameDialog
+          title="Rename"
+          label="Name"
+          initialName={renaming.name}
+          onSave={(name) => renameLayer(renaming.id, name)}
+          onClose={() => setRenaming(null)}
+        />
+      )}
+    </>
+  );
 
   return { menuItems, dialogs };
 };

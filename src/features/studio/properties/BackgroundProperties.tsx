@@ -2,13 +2,11 @@ import { useState } from "react";
 import { Wallpaper } from "lucide-react";
 import { useStore } from "../../../store/useStore";
 import type { BackgroundLayer } from "../types/layer";
-import { LibraryPicker } from "../library/LibraryPicker";
+import { LayerContentPicker } from "../library/LayerContentPicker";
 import { ContentPickerRow } from "./ContentPickerRow";
 import { PropertySection } from "./fields";
-import { useLayerEditor } from "./useLayerEditor";
 
 export const BackgroundProperties = ({ layer }: { layer: BackgroundLayer }) => {
-  const edit = useLayerEditor(layer);
   const background = useStore((state) =>
     state.backgrounds.find((entry) => entry.id === layer.backgroundId),
   );
@@ -26,12 +24,8 @@ export const BackgroundProperties = ({ layer }: { layer: BackgroundLayer }) => {
         actionLabel={background ? "Change" : "Choose background"}
         onPick={() => setIsPicking(true)}
       />
-      <LibraryPicker
-        kind={isPicking ? "background" : null}
-        onPick={(choice) => {
-          edit({ backgroundId: choice.id, name: choice.name });
-          setIsPicking(false);
-        }}
+      <LayerContentPicker
+        layer={isPicking ? layer : null}
         onClose={() => setIsPicking(false)}
       />
     </PropertySection>

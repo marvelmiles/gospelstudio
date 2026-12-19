@@ -25,6 +25,7 @@ import {
 import { backupSourceOf } from "../../store/backupSource";
 import { WARN_MSG } from "../../store/helpers";
 import { useStore } from "../../store/useStore";
+import { duringWork } from "../../lib/workInProgress";
 import {
   allProductions,
   loadProductions,
@@ -386,12 +387,14 @@ export const restoreOfflineSave = async (saveId: string): Promise<boolean> => {
       undefined,
       readOfflineFile,
     );
-    const result = await useStore
-      .getState()
-      .importData(
-        new File([zip], `${saveId}.zip`, { type: "application/zip" }),
-        "merge-imported",
-      );
+    const result = await duringWork(() =>
+      useStore
+        .getState()
+        .importData(
+          new File([zip], `${saveId}.zip`, { type: "application/zip" }),
+          "merge-imported",
+        ),
+    );
     if (result.ok) toast.success(`Restored "${record.title}".`);
     else toast.error(`"${record.title}" couldn't be restored.`);
     return result.ok;

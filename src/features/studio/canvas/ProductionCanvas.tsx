@@ -11,6 +11,7 @@ import {
 } from "../store/editorStore";
 import { duplicateScene } from "../store/sceneActions";
 import { useLayerMenu } from "../layers/useLayerMenu";
+import { useContentChanger } from "../library/useContentChanger";
 import { saveOfflineMenuItem } from "../../offline/offlineMenuItem";
 import { saveSceneForOffline } from "../../offline/saveForOffline";
 import { usePreviewScene, useProductionStore } from "../store/productionStore";
@@ -41,6 +42,7 @@ export const ProductionCanvas = () => {
     [],
   );
 
+  const contentChanger = useContentChanger();
   const layerMenu = useLayerMenu();
   const buildLayerMenu = layerMenu.menuItems;
   const layerMenuItems = useCallback(
@@ -51,7 +53,10 @@ export const ProductionCanvas = () => {
 
   if (!scene) return null;
   const sceneId = scene.id;
+  const changeContentItems = contentChanger.menuItems(scene.layers);
   const sceneMenuItems = (): MenuItem[] => [
+    ...changeContentItems,
+    ...(changeContentItems.length > 0 ? [{ divider: true }] : []),
     {
       label: "Add to this scene",
       icon: Plus,
@@ -113,6 +118,7 @@ export const ProductionCanvas = () => {
         <AlignmentGuides />
       </ScaledStage>
       {layerMenu.dialogs}
+      {contentChanger.dialog}
     </RenderSurfaceContext.Provider>
   );
 };

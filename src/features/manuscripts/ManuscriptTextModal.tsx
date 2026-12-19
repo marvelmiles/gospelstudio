@@ -7,7 +7,9 @@ import { resolveStyle } from "../../lib/resolve";
 import { slideRowCapacity, slideTextMetrics } from "../../lib/slideLayout";
 import {
   DEFAULT_MANUSCRIPT_FORMAT,
+  LINES_PER_SLIDE,
   MANUSCRIPT_FORMAT_OPTIONS,
+  clampLinesPerSlide,
 } from "../../lib/manuscript/format";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/IconButton";
@@ -17,16 +19,6 @@ import { OptionSelect } from "@/components/shared/OptionSelect";
 import { Modal } from "@/components/shared/Modal";
 import { ManuscriptFormatGuideModal } from "./ManuscriptFormatGuideModal";
 import { Textarea } from "@/components/ui/textarea";
-
-const LINE_RANGE: Record<ManuscriptFormat, { min: number; max: number }> = {
-  song: { min: 2, max: 10 },
-  sermon: { min: 4, max: 16 },
-};
-
-const clampLines = (value: number, format: ManuscriptFormat): number => {
-  const { min, max } = LINE_RANGE[format];
-  return Math.min(max, Math.max(min, value));
-};
 
 interface ManuscriptTextModalProps {
   open: boolean;
@@ -68,12 +60,14 @@ export const ManuscriptTextModal = ({
     const openedFormat = opened.format ?? DEFAULT_MANUSCRIPT_FORMAT;
     setBody(opened.body);
     setFormat(openedFormat);
-    setMaxLines(clampLines(opened.maxLines || fittedLines, openedFormat));
+    setMaxLines(
+      clampLinesPerSlide(opened.maxLines || fittedLines, openedFormat),
+    );
   });
 
   const changeFormat = (next: ManuscriptFormat) => {
     setFormat(next);
-    setMaxLines((lines) => clampLines(lines, next));
+    setMaxLines((lines) => clampLinesPerSlide(lines, next));
   };
 
   const regenerate = () => {
@@ -139,8 +133,8 @@ export const ManuscriptTextModal = ({
           <RangeSlider
             aria-label={isSermon ? "Lines per slide" : "Max lines per slide"}
             value={maxLines}
-            min={LINE_RANGE[format].min}
-            max={LINE_RANGE[format].max}
+            min={LINES_PER_SLIDE[format].min}
+            max={LINES_PER_SLIDE[format].max}
             onValueChange={(next) => setMaxLines(next)}
           />
         </Field>

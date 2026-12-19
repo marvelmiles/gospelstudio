@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useBlocker } from "react-router-dom";
 import type { BlockerFunction } from "react-router-dom";
+import { useWorkInProgress } from "./useWorkInProgress";
 
 export const UNSAVED_CHANGES_MESSAGE =
   "You have unsaved changes. If you leave this page they will be lost.";
@@ -18,6 +19,7 @@ export const useUnsavedChanges = (dirty: boolean): UnsavedChangesGuard => {
     [dirty],
   );
   const blocker = useBlocker(shouldBlock);
+  useWorkInProgress(dirty);
 
   useEffect(() => {
     if (!dirty && blocker.state === "blocked") blocker.proceed();

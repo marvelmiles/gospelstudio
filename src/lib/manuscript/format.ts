@@ -13,6 +13,22 @@ export const MANUSCRIPT_FORMAT_OPTIONS: {
   { value: "sermon", label: "Sermon (paragraph blocks)" },
 ];
 
+export const LINES_PER_SLIDE: Record<
+  ManuscriptFormat,
+  { min: number; max: number }
+> = {
+  song: { min: 2, max: 10 },
+  sermon: { min: 4, max: 16 },
+};
+
+export const clampLinesPerSlide = (
+  lines: number,
+  format: ManuscriptFormat,
+): number => {
+  const { min, max } = LINES_PER_SLIDE[format];
+  return Math.min(max, Math.max(min, lines));
+};
+
 export const defaultFormatForCollection = (
   collection?: string,
 ): ManuscriptFormat =>

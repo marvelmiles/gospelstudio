@@ -41,6 +41,7 @@ import {
   showSceneInPreview,
 } from "../store/sceneActions";
 import { usePreviewTab } from "../hooks/usePreviewTab";
+import { useContentChanger } from "../library/useContentChanger";
 import { LayoutDiagram } from "./LayoutDiagram";
 import { NameDialog } from "./NameDialog";
 import { TemplateGallery, type GalleryTarget } from "./TemplateGallery";
@@ -67,6 +68,8 @@ export const SceneStrip = ({ className }: { className?: string }) => {
   );
   const pushToast = useStore((state) => state.pushToast);
   const openPreviewTab = usePreviewTab();
+  const contentChanger = useContentChanger();
+  const changeContentItems = contentChanger.menuItems;
   const [dialog, setDialog] = useState<SceneDialog | null>(null);
   const [gallery, setGallery] = useState<GalleryTarget | null>(null);
   const sensors = useSensors(
@@ -93,6 +96,7 @@ export const SceneStrip = ({ className }: { className?: string }) => {
           openPreviewTab();
         },
       },
+      ...changeContentItems(scene.layers, () => showSceneInPreview(scene.id)),
       {
         label: "Rename",
         icon: Pencil,
@@ -129,7 +133,7 @@ export const SceneStrip = ({ className }: { className?: string }) => {
         onClick: () => setDialog({ kind: "delete", scene }),
       },
     ],
-    [openPreviewTab, productionId],
+    [openPreviewTab, productionId, changeContentItems],
   );
 
   return (
@@ -171,6 +175,7 @@ export const SceneStrip = ({ className }: { className?: string }) => {
         </DndContext>
       </div>
 
+      {contentChanger.dialog}
       <TemplateGallery target={gallery} onClose={() => setGallery(null)} />
 
       {dialog?.kind === "rename" && (
