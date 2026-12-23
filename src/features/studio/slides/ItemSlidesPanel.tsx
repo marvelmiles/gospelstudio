@@ -10,9 +10,7 @@ import type { DeckLayer } from "../types/layer";
 import { LAYER_ICONS } from "../lib/layerCatalog";
 import { slideShortcuts } from "../lib/slideJumps";
 import { clampIndex } from "../lib/slidePosition";
-import { isDeckLayer } from "../lib/deckContent";
 import { useDeckLook } from "../hooks/useContentLook";
-import { useProgram } from "../store/productionStore";
 import { useItemOpeners } from "../hooks/useItemOpeners";
 import { showSidebarView } from "../store/editorStore";
 import { showDeckPage } from "../follow/followActions";
@@ -24,14 +22,11 @@ import { slideBadges } from "./slideBadges";
 export const ItemSlidesPanel = ({ layer }: { layer: DeckLayer }) => {
   const { doc, theme } = useDeckLook(layer);
   const { openEditor } = useItemOpeners();
-  const { isInStep } = useFollowSync(layer);
-  const liveLayer = useProgram()?.layers.find((entry) => entry.id === layer.id);
+  const { isInStep, liveSlideIndex } = useFollowSync(layer);
   const slides = doc?.slides ?? [];
   const current = clampIndex(layer.slideIndex, slides.length);
   const liveSlide =
-    isInStep && liveLayer && isDeckLayer(liveLayer)
-      ? clampIndex(liveLayer.slideIndex, slides.length)
-      : null;
+    liveSlideIndex === null ? null : clampIndex(liveSlideIndex, slides.length);
 
   return (
     <SidebarPane

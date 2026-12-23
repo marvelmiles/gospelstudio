@@ -67,7 +67,7 @@ export const DataSection = () => {
     if (busyWith) return;
     setBusyWith("export");
     setProgress(0);
-    const result = await duringWork(() =>
+    const result = await duringWork("a backup export", () =>
       exportData((fraction) => setProgress(Math.round(fraction * 100))),
     );
     setProgress(100);
@@ -85,7 +85,7 @@ export const DataSection = () => {
     setIsChoosingMode(false);
     setBusyWith("import");
     setProgress(0);
-    const result = await duringWork(() =>
+    const result = await duringWork("a backup import", () =>
       importData(file, mode, (fraction) =>
         setProgress(Math.round(fraction * 100)),
       ),

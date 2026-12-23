@@ -1,14 +1,20 @@
 import { useEffect, useState, type RefObject } from "react";
 
-export const usePortraitVideo = (
+/* The width over the height of the camera picture, or null until the first frame arrives. It changes when the phone turns. */
+export const useVideoAspect = (
   videoRef: RefObject<HTMLVideoElement | null>,
-): boolean => {
-  const [isPortrait, setIsPortrait] = useState(false);
+): number | null => {
+  const [aspect, setAspect] = useState<number | null>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const measure = () => setIsPortrait(video.videoHeight > video.videoWidth);
+    const measure = () =>
+      setAspect(
+        video.videoWidth > 0 && video.videoHeight > 0
+          ? video.videoWidth / video.videoHeight
+          : null,
+      );
     measure();
     video.addEventListener("resize", measure);
     video.addEventListener("loadedmetadata", measure);
@@ -18,5 +24,5 @@ export const usePortraitVideo = (
     };
   }, [videoRef]);
 
-  return isPortrait;
+  return aspect;
 };

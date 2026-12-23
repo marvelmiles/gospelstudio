@@ -2,6 +2,9 @@ import type { DeckLayer, Layer } from "../../types/layer";
 import { isDeckLayer } from "../../lib/deckContent";
 import { linkGroupOf } from "../../lib/linkedItems";
 
+/* Marks the target menu, so the search bar knows focus moving into it has not left the search. */
+export const FOLLOW_TARGET_MENU_ATTRIBUTE = "data-follow-target-menu";
+
 export interface FollowTarget {
   layer: DeckLayer;
   label: string;

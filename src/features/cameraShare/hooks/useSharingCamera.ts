@@ -36,7 +36,7 @@ export const useSharingCamera = (getSender: () => SenderHandle | null) => {
 
   useScreenWakeLock(isCapturing);
   useBackgroundKeepAlive(isCapturing);
-  useWorkInProgress(isCapturing);
+  useWorkInProgress(isCapturing, "sharing this camera");
   useResumePlaybackOnVisible(videoRef);
 
   const showStream = useCallback((next: MediaStream) => {

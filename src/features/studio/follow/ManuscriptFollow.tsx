@@ -6,7 +6,7 @@ import { useContentPages } from "../hooks/useContentPages";
 import { libraryManuscriptOf, manuscriptPatch } from "../lib/deckContent";
 import { clampIndex } from "../lib/slidePosition";
 import type { ManuscriptLayer } from "../types/layer";
-import { showDeckPage } from "./followActions";
+import { prepareDeckPage, showDeckPage } from "./followActions";
 import { FollowFrame, type FollowBarProps } from "./FollowFrame";
 import { useFollowStore } from "./followStore";
 import type { DeckPatch } from "./lib/deckSync";
@@ -154,10 +154,11 @@ export const ManuscriptFollow = ({
         <SlidesTray
           doc={doc}
           slideIndex={currentSlide}
+          liveSlideIndex={sync.liveSlideIndex}
           isLive={sync.isInStep}
           onStep={step}
           onShowSlide={(slideIndex) =>
-            showDeckPage(layer, { slideIndex, part: 0 }, sync.isInStep)
+            prepareDeckPage(layer, { slideIndex, part: 0 })
           }
         />
       )}

@@ -387,7 +387,7 @@ export const restoreOfflineSave = async (saveId: string): Promise<boolean> => {
       undefined,
       readOfflineFile,
     );
-    const result = await duringWork(() =>
+    const result = await duringWork("bringing back an offline copy", () =>
       useStore
         .getState()
         .importData(

@@ -62,7 +62,7 @@ describe("pageTextFor", () => {
 
   it("escapes text so it cannot break the page", () => {
     expect(pageTextFor("help")).not.toMatch(
-      /<(?!\/?(div|header|main|footer|nav|section|h[1-4]|p|ul|li|a)\b)/,
+      /<(?!\/?(div|header|main|footer|nav|section|h[1-4]|p|ul|li|a|img|span)\b)/,
     );
   });
 });

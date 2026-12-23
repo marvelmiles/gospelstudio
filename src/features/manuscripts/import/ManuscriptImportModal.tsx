@@ -43,7 +43,7 @@ export const ManuscriptImportModal = ({
   );
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const isStopped = useRef(false);
-  useWorkInProgress(true);
+  useWorkInProgress(true, "a manuscript import");
 
   const isSaving = progress !== null;
   const doneReading = items.filter(

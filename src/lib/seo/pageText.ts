@@ -54,13 +54,14 @@ const bodyOf = (page: PageName): string => {
 
 /*
  * Readable text built into each page's HTML for search engines and link previews that do not run
- * JavaScript. The app replaces it as soon as it starts, and projector windows never show it.
+ * JavaScript. While the app downloads, people see only the app icon over it (the splash in
+ * index.html), and the app replaces both as soon as it starts. Projector windows show neither.
  */
 export const pageTextFor = (page: PageName): string => {
   const meta = PAGE_META[page];
   return [
     `<div id="page-text">`,
-    `<header><a href="/">${escapeHtml(APP_NAME)}</a></header>`,
+    `<header><a href="/"><img src="/favicon.svg" alt="" width="28" height="28">${escapeHtml(APP_NAME)}</a></header>`,
     `<main><h1>${escapeHtml(meta.heading)}</h1><p>${escapeHtml(meta.description)}</p>`,
     bodyOf(page),
     `<nav aria-label="Pages"><h2>Explore ${escapeHtml(APP_NAME)}</h2>${pageLinks()}</nav></main>`,

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { Button } from "@/components/ui/button";
+import { ActionContextMenu } from "@/components/shared/ContextMenu";
 import { IconButton } from "@/components/shared/IconButton";
 import { InfoTip } from "@/components/shared/InfoTip";
 import { MiniButton } from "@/components/shared/MiniButton";
@@ -151,77 +152,83 @@ const LayerRow = memo(({ layer, isSelected, menuItems }: LayerRowProps) => {
   const Icon = LAYER_ICONS[layer.type];
 
   return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        "flex items-center gap-1 rounded-[10px] border py-1 pr-1 pl-0.5",
-        isSelected
-          ? "border-primary bg-foreground/8"
-          : "border-transparent bg-background hover:border-border",
-        isDragging && "relative z-10 opacity-70 shadow-overlay",
-        !layer.visible && "opacity-60",
-      )}
-    >
-      <span
-        {...attributes}
-        {...listeners}
-        title="Drag to change the order"
-        className="flex h-7 w-5 shrink-0 cursor-grab touch-none items-center justify-center text-subtle-foreground"
+    <ActionContextMenu items={() => menuItems}>
+      <li
+        ref={setNodeRef}
+        style={{ transform: CSS.Transform.toString(transform), transition }}
+        className={cn(
+          "flex items-center gap-1 rounded-[10px] border py-1 pr-1 pl-0.5",
+          isSelected
+            ? "border-primary bg-foreground/8"
+            : "border-transparent bg-background hover:border-border",
+          isDragging && "relative z-10 opacity-70 shadow-overlay",
+          !layer.visible && "opacity-60",
+        )}
       >
-        <GripVertical size={14} />
-      </span>
-      <button
-        type="button"
-        onClick={() => selectLayer(layer.id)}
-        aria-pressed={isSelected}
-        className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
-      >
-        <Icon
-          size={15}
-          className={cn(
-            "shrink-0",
-            isSelected ? "text-primary" : "text-muted-foreground",
-          )}
-        />
-        <span className="min-w-0">
-          <span className="flex items-center gap-1 text-[12.5px] font-semibold text-foreground">
-            <span className="truncate">{layer.name}</span>
-            {layer.linkId && (
-              <span
-                title="Clone: changes to one change the others"
-                className="shrink-0 text-primary"
-              >
-                <Link2 size={12} aria-hidden />
-                <span className="sr-only">Clone</span>
+        <span
+          {...attributes}
+          {...listeners}
+          title="Drag to change the order"
+          className="flex h-7 w-5 shrink-0 cursor-grab touch-none items-center justify-center text-subtle-foreground"
+        >
+          <GripVertical size={14} />
+        </span>
+        <button
+          type="button"
+          onClick={() => selectLayer(layer.id)}
+          aria-pressed={isSelected}
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
+          <Icon
+            size={15}
+            className={cn(
+              "shrink-0",
+              isSelected ? "text-primary" : "text-muted-foreground",
+            )}
+          />
+          <span className="min-w-0">
+            <span className="flex items-center gap-1 text-[12.5px] font-semibold text-foreground">
+              <span className="truncate">{layer.name}</span>
+              {layer.linkId && (
+                <span
+                  title="Clone: changes to one change the others"
+                  className="shrink-0 text-primary"
+                >
+                  <Link2 size={12} aria-hidden />
+                  <span className="sr-only">Clone</span>
+                </span>
+              )}
+            </span>
+            {layer.name !== LAYER_NAMES[layer.type] && (
+              <span className="block truncate text-[10.5px] text-subtle-foreground">
+                {LAYER_NAMES[layer.type]}
               </span>
             )}
           </span>
-          {layer.name !== LAYER_NAMES[layer.type] && (
-            <span className="block truncate text-[10.5px] text-subtle-foreground">
-              {LAYER_NAMES[layer.type]}
-            </span>
-          )}
-        </span>
-      </button>
-      <MiniButton
-        icon={layer.visible ? Eye : EyeOff}
-        title={layer.visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
-        active={!layer.visible}
-        onClick={() => toggleLayerVisible(layer)}
-      />
-      <MiniButton
-        icon={layer.locked ? Lock : LockOpen}
-        title={
-          layer.locked
-            ? `Unlock ${layer.name} so it can be moved`
-            : `Lock ${layer.name} in place`
-        }
-        active={layer.locked}
-        onClick={() => toggleLayerLocked(layer)}
-      />
-      <MoreMenu items={menuItems} size="sm" title={`More for ${layer.name}`} />
-    </li>
+        </button>
+        <MiniButton
+          icon={layer.visible ? Eye : EyeOff}
+          title={layer.visible ? `Hide ${layer.name}` : `Show ${layer.name}`}
+          active={!layer.visible}
+          onClick={() => toggleLayerVisible(layer)}
+        />
+        <MiniButton
+          icon={layer.locked ? Lock : LockOpen}
+          title={
+            layer.locked
+              ? `Unlock ${layer.name} so it can be moved`
+              : `Lock ${layer.name} in place`
+          }
+          active={layer.locked}
+          onClick={() => toggleLayerLocked(layer)}
+        />
+        <MoreMenu
+          items={menuItems}
+          size="sm"
+          title={`More for ${layer.name}`}
+        />
+      </li>
+    </ActionContextMenu>
   );
 });
 

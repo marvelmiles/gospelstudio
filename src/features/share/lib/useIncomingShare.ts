@@ -69,7 +69,7 @@ export const useIncomingShare = (
   const isWorking = incoming !== null && incoming.stage !== "asking";
   useScreenWakeLock(isWorking);
   useBackgroundKeepAlive(isWorking);
-  useWorkInProgress(isWorking);
+  useWorkInProgress(isWorking, "receiving a share");
 
   const patch = useCallback((changes: Partial<IncomingShare>) => {
     setIncoming((current) => (current ? { ...current, ...changes } : current));

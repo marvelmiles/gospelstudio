@@ -7,6 +7,8 @@ export interface AutoHideChromeOptions {
   enabled?: boolean;
   delayMs?: number;
   surfaceRef?: RefObject<HTMLElement | null>;
+  /** Off when only a tap or click should bring the controls back, not a passing pointer. */
+  wakeOnMove?: boolean;
 }
 
 export interface AutoHideChrome {
@@ -19,6 +21,7 @@ export const useAutoHideChrome = ({
   enabled = true,
   delayMs = DEFAULT_DELAY_MS,
   surfaceRef,
+  wakeOnMove = true,
 }: AutoHideChromeOptions = {}): AutoHideChrome => {
   const [awake, setAwake] = useState(true);
   const timer = useRef<number | undefined>(undefined);
@@ -57,6 +60,8 @@ export const useAutoHideChrome = ({
 
   useEffect(() => {
     if (!enabled) return;
+    scheduleHide();
+    if (!wakeOnMove) return () => window.clearTimeout(timer.current);
     const surface: HTMLElement | Window = surfaceRef?.current ?? window;
     const onMove = () => wake();
     const onLeave = () => {
@@ -65,13 +70,12 @@ export const useAutoHideChrome = ({
     };
     surface.addEventListener("pointermove", onMove);
     if (surfaceRef) surface.addEventListener("pointerleave", onLeave);
-    scheduleHide();
     return () => {
       surface.removeEventListener("pointermove", onMove);
       if (surfaceRef) surface.removeEventListener("pointerleave", onLeave);
       window.clearTimeout(timer.current);
     };
-  }, [enabled, surfaceRef, wake, scheduleHide]);
+  }, [enabled, surfaceRef, wakeOnMove, wake, scheduleHide]);
 
   return { visible: !enabled || awake, wake, onHoverChange };
 };

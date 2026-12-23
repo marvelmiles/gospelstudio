@@ -55,8 +55,7 @@ export const ProductionCanvas = () => {
   const openers = useItemOpeners();
   const buildLayerMenu = layerMenu.menuItems;
   const layerMenuItems = useCallback(
-    (layer: Layer): MenuItem[] =>
-      buildLayerMenu(layer, layersRef.current, { onCanvas: true }),
+    (layer: Layer): MenuItem[] => buildLayerMenu(layer, layersRef.current),
     [buildLayerMenu],
   );
 

@@ -4,8 +4,10 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Eye,
   EyeOff,
   Lock,
+  LockOpen,
   Pencil,
   SendToBack,
   Trash2,
@@ -27,22 +29,13 @@ import { useContentChanger } from "../library/useContentChanger";
 import { NameDialog } from "../scenes/NameDialog";
 import { cloneMenuItems, deleteItemLabel } from "./cloneMenuItems";
 
-interface LayerMenuOptions {
-  /** The preview canvas has no eye or lock buttons, so its menu offers them. */
-  onCanvas?: boolean;
-}
-
 export interface LayerMenu {
-  menuItems: (
-    layer: Layer,
-    all: Layer[],
-    options?: LayerMenuOptions,
-  ) => MenuItem[];
+  menuItems: (layer: Layer, all: Layer[]) => MenuItem[];
   /** Render this once; it shows the dialogs that Rename and Change open. */
   dialogs: ReactNode;
 }
 
-/* One menu for an item in the scene, shared by the item list and a right-click on the preview. */
+/* The one menu for an item in the scene: its row and details in the sidebar, and a right-click on the row or the preview, all offer the same list. */
 export const useLayerMenu = (): LayerMenu => {
   const openers = useItemOpeners();
   const contentChanger = useContentChanger();
@@ -50,40 +43,36 @@ export const useLayerMenu = (): LayerMenu => {
   const [renaming, setRenaming] = useState<Layer | null>(null);
 
   const menuItems = useCallback(
-    (layer: Layer, all: Layer[], options: LayerMenuOptions = {}) => {
+    (layer: Layer, all: Layer[]): MenuItem[] => {
       const itemActions = [
         ...changeContentItems([layer]),
         ...itemMenuItems(layer, openers),
       ];
-      const items: MenuItem[] = [
+      return [
         ...itemActions,
         ...(itemActions.length > 0 ? [{ divider: true }] : []),
         { label: "Rename", icon: Pencil, onClick: () => setRenaming(layer) },
         {
           label: "Duplicate",
           icon: Copy,
-          title: "A separate copy you can change on its own",
+          title: "A separate copy you can change on its own (Ctrl+D)",
           onClick: () => duplicateLayer(layer.id),
         },
         ...cloneMenuItems(layer),
-      ];
-      if (options.onCanvas)
-        items.push(
-          { divider: true },
-          {
-            label: "Hide",
-            icon: EyeOff,
-            title: "Show it again from the list of items in this scene",
-            onClick: () => toggleLayerVisible(layer),
-          },
-          {
-            label: "Lock in place",
-            icon: Lock,
-            title: "Unlock it from the list of items in this scene",
-            onClick: () => toggleLayerLocked(layer),
-          },
-        );
-      items.push(
+        { divider: true },
+        {
+          label: layer.visible ? "Hide" : "Show",
+          icon: layer.visible ? EyeOff : Eye,
+          title: layer.visible
+            ? "Show it again from the list of items in this scene"
+            : undefined,
+          onClick: () => toggleLayerVisible(layer),
+        },
+        {
+          label: layer.locked ? "Unlock" : "Lock in place",
+          icon: layer.locked ? LockOpen : Lock,
+          onClick: () => toggleLayerLocked(layer),
+        },
         { divider: true },
         {
           label: "Bring to front",
@@ -113,11 +102,11 @@ export const useLayerMenu = (): LayerMenu => {
         {
           label: deleteItemLabel(layer),
           icon: Trash2,
+          title: "Delete key",
           danger: true,
           onClick: () => deleteLayer(layer.id),
         },
-      );
-      return items;
+      ];
     },
     [openers, changeContentItems],
   );

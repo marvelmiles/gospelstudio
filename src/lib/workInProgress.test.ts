@@ -4,6 +4,7 @@ import {
   duringWork,
   holdWork,
   isWorkInProgressAnywhere,
+  workInProgressAnywhere,
   whenWorkIsDone,
 } from "./workInProgress";
 
@@ -37,8 +38,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("work in progress", () => {
   it("lasts until everything that was started is over", async () => {
-    const releaseUpload = holdWork();
-    const releaseRecording = holdWork();
+    const releaseUpload = holdWork("an upload");
+    const releaseRecording = holdWork("a recording");
     releaseUpload();
     releaseUpload();
     expect(await isWorkInProgressAnywhere()).toBe(true);
@@ -57,8 +58,8 @@ describe("work in progress", () => {
 
   it("waits for the last piece of work in this tab", async () => {
     const onDone = vi.fn();
-    const releaseUpload = holdWork();
-    const releaseRecording = holdWork();
+    const releaseUpload = holdWork("an upload");
+    const releaseRecording = holdWork("a recording");
     const waiting = whenWorkIsDone().then(onDone);
     releaseUpload();
     await Promise.resolve();
@@ -71,7 +72,7 @@ describe("work in progress", () => {
 
   it("ends when a task fails", async () => {
     await expect(
-      duringWork(async () => {
+      duringWork("a backup import", async () => {
         expect(await isWorkInProgressAnywhere()).toBe(true);
         throw new Error("failed");
       }),
@@ -82,9 +83,23 @@ describe("work in progress", () => {
 
   it("still knows about its own tab when the browser has no locks", async () => {
     vi.stubGlobal("navigator", {});
-    const release = holdWork();
+    const release = holdWork("an upload");
     expect(await isWorkInProgressAnywhere()).toBe(true);
     release();
     expect(await isWorkInProgressAnywhere()).toBe(false);
+  });
+  it("names the work in this tab and the others, once each", async () => {
+    const releaseRecording = holdWork("a recording");
+    const releaseUnsaved = holdWork("unsaved changes");
+    locks.held.push({ name: `${WORK_LOCK}|the big screen window` });
+    locks.held.push({ name: WORK_LOCK });
+    expect(await workInProgressAnywhere()).toEqual([
+      "a recording",
+      "unsaved changes",
+      "the big screen window",
+      "work in another tab",
+    ]);
+    releaseRecording();
+    releaseUnsaved();
   });
 });

@@ -1,16 +1,3 @@
-const SIDEWAYS_TILT = 60;
-const UPRIGHT_LEAN = 35;
-
-/* A phone stood on its long edge reports about 90 degrees of side tilt and little forward lean; one lying flat reports neither. */
-export const isHeldSideways = (
-  beta: number | null,
-  gamma: number | null,
-): boolean =>
-  beta !== null &&
-  gamma !== null &&
-  Math.abs(gamma) > SIDEWAYS_TILT &&
-  Math.abs(beta) < UPRIGHT_LEAN;
-
 interface LockableOrientation {
   lock?: (orientation: "landscape") => Promise<void>;
   unlock?: () => void;

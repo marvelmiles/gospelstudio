@@ -63,6 +63,10 @@
         document.documentElement.classList.add("projection-window");
     </script>
     <style>
+      body:has(#page-text) {
+        margin: 0;
+        background: #161719;
+      }
       #page-text {
         max-width: 760px;
         margin: 0 auto;
@@ -97,17 +101,54 @@
         color: #8ab4ff;
       }
       #page-text header a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
         color: #f4f4f5;
         font-weight: 600;
         text-decoration: none;
       }
+      #app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-items: center;
+        background: #161719;
+      }
+      .app-splash-blades {
+        transform-box: view-box;
+        transform-origin: center;
+        animation: app-splash-turn 1.2s linear infinite;
+      }
+      @keyframes app-splash-turn {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .app-splash-blades {
+          animation-duration: 4s;
+        }
+      }
+      .projection-window #app-splash,
       .projection-window #page-text {
         display: none;
       }
     </style>
+    <noscript>
+      <style>
+        #app-splash {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div id="root">{{PAGE_TEXT}}</div>
+    <div id="root">
+      <div id="app-splash" aria-hidden="true">{{APP_SPLASH_ICON}}</div>
+      {{PAGE_TEXT}}
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

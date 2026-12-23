@@ -1,29 +1,9 @@
-import { useState } from "react";
-import {
-  Copy,
-  Eye,
-  EyeOff,
-  Lock,
-  LockOpen,
-  Pencil,
-  Trash2,
-} from "lucide-react";
 import { MoreMenu } from "@/components/shared/MoreMenu";
-import type { MenuItem } from "@/components/shared/menuItem";
 import type { Layer } from "../types/layer";
 import { LAYER_ICONS } from "../lib/layerCatalog";
-import { itemMenuItems } from "../lib/itemEditing";
-import { useItemOpeners } from "../hooks/useItemOpeners";
 import { selectLayer } from "../store/editorStore";
-import {
-  deleteLayer,
-  duplicateLayer,
-  renameLayer,
-  toggleLayerLocked,
-  toggleLayerVisible,
-} from "../store/layerActions";
-import { NameDialog } from "../scenes/NameDialog";
-import { cloneMenuItems, deleteItemLabel } from "../layers/cloneMenuItems";
+import { useShownScene } from "../follow/followStore";
+import { useLayerMenu } from "../layers/useLayerMenu";
 import { CloneNote } from "./CloneNote";
 import { SidebarPane } from "../sidebar/SidebarPane";
 import { AnnouncementProperties } from "./AnnouncementProperties";
@@ -43,40 +23,8 @@ import { VideoProperties } from "./VideoProperties";
 
 export const LayerProperties = ({ layer }: { layer: Layer }) => {
   const edit = useLayerEditor(layer);
-  const openers = useItemOpeners();
-  const [isRenaming, setIsRenaming] = useState(false);
-  const itemActions = itemMenuItems(layer, openers);
-
-  const menuItems: MenuItem[] = [
-    ...itemActions,
-    ...(itemActions.length > 0 ? [{ divider: true }] : []),
-    { label: "Rename", icon: Pencil, onClick: () => setIsRenaming(true) },
-    {
-      label: layer.visible ? "Hide" : "Show",
-      icon: layer.visible ? EyeOff : Eye,
-      onClick: () => toggleLayerVisible(layer),
-    },
-    {
-      label: layer.locked ? "Unlock" : "Lock in place",
-      icon: layer.locked ? LockOpen : Lock,
-      onClick: () => toggleLayerLocked(layer),
-    },
-    {
-      label: "Duplicate",
-      icon: Copy,
-      title: "A separate copy you can change on its own (Ctrl+D)",
-      onClick: () => duplicateLayer(layer.id),
-    },
-    ...cloneMenuItems(layer),
-    { divider: true },
-    {
-      label: deleteItemLabel(layer),
-      icon: Trash2,
-      title: "Delete key",
-      danger: true,
-      onClick: () => deleteLayer(layer.id),
-    },
-  ];
+  const layerMenu = useLayerMenu();
+  const layers = useShownScene()?.layers ?? [layer];
 
   return (
     <SidebarPane
@@ -85,7 +33,7 @@ export const LayerProperties = ({ layer }: { layer: Layer }) => {
       onBack={() => selectLayer(null)}
       actions={
         <MoreMenu
-          items={menuItems}
+          items={layerMenu.menuItems(layer, layers)}
           size="sm"
           title={`More for ${layer.name}`}
         />
@@ -95,16 +43,7 @@ export const LayerProperties = ({ layer }: { layer: Layer }) => {
       {layer.linkId && <CloneNote />}
       <ContentProperties layer={layer} />
       <ArrangeProperties layer={layer} edit={edit} />
-
-      {isRenaming && (
-        <NameDialog
-          title="Rename"
-          label="Name"
-          initialName={layer.name}
-          onSave={(name) => renameLayer(layer.id, name)}
-          onClose={() => setIsRenaming(false)}
-        />
-      )}
+      {layerMenu.dialogs}
     </SidebarPane>
   );
 };

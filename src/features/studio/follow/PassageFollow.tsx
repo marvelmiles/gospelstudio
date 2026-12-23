@@ -16,7 +16,12 @@ import { useBibleSearch } from "../../bible/useBibleSearch";
 import { useContentPages } from "../hooks/useContentPages";
 import { libraryPassageOf, passagePatch } from "../lib/deckContent";
 import type { BibleLayer } from "../types/layer";
-import { changeDeckInPreview, showDeckPage } from "./followActions";
+import {
+  changeDeckInPreview,
+  prepareDeck,
+  prepareDeckPage,
+  showDeckPage,
+} from "./followActions";
 import { FollowFrame, type FollowBarProps } from "./FollowFrame";
 import { rememberPassages, useFollowStore } from "./followStore";
 import { readPassageQuery, type PassageTarget } from "./lib/passageQuery";
@@ -214,11 +219,12 @@ export const PassageFollow = ({ layer, ...frame }: PassageFollowProps) => {
           passage={passage}
           version={version}
           isLive={sync.isInStep}
+          liveSlideIndex={sync.liveSlideIndex}
           onStep={(direction) => void step(direction)}
           onShowSlide={(slideIndex) =>
-            showDeckPage(layer, { slideIndex, part: 0 }, sync.isInStep)
+            prepareDeckPage(layer, { slideIndex, part: 0 })
           }
-          onShowVerse={(picked) => sync.step(patchOf(picked))}
+          onShowVerse={(picked) => prepareDeck(layer.id, patchOf(picked))}
         />
       )}
     </FollowFrame>

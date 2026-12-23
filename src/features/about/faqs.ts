@@ -53,7 +53,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: "How does the app update?",
-        answer: `${APP_NAME} downloads a new version in the background and never reloads while you are working. When it is ready, a small message offers Update now or Later. Update now reloads every open ${APP_NAME} tab. The message stays away while you are uploading, editing unsaved work, presenting, recording, streaming, sharing or using a camera. If a projector window or another tab is in use, Update now asks you to finish there first. If you choose Later, the new version starts the next time you open the app after closing all its tabs and windows.`,
+        answer: `${APP_NAME} downloads a new version in the background and never reloads while you are working. When it is ready, a small message offers Update now or Later, and both always work. Update now first checks every open ${APP_NAME} tab and window for work a reload would interrupt, such as unsaved changes, a presentation, the big screen window, a recording, a live stream, an upload, a share or a camera that is on. If it finds any, the message names it so you can finish or close it and press Update now again. Otherwise every open tab reloads with the new version. Later hides the message and brings it back after 5, 15 and 30 minutes. After the third reminder, Later tells you how to update yourself: close every ${APP_NAME} tab and window, then open the app again.`,
       },
       {
         question: "Does it work on a phone or tablet?",
@@ -272,12 +272,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How do I keep up with the preacher's next verse?",
         answer:
-          "Just start typing anywhere in the Studio, with no need to click first. The bar under the Preview finds it: type rom 8 28, psalm 23, or 17 for verse 17 of the same chapter. You can also type words from the verse. The Preview changes as you type while the room still sees the last verse. Press Enter to show it on the Live screen, or Esc to put back what was there. Page Down moves to the next verse, and the Live screen follows when it shows the same passage. If the scene is not on the Live screen yet, Enter keeps the verse in the Preview until you press GO LIVE.",
+          "Just start typing anywhere in the Studio, with no need to click first. The bar under the Preview finds it: type rom 8 28, psalm 23, or 17 for verse 17 of the same chapter. You can also type words from the verse. The Preview changes as you type while the room still sees the last verse. Press Enter to show it on the Live screen, or Esc to put back what was there. Page Down moves to the next verse, and the Live screen follows when it shows the same passage. If the scene is not on the Live screen yet, Enter keeps the verse in the Preview until you press GO LIVE. Clicking a verse or slide in the bar only changes the Preview and highlights the item it belongs to, so you can see it before you press GO LIVE.",
       },
       {
         question: "Can I find a slide or a song the same way?",
         answer:
-          "Yes. If the scene shows a manuscript, type words you hear, a verse number or a title. Slides in the manuscript on screen come first, then your other manuscripts. Use the left and right arrow keys to pick another match, then press Enter. When a scene has both a passage and a manuscript, press Tab in the search box, or press its name in the bar, to switch between them.",
+          "Yes. If the scene shows a manuscript, type words you hear, a verse number or a title. Slides in the manuscript on screen come first, then your other manuscripts. Use the left and right arrow keys to pick another match, then press Enter. When a scene has both a passage and a manuscript, press Tab in the search box, or pick one from the list at the start of the bar, to switch between them. Clicking a slide in the bar shows it in the Preview and highlights its item. The slide on the Live screen keeps its Live tag until you press GO LIVE.",
       },
       {
         question: "How do I swap the passage or song a scene shows?",
@@ -339,12 +339,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How do I get a sharp picture from a phone camera?",
         answer:
-          "Hold the phone sideways so the picture fills a wide screen. The big screen always shows exactly what the phone shows, never cropped, so an upright phone appears as a tall picture with space either side. The Share camera page shows a reminder while the phone is upright. Turn the phone and the page turns with it: the picture fills the phone's screen with the controls on top, and the big screen gets the same wide picture the right way up. If the page does not turn, the phone's rotation lock is on. Turn it off, or press Full screen, which turns the page sideways on phones that allow it. Phones send a full HD picture and keep it sharp instead of blurring it when they get busy, and older phones send 720p HD so they keep up. A strong WiFi signal near the phone keeps the picture smooth too.",
+          "Hold the phone sideways so the picture fills a wide screen. The Studio fills its wide frame with the camera, so from an upright phone it shows only the middle band of the tall picture. In full screen on an upright phone, the Share camera page shows the whole tall picture, like the phone's camera app, and lightly dims the top and bottom that the big screen leaves out. Turn the phone and the page turns with it: the picture fills the phone's screen with the controls on top, and the big screen gets the same wide picture the right way up. If the page does not turn, the phone's rotation lock is on. Turn it off, or press Full screen, which turns the page sideways on phones that allow it. Phones send a full HD picture and keep it sharp instead of blurring it when they get busy, and older phones send 720p HD so they keep up. A strong WiFi signal near the phone keeps the picture smooth too.",
       },
       {
         question: "Can I zoom a phone camera in and out?",
         answer:
-          "Yes, on the phone itself. The Share camera page has zoom buttons like a phone's camera app (0.5, 1, 2 and so on, depending on the phone), a slider for anything in between, and you can pinch the picture with two fingers. The zoom happens on the phone before the picture is sent, so the Studio, the projector, the recording and the live stream all show exactly what the camera operator sees. Where the phone lets the browser control its camera's zoom, the camera zooms itself. Otherwise the picture is cropped and enlarged, which looks softer the further you go in.",
+          "Yes, on the phone itself. The Share camera page has zoom buttons like a phone's camera app (0.5, 1, 2 and so on, depending on the phone), a slider for anything in between, and you can pinch the picture with two fingers. The buttons over the picture hide after a few seconds so they never block the view: tap the picture, or point at it with a mouse, to bring them back. The zoom happens on the phone before the picture is sent, so the Studio, the projector, the recording and the live stream all show exactly what the camera operator sees. Where the phone lets the browser control its camera's zoom, the camera zooms itself. Otherwise the picture is cropped and enlarged, which looks softer the further you go in.",
       },
       {
         question: "Why can't I hear a phone camera?",

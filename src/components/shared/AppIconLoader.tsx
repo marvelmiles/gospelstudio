@@ -1,5 +1,15 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
+import {
+  APP_ICON_BLADES,
+  APP_ICON_BLADE_SEAMS,
+  APP_ICON_RING_GRADIENT,
+  APP_ICON_RING_RADIUS,
+  APP_ICON_RING_WIDTH,
+  APP_ICON_SEAM_WIDTH,
+  APP_ICON_VIEW_BOX,
+  type IconGradient,
+} from "@/lib/appIconArt";
 
 interface AppIconLoaderProps {
   size?: number;
@@ -8,18 +18,23 @@ interface AppIconLoaderProps {
 }
 
 const SPIN_AROUND_CENTRE = "origin-center [transform-box:view-box]";
-const RING_RADIUS = 236;
-
-const BLADE_PATHS = {
-  a: "M350 256 L209 337.41 Q150.54 371.16 74.11 329.02 A196 196 0 0 0 410.19 377.01 Q408.46 289.75 350 256 Z",
-  b: "M209 337.41 L209 174.59 Q209 107.09 283.7 61.97 A196 196 0 0 0 74.11 329.02 Q150.54 371.16 209 337.41 Z",
-  c: "M209 174.59 L350 256 Q408.46 289.75 410.19 377.01 A196 196 0 0 0 283.7 61.97 Q209 107.09 209 174.59 Z",
-};
-
-const BLADE_SEAMS =
-  "M209 337.41 Q150.54 371.16 74.11 329.02 M209 174.59 Q209 107.09 283.7 61.97 M350 256 Q408.46 289.75 410.19 377.01";
 
 const useSvgIdPrefix = (): string => `app-icon-${useId().replace(/\W/g, "")}`;
+
+const Gradient = ({ id, gradient }: { id: string; gradient: IconGradient }) => (
+  <linearGradient
+    id={id}
+    gradientUnits="userSpaceOnUse"
+    x1={gradient.x1}
+    y1={gradient.y1}
+    x2={gradient.x2}
+    y2={gradient.y2}
+  >
+    {gradient.stops.map(([offset, color]) => (
+      <stop key={offset} offset={offset} stopColor={color} />
+    ))}
+  </linearGradient>
+);
 
 export const AppIconLoader = ({
   size = 56,
@@ -27,13 +42,9 @@ export const AppIconLoader = ({
   className,
 }: AppIconLoaderProps) => {
   const prefix = useSvgIdPrefix();
-  const ids = {
-    bladeA: `${prefix}-blade-a`,
-    bladeB: `${prefix}-blade-b`,
-    bladeC: `${prefix}-blade-c`,
-    ring: `${prefix}-ring`,
-    seams: `${prefix}-seams`,
-  };
+  const ringId = `${prefix}-ring`;
+  const seamsId = `${prefix}-seams`;
+  const bladeId = (key: string) => `${prefix}-blade-${key}`;
 
   return (
     <div
@@ -43,60 +54,23 @@ export const AppIconLoader = ({
       style={{ width: size, height: size }}
     >
       <svg
-        viewBox="0 0 512 512"
+        viewBox={APP_ICON_VIEW_BOX}
         width={size}
         height={size}
         aria-hidden
         className="overflow-visible"
       >
         <defs>
-          <linearGradient
-            id={ids.bladeA}
-            gradientUnits="userSpaceOnUse"
-            x1="256"
-            y1="256"
-            x2="216"
-            y2="452"
-          >
-            <stop offset="0" stopColor="#60a5fa" />
-            <stop offset="1" stopColor="#2563eb" />
-          </linearGradient>
-          <linearGradient
-            id={ids.bladeB}
-            gradientUnits="userSpaceOnUse"
-            x1="256"
-            y1="256"
-            x2="60"
-            y2="216"
-          >
-            <stop offset="0" stopColor="#4f46e5" />
-            <stop offset="1" stopColor="#312e81" />
-          </linearGradient>
-          <linearGradient
-            id={ids.bladeC}
-            gradientUnits="userSpaceOnUse"
-            x1="256"
-            y1="256"
-            x2="316"
-            y2="60"
-          >
-            <stop offset="0" stopColor="#22d3ee" />
-            <stop offset="1" stopColor="#3b82f6" />
-          </linearGradient>
-          <linearGradient
-            id={ids.ring}
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1="0"
-            x2="512"
-            y2="512"
-          >
-            <stop offset="0" stopColor="#67e8f9" />
-            <stop offset="0.5" stopColor="#3b82f6" />
-            <stop offset="1" stopColor="#4338ca" />
-          </linearGradient>
+          {APP_ICON_BLADES.map((blade) => (
+            <Gradient
+              key={blade.key}
+              id={bladeId(blade.key)}
+              gradient={blade.gradient}
+            />
+          ))}
+          <Gradient id={ringId} gradient={APP_ICON_RING_GRADIENT} />
           <mask
-            id={ids.seams}
+            id={seamsId}
             maskUnits="userSpaceOnUse"
             x="0"
             y="0"
@@ -105,10 +79,10 @@ export const AppIconLoader = ({
           >
             <rect width="512" height="512" fill="#fff" />
             <path
-              d={BLADE_SEAMS}
+              d={APP_ICON_BLADE_SEAMS}
               fill="none"
               stroke="#000"
-              strokeWidth="15"
+              strokeWidth={APP_ICON_SEAM_WIDTH}
               strokeLinecap="round"
             />
           </mask>
@@ -117,21 +91,25 @@ export const AppIconLoader = ({
         <circle
           cx="256"
           cy="256"
-          r={RING_RADIUS}
+          r={APP_ICON_RING_RADIUS}
           fill="none"
-          stroke={`url(#${ids.ring})`}
-          strokeWidth="16"
+          stroke={`url(#${ringId})`}
+          strokeWidth={APP_ICON_RING_WIDTH}
         />
         <g
-          mask={`url(#${ids.seams})`}
+          mask={`url(#${seamsId})`}
           className={cn(
             SPIN_AROUND_CENTRE,
             "animate-app-icon-fan motion-reduce:animation-duration-[4s]",
           )}
         >
-          <path d={BLADE_PATHS.a} fill={`url(#${ids.bladeA})`} />
-          <path d={BLADE_PATHS.b} fill={`url(#${ids.bladeB})`} />
-          <path d={BLADE_PATHS.c} fill={`url(#${ids.bladeC})`} />
+          {APP_ICON_BLADES.map((blade) => (
+            <path
+              key={blade.key}
+              d={blade.path}
+              fill={`url(#${bladeId(blade.key)})`}
+            />
+          ))}
         </g>
       </svg>
     </div>

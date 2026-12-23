@@ -6,12 +6,9 @@ import { useRecordingStore } from "../studio/recording/programRecorder";
 
 /* What can be running on any page. Editors, uploads and sharing mark their own work. */
 export const useAppWork = (): void => {
-  const isLibraryBusy = useStore(
-    (state) =>
-      state.presentation !== null ||
-      state.pendingUpload !== null ||
-      state.resetting,
-  );
+  const isPresenting = useStore((state) => state.presentation !== null);
+  const isUploading = useStore((state) => state.pendingUpload !== null);
+  const isResetting = useStore((state) => state.resetting);
   const isRecording = useRecordingStore(
     (state) => state.status !== "idle" || state.finished !== null,
   );
@@ -19,5 +16,10 @@ export const useAppWork = (): void => {
   const isCameraOn = useCameraStore((state) =>
     Object.values(state.sources).some(({ stream }) => stream !== null),
   );
-  useWorkInProgress(isLibraryBusy || isRecording || isStreaming || isCameraOn);
+  useWorkInProgress(isPresenting, "a presentation");
+  useWorkInProgress(isUploading, "an upload");
+  useWorkInProgress(isResetting, "a reset");
+  useWorkInProgress(isRecording, "a recording");
+  useWorkInProgress(isStreaming, "a live stream");
+  useWorkInProgress(isCameraOn, "a camera that is on");
 };

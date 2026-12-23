@@ -23,6 +23,7 @@ interface ChapterTrayProps {
   passage: ScripturePassage | null;
   version: BibleVersionId;
   isLive: boolean;
+  liveSlideIndex: number | null;
   onStep: (direction: StepDirection) => void;
   onShowSlide: (slideIndex: number) => void;
   onShowVerse: (selection: ScriptureSelection) => void;
@@ -44,6 +45,7 @@ const PassageChapter = ({
   passage,
   version,
   isLive,
+  liveSlideIndex,
   onStep,
   onShowSlide,
   onShowVerse,
@@ -60,6 +62,10 @@ const PassageChapter = ({
   const shownVerses = isOwnChapter
     ? versesOnSlide(passage, layer.slideIndex)
     : [];
+  const liveVerses =
+    isOwnChapter && liveSlideIndex !== null
+      ? versesOnSlide(passage, liveSlideIndex)
+      : [];
   const rowRef = useKeepInView<HTMLDivElement>(
     `${bookId}:${chapter}:${shownVerses[0] ?? ""}:${loading}`,
   );
@@ -120,11 +126,11 @@ const PassageChapter = ({
               key={v}
               heading={`Verse ${v}`}
               tone={
-                shownVerses.includes(v)
-                  ? isLive
-                    ? "live"
-                    : "preview"
-                  : undefined
+                liveVerses.includes(v)
+                  ? "live"
+                  : shownVerses.includes(v)
+                    ? "preview"
+                    : undefined
               }
               onClick={() => showVerse(v)}
               className={rowTileClassName}

@@ -107,7 +107,7 @@ export const useOutgoingShares = ({
 
   useScreenWakeLock(isBusy);
   useBackgroundKeepAlive(isBusy);
-  useWorkInProgress(isBusy);
+  useWorkInProgress(isBusy, "sending a share");
 
   useEffect(
     () => () => {

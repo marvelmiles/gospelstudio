@@ -5,42 +5,27 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { BookOpen, FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { Input } from "@/components/ui/input";
 import { Kbd } from "@/components/ui/kbd";
-import type { DeckLayer } from "../types/layer";
-import { isDeckLayer } from "../lib/deckContent";
-import { previewSceneOf } from "../lib/productionFactory";
-import { selectLayer, useEditorStore } from "../store/editorStore";
-import { useProductionStore } from "../store/productionStore";
+import { switchFollowTarget } from "./followActions";
+import { FollowTargetMenu } from "./FollowTargetMenu";
 import {
-  chooseFollowTarget,
   claimFollowFocus,
   endFollowSearch,
   setFollowQuery,
   useFollowStore,
 } from "./followStore";
 import { HintButton } from "./HintButton";
-import { nextFollowTarget, type FollowTarget } from "./lib/followTargets";
+import {
+  FOLLOW_TARGET_MENU_ATTRIBUTE,
+  nextFollowTarget,
+  type FollowTarget,
+} from "./lib/followTargets";
 import type { StepDirection } from "./lib/passageSteps";
 import { useFollowKeys } from "./useFollowKeys";
 import { keepFollowDraft, type FollowSync } from "./useFollowSync";
-
-const TARGET_ICONS = { bible: BookOpen, manuscript: FileText };
-
-/* Following a deck item that is selected moves the selection too, so the sidebar and the bar agree. */
-const switchTarget = (layer: DeckLayer, takesFocus: boolean): void => {
-  chooseFollowTarget(layer.id, takesFocus);
-  const { selectedLayerId } = useEditorStore.getState();
-  const { production } = useProductionStore.getState();
-  const selected =
-    production &&
-    previewSceneOf(production).layers.find(
-      (entry) => entry.id === selectedLayerId,
-    );
-  if (selected && isDeckLayer(selected)) selectLayer(layer.id);
-};
 
 export interface FollowBarProps {
   targets: FollowTarget[];
@@ -111,7 +96,8 @@ export const FollowFrame = ({
 
     if (event.key === "Enter") void submit();
     else if (event.key === "Escape") cancel();
-    else if (isTab) switchTarget(nextFollowTarget(targets, active).layer, true);
+    else if (isTab)
+      switchFollowTarget(nextFollowTarget(targets, active).layer, true);
     else if (direction && isSearching && onChoose) onChoose(direction);
     else return;
     event.preventDefault();
@@ -119,7 +105,11 @@ export const FollowFrame = ({
 
   /* Leaving the search keeps what it found in the Preview. Switching windows is not leaving. */
   const onBlur = (event: FocusEvent<HTMLElement>) => {
-    const hasMovedInside = event.currentTarget.contains(event.relatedTarget);
+    const hasMovedInside =
+      event.currentTarget.contains(event.relatedTarget) ||
+      (event.relatedTarget instanceof Element &&
+        event.relatedTarget.closest(`[${FOLLOW_TARGET_MENU_ATTRIBUTE}]`) !==
+          null);
     const isWindowBlur = document.activeElement === event.target;
     if (!hasMovedInside && !isWindowBlur) keepFollowDraft();
   };
@@ -135,7 +125,11 @@ export const FollowFrame = ({
       )}
     >
       <div className="flex min-h-12 flex-wrap items-center gap-x-2.5 gap-y-1.5 px-2 py-1.5">
-        <TargetPicker targets={targets} active={active} />
+        <FollowTargetMenu
+          targets={targets}
+          active={active}
+          inputRef={inputRef}
+        />
         <div className="relative flex min-w-40 flex-1 items-center">
           <Search
             size={16}
@@ -211,45 +205,3 @@ export const FollowFrame = ({
     </section>
   );
 };
-
-const TargetPicker = ({ targets, active }: FollowBarProps) => (
-  <div
-    role="group"
-    aria-label="What to change"
-    className="flex max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-[9px] border border-border bg-background p-0.75"
-  >
-    {targets.map((target) => {
-      const { layer, label } = target;
-      const Icon = TARGET_ICONS[layer.type];
-      const isActive = layer.id === active.layer.id;
-      return (
-        <button
-          key={layer.id}
-          type="button"
-          aria-pressed={isActive}
-          title={`Change what "${layer.name}" shows`}
-          onClick={() => {
-            if (!isActive)
-              switchTarget(layer, useFollowStore.getState().query !== "");
-          }}
-          className={cn(
-            "flex h-7 max-w-40 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset",
-            isActive
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <Icon size={14} className="shrink-0" />
-          <span
-            className={cn(
-              "truncate",
-              !isActive && "@max-2xl/follow:@lg/follow:sr-only",
-            )}
-          >
-            {label}
-          </span>
-        </button>
-      );
-    })}
-  </div>
-);

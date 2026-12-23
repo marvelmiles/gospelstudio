@@ -8,6 +8,7 @@ import { APP_INSTALL_NAME, APP_NAME } from "./app.config";
 import { APP_ORIGIN_PLACEHOLDER } from "./src/lib/appOrigin";
 import { checkBuildEnv, formatBuildEnvErrors } from "./src/lib/buildEnvCheck";
 import { PAGE_META, pageUrl, type PageName } from "./src/lib/pageMeta";
+import { appIconLoaderSvg } from "./src/lib/appIconArt";
 import { PROJECTION_PATHS } from "./src/lib/projectionPaths";
 import { escapeHtml } from "./src/lib/seo/html";
 import { pageTextFor } from "./src/lib/seo/pageText";
@@ -32,10 +33,14 @@ const fillPlaceholders = (
     (match, key: string) => values[key] ?? match,
   );
 
+/* The same size as the loader the app shows next, so the icon keeps its size when the app starts. */
+const SPLASH_ICON_SIZE = 56;
+
 const identityPlaceholders = (origin: string): Record<string, string> => ({
   APP_NAME,
   APP_ORIGIN: escapeHtml(origin),
   PROJECTION_PATHS: JSON.stringify(PROJECTION_PATHS),
+  APP_SPLASH_ICON: appIconLoaderSvg(SPLASH_ICON_SIZE, "app-splash-blades"),
 });
 
 const pagePlaceholders = (

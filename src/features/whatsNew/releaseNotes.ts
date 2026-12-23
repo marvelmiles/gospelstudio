@@ -17,6 +17,7 @@ import {
   Radio,
   Search,
   ShieldCheck,
+  SwitchCamera,
   Tags,
   Type,
 } from "lucide-react";
@@ -30,9 +31,24 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-23-9";
+export const RELEASE_ID = "2026-12-23-12";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    icon: RefreshCw,
+    title: "Updating is clearer",
+    text: "Update now and Later always respond. If something open would be interrupted, the update message says what to finish first. Later reminds you after 5, 15 and 30 minutes, then explains how to update by reopening the app.",
+  },
+  {
+    icon: SwitchCamera,
+    title: "A clear view for the camera operator",
+    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back. In full screen an upright phone shows its whole tall picture, like its camera app, with the parts the big screen leaves out lightly dimmed.",
+  },
+  {
+    icon: MousePointerClick,
+    title: "Pick a slide, then GO LIVE",
+    text: "Clicking a slide or verse in the bar under the Preview now prepares it in the Preview and highlights its item, and GO LIVE lights up to send it. An item now has the same menu everywhere: its row, its details and a right-click. The bar's passages and manuscripts are now picked from a list.",
+  },
   {
     icon: Move,
     title: "Drag the Studio's Live screen",

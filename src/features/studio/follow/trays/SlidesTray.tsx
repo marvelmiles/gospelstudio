@@ -11,6 +11,7 @@ import { TrayHeader } from "./TrayHeader";
 interface SlidesTrayProps {
   doc: SlideDeckDoc | null;
   slideIndex: number;
+  liveSlideIndex: number | null;
   isLive: boolean;
   onStep: (direction: StepDirection) => void;
   onShowSlide: (slideIndex: number) => void;
@@ -20,6 +21,7 @@ interface SlidesTrayProps {
 export const SlidesTray = ({
   doc,
   slideIndex,
+  liveSlideIndex,
   isLive,
   onStep,
   onShowSlide,
@@ -49,7 +51,11 @@ export const SlidesTray = ({
             key={slide.id}
             heading={slideName(slide, index)}
             tone={
-              index === slideIndex ? (isLive ? "live" : "preview") : undefined
+              index === liveSlideIndex
+                ? "live"
+                : index === slideIndex
+                  ? "preview"
+                  : undefined
             }
             onClick={() => onShowSlide(index)}
             className={rowTileClassName}

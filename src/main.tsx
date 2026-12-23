@@ -14,7 +14,7 @@ import { PROJECTION_PATHS } from "./lib/projectionPaths";
 const isProjectionWindow = PROJECTION_PATHS.includes(window.location.pathname);
 
 /* What the room is looking at must never reload for an update. */
-if (isProjectionWindow) holdWork();
+if (isProjectionWindow) holdWork("the big screen window");
 startAppUpdates();
 
 const loadRoot = () =>

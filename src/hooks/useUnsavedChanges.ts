@@ -19,7 +19,7 @@ export const useUnsavedChanges = (dirty: boolean): UnsavedChangesGuard => {
     [dirty],
   );
   const blocker = useBlocker(shouldBlock);
-  useWorkInProgress(dirty);
+  useWorkInProgress(dirty, "unsaved changes");
 
   useEffect(() => {
     if (!dirty && blocker.state === "blocked") blocker.proceed();

@@ -6,10 +6,29 @@ import { patchItem } from "../lib/linkedItems";
 import { trackSceneEdited } from "../lib/studioAnalytics";
 import { showItemPage } from "../store/itemActions";
 import { showLayerPage, updateLayer } from "../store/layerActions";
-import { editProduction } from "../store/productionStore";
+import { selectLayer, useEditorStore } from "../store/editorStore";
+import { previewSceneOf } from "../lib/productionFactory";
+import { editProduction, useProductionStore } from "../store/productionStore";
+import { chooseFollowTarget } from "./followStore";
 import { deckContentOf, type DeckPatch } from "./lib/deckSync";
 
 const followKey = (layerId: string): string => `follow:${layerId}`;
+
+/* Following a deck item that is selected moves the selection too, so the sidebar and the bar agree. */
+export const switchFollowTarget = (
+  layer: DeckLayer,
+  takesFocus: boolean,
+): void => {
+  chooseFollowTarget(layer.id, takesFocus);
+  const { selectedLayerId } = useEditorStore.getState();
+  const { production } = useProductionStore.getState();
+  const selected =
+    production &&
+    previewSceneOf(production).layers.find(
+      (entry) => entry.id === selectedLayerId,
+    );
+  if (selected && isDeckLayer(selected)) selectLayer(layer.id);
+};
 
 export const changeDeckInPreview = (layerId: string, patch: DeckPatch): void =>
   updateLayer<DeckLayer>(layerId, patch, { coalesceKey: followKey(layerId) });
@@ -43,6 +62,21 @@ export const changeDeckLive = (layerId: string, patch: DeckPatch): void => {
     { coalesceKey: followKey(layerId) },
   );
   editedSceneIds.forEach(trackSceneEdited);
+};
+
+/* A tile picked in the tray. The Preview shows it and its item is selected, so its frame stands out
+ * in the scene. The Live screen keeps what it shows until GO LIVE. */
+export const prepareDeckPage = (
+  layer: DeckLayer,
+  position: ContentPosition,
+): void => {
+  showLayerPage(layer, position);
+  selectLayer(layer.id);
+};
+
+export const prepareDeck = (layerId: string, patch: DeckPatch): void => {
+  changeDeckInPreview(layerId, patch);
+  selectLayer(layerId);
 };
 
 export const showDeckPage = (

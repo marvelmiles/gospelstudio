@@ -13,7 +13,12 @@ import {
   useProductionStore,
 } from "../store/productionStore";
 import type { ManuscriptLayer } from "../types/layer";
-import { changeDeckInPreview, changeDeckLive } from "./followActions";
+import { selectLayer, useEditorStore } from "../store/editorStore";
+import {
+  changeDeckInPreview,
+  changeDeckLive,
+  prepareDeckPage,
+} from "./followActions";
 import { showsSameDeck } from "./lib/deckSync";
 
 const sermon = createLayer("manuscript", { manuscriptId: "sermon" });
@@ -58,6 +63,15 @@ describe("changing what a passage or manuscript item shows", () => {
     expect(deckIn(inPreview()).manuscriptId).toBe("hymn");
     expect(deckIn(onAir()).manuscriptId).toBe("sermon");
     expect(showsSameDeck(deckIn(inPreview()), deckIn(onAir()))).toBe(false);
+  });
+
+  it("prepares a picked slide in the preview and selects its item", () => {
+    selectLayer(null);
+    prepareDeckPage(deckIn(inPreview()), { slideIndex: 2, part: 0 });
+
+    expect(deckIn(inPreview()).slideIndex).toBe(2);
+    expect(deckIn(onAir()).slideIndex).toBe(0);
+    expect(useEditorStore.getState().selectedLayerId).toBe(sermon.id);
   });
 
   it("sends only that item live, and leaves other changes waiting", () => {
