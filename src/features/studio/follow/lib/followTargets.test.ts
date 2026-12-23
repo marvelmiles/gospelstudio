@@ -22,6 +22,21 @@ describe("what the follow bar can change", () => {
     expect(followTargets([camera])).toEqual([]);
   });
 
+  it("leaves out hidden items, and has nothing to offer when all are hidden", () => {
+    const hiddenSermon = { ...sermon, visible: false };
+    const hiddenVerse = { ...verse, visible: false };
+    const targets = followTargets([camera, hiddenSermon, verse]);
+
+    expect(targets.map(({ layer }) => layer.id)).toEqual([verse.id]);
+    expect(followTargets([camera, hiddenSermon, hiddenVerse])).toEqual([]);
+    expect(
+      activeFollowTarget([hiddenSermon], followTargets([hiddenSermon]), {
+        ...NOTHING_CHOSEN,
+        selectedLayerId: hiddenSermon.id,
+      }),
+    ).toBeNull();
+  });
+
   it("uses names when a scene holds two of a kind", () => {
     const second = createLayer("bible", { name: "Psalm 23" });
     expect(followTargets([verse, second]).map(({ label }) => label)).toEqual([
@@ -59,16 +74,13 @@ describe("what the follow bar can change", () => {
     expect(activeId({ selectedLayerId: camera.id })).toBe(verse.id);
   });
 
-  it("prefers an item people can see, and goes round the targets", () => {
-    const hidden = { ...verse, visible: false };
-    const targets = followTargets([sermon, hidden]);
-    const active = activeFollowTarget(
-      [sermon, hidden],
-      targets,
-      NOTHING_CHOSEN,
-    );
+  it("goes round the targets and back to the first", () => {
+    const targets = followTargets([sermon, verse]);
+    const active = activeFollowTarget([sermon, verse], targets, NOTHING_CHOSEN);
 
-    expect(active?.layer.id).toBe(sermon.id);
-    expect(active && nextFollowTarget(targets, active).layer.id).toBe(verse.id);
+    expect(active?.layer.id).toBe(verse.id);
+    const next = active && nextFollowTarget(targets, active);
+    expect(next?.layer.id).toBe(sermon.id);
+    expect(next && nextFollowTarget(targets, next).layer.id).toBe(verse.id);
   });
 });

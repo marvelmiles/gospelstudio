@@ -28,8 +28,11 @@ const oneOfEachGroup = (layers: DeckLayer[]): DeckLayer[] => {
   });
 };
 
+/* Only items shown in the scene can be followed. A hidden one leaves the bar until it is shown again. */
 export const followTargets = (layers: Layer[]): FollowTarget[] => {
-  const decks = oneOfEachGroup(layers.filter(isDeckLayer));
+  const decks = oneOfEachGroup(
+    layers.filter(isDeckLayer).filter((layer) => layer.visible),
+  );
   const countOf = (type: DeckLayer["type"]): number =>
     decks.filter((layer) => layer.type === type).length;
   return [...decks]
@@ -45,7 +48,7 @@ interface TargetChoice {
   chosenLayerId: string | null;
 }
 
-/* The selected item wins, then the target chosen last, then whatever the scene shows. */
+/* The selected item wins, then the target chosen last, then the first one offered. */
 export const activeFollowTarget = (
   layers: Layer[],
   targets: FollowTarget[],
@@ -65,7 +68,6 @@ export const activeFollowTarget = (
   return (
     targetHolding(selectedLayerId) ??
     targetHolding(chosenLayerId) ??
-    targets.find(({ layer }) => layer.visible) ??
     targets[0] ??
     null
   );

@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { StageButton } from "@/components/shared/StageButton";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
 import type { FacingMode } from "../pairing/lib/cameras";
-import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../studio/lib/canvasCoordinates";
 import type { ZoomRange } from "../pairing/lib/cameraZoom";
 import { usePhoneOrientation } from "./hooks/usePhoneOrientation";
 import { lockLandscape, unlockOrientation } from "./lib/phoneOrientation";
@@ -36,12 +35,6 @@ interface SharingCameraCardProps {
   zoomRange: ZoomRange | null;
   onZoom: (zoom: number) => void;
 }
-
-/* The Studio fills its wide screen with the camera, cropping what doesn't fit. The phone shows that same crop, as large as its screen allows, so what the operator frames is exactly what the room sees. */
-const broadcastFrameStyle = {
-  aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}`,
-  width: `min(100cqw, calc(100cqh * ${CANVAS_WIDTH / CANVAS_HEIGHT}))`,
-};
 
 const audioTitle = (isAudioOn: boolean): string =>
   isAudioOn
@@ -127,7 +120,7 @@ export const SharingCameraCard = ({
       <Panel
         className={cn(
           fills &&
-            "flex min-w-0 flex-1 flex-col rounded-none border-none bg-black p-0",
+            "flex min-w-0 flex-1 flex-col rounded-none border-none bg-black p-0 sm:p-0",
         )}
       >
         {!fills && (
@@ -147,19 +140,18 @@ export const SharingCameraCard = ({
           onPointerCancel={pinch.onPointerEnd}
           onPointerLeave={pinch.onPointerEnd}
           className={cn(
-            "[container-type:size] relative grid touch-none place-items-center overflow-hidden bg-black",
+            "relative touch-none overflow-hidden bg-black",
             fills ? "min-h-0 flex-1" : "aspect-video rounded-xl",
           )}
         >
-          <div style={broadcastFrameStyle} className="overflow-hidden">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              muted
-              className="block size-full object-cover"
-            />
-          </div>
+          {/* The picture always fills its box with no black bands, like a camera app. The card is as wide as the Studio's screen, so there it shows exactly what the room sees. */}
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="absolute inset-0 size-full object-cover"
+          />
           {zoomRange && (
             <div
               className={cn(

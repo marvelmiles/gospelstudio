@@ -31,13 +31,18 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-23-14";
+export const RELEASE_ID = "2026-12-23-15";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     icon: MousePointerClick,
     title: "Picked slides always show in the Preview",
-    text: "Clicking a slide or verse in the bar under the Preview shows it straight away, even if its item was hidden or behind a camera or picture. The item is turned on and brought to the front, so GO LIVE sends exactly what you see. Ctrl+Z puts it back.",
+    text: "Clicking a slide or verse in the bar under the Preview shows it straight away, even if its item sat behind a camera or picture. The item is brought to the front, so GO LIVE sends exactly what you see. Ctrl+Z puts it back. Hidden items leave the bar, and the bar hides when nothing in the scene can be followed.",
+  },
+  {
+    icon: SwitchCamera,
+    title: "Shared camera fills the screen",
+    text: "On the camera sharing page the picture now fills its box, the full screen and the sideways view, with no black bands.",
   },
   {
     icon: RefreshCw,
