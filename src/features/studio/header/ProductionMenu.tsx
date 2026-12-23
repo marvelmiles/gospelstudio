@@ -9,6 +9,9 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
+import { useKeepOnResetMenu } from "@/components/shared/useKeepOnReset";
+import { useIncrementalList } from "../../../hooks/useIncrementalList";
 import type { ProductionSummary } from "../types/production";
 import { useProductionStore } from "../store/productionStore";
 import {
@@ -33,6 +36,13 @@ export const ProductionMenu = () => {
   const pushToast = useStore((state) => state.pushToast);
   const [isListOpen, setIsListOpen] = useState(false);
   const [dialog, setDialog] = useState<MenuDialog | null>(null);
+  const shown = useIncrementalList(
+    productions,
+    "productions",
+    undefined,
+    productions.findIndex((entry) => entry.id === production?.id),
+  );
+  const keepMenuItem = useKeepOnResetMenu();
   if (!production) return null;
 
   const closeListThen = (action: () => void) => () => {
@@ -67,31 +77,39 @@ export const ProductionMenu = () => {
             New production
           </Button>
           <Separator className="my-1" />
-          <ul
-            aria-label="Productions"
-            className="m-0 flex max-h-80 list-none flex-col gap-0.5 overflow-y-auto p-0"
-          >
-            {productions.map((entry) => (
-              <ProductionListItem
-                key={entry.id}
-                production={entry}
-                isOpen={entry.id === production.id}
-                onOpen={closeListThen(() => void openProduction(entry.id))}
-                onRename={closeListThen(() =>
-                  setDialog({ kind: "rename", production: entry }),
-                )}
-                onDuplicate={closeListThen(
-                  () => void duplicateProduction(entry.id),
-                )}
-                onSaveOffline={closeListThen(
-                  () => void saveProductionForOffline(entry.id, entry.name),
-                )}
-                onDelete={closeListThen(() =>
-                  setDialog({ kind: "delete", production: entry }),
-                )}
-              />
-            ))}
-          </ul>
+          <div className="max-h-80 overflow-y-auto">
+            <ul
+              aria-label="Productions"
+              className="m-0 flex list-none flex-col gap-0.5 p-0"
+            >
+              {shown.visibleItems.map((entry) => (
+                <ProductionListItem
+                  key={entry.id}
+                  production={entry}
+                  isOpen={entry.id === production.id}
+                  onOpen={closeListThen(() => void openProduction(entry.id))}
+                  onRename={closeListThen(() =>
+                    setDialog({ kind: "rename", production: entry }),
+                  )}
+                  onDuplicate={closeListThen(
+                    () => void duplicateProduction(entry.id),
+                  )}
+                  onSaveOffline={closeListThen(
+                    () => void saveProductionForOffline(entry.id, entry.name),
+                  )}
+                  onDelete={closeListThen(() =>
+                    setDialog({ kind: "delete", production: entry }),
+                  )}
+                  keepItem={keepMenuItem("production", entry)}
+                />
+              ))}
+            </ul>
+            <LoadMoreFooter
+              list={shown}
+              noun="productions"
+              className="mt-2 mb-1"
+            />
+          </div>
         </PopoverContent>
       </Popover>
 

@@ -62,6 +62,19 @@ export const PresentationSection = ({
         onChange={(checked) => onChange({ autoHidePresenterBar: checked })}
       />
     </div>
+    <div className="mb-3.5">
+      <SwitchField
+        label="Send zoom and dragging to the big screen straight away"
+        checked={prefs.syncZoomLive}
+        onChange={(checked) => onChange({ syncZoomLive: checked })}
+      />
+      <p className="m-0 text-[12.5px] leading-normal text-muted-foreground">
+        When this is off, zooming and dragging while you are live change only
+        your own view. Press Send zoom or Enter in a presentation. In the
+        Studio, press GO LIVE after zooming, or Send move after dragging the
+        Live monitor. Dragging on the big screen itself always moves it.
+      </p>
+    </div>
   </>
 );
 

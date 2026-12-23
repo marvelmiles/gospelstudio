@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { cn } from "../../../lib/utils";
 import { FormattedText } from "../../../components/FormattedText";
+import type { SlideTextEditing } from "../../../hooks/useSlideTextEditor";
 import type { TextLayer } from "../types/layer";
 import { CANVAS_WIDTH } from "../lib/canvasCoordinates";
 import { layoutText } from "../lib/textLayout";
@@ -12,12 +14,20 @@ export const FittedText = ({
   layer,
   containerWidth,
   shadow,
+  editing,
 }: {
   layer: TextLayer;
   containerWidth: number;
   shadow: boolean;
+  /* Typing in the frame: all the words show as one part, each mapped to where it sits in the text. */
+  editing?: SlideTextEditing;
 }) => {
-  const fitting = useTextFitting();
+  const shownFitting = useTextFitting();
+  const isEditing = Boolean(editing);
+  const fitting = useMemo(
+    () => (isEditing ? { ...shownFitting, breakdown: false } : shownFitting),
+    [isEditing, shownFitting],
+  );
   const layout = useMemo(() => layoutText(layer, fitting), [layer, fitting]);
   const { text } = layer;
   const inContainer = (canvasPx: number) =>
@@ -34,15 +44,27 @@ export const FittedText = ({
       className="relative flex size-full flex-col overflow-hidden"
     >
       <div
+        ref={editing?.ref}
+        contentEditable={isEditing || undefined}
+        suppressContentEditableWarning={isEditing}
+        spellCheck={isEditing ? false : undefined}
+        role={isEditing ? "textbox" : undefined}
+        aria-multiline={isEditing || undefined}
+        aria-label={isEditing ? "Text" : undefined}
+        onKeyDown={editing?.onKeyDown}
         style={{
           ...typeStyle({ ...text, shadow }),
           fontSize: inContainer(layout.fontSize),
         }}
-        className="w-full break-words whitespace-pre-wrap"
+        className={cn(
+          "w-full break-words whitespace-pre-wrap",
+          isEditing && "cursor-text outline-none",
+        )}
       >
         <FormattedText
-          text={layout.contentAt(layer.part)}
+          text={isEditing ? layer.content : layout.contentAt(layer.part)}
           baseWeight={text.fontWeight}
+          sourceBase={isEditing ? 0 : undefined}
           scale={(layout.scale * CANVAS_WIDTH) / containerWidth}
         />
       </div>

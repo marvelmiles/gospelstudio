@@ -9,7 +9,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import type { AppNavigationItem } from "./appNavigation";
+import { groupMoreItems, type AppNavigationItem } from "./appNavigation";
 import { isRouteActive } from "../../routes";
 import { APP_NAME } from "../../lib/appInfo";
 
@@ -69,32 +69,35 @@ export const NavDrawer = ({
   pathname,
   destinations,
   actions,
-}: NavDrawerProps) => (
-  <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
-    <SheetContent
-      side="right"
-      showCloseButton={false}
-      aria-describedby={undefined}
-      className="w-[min(320px,88vw)] gap-0 overflow-y-auto bg-sidebar px-3.5 pt-4 pb-7 shadow-overlay sm:max-w-none"
-    >
-      <SheetHeader className="mb-4.5 flex-row items-center justify-between p-0 px-0.5">
-        <SheetTitle className="text-[17px]">{APP_NAME}</SheetTitle>
-        <SheetClose asChild>
-          <IconButton icon={X} title="Close menu" />
-        </SheetClose>
-      </SheetHeader>
-      <NavSection
-        title="Go to"
-        items={destinations}
-        pathname={pathname}
-        onClose={onClose}
-      />
-      <NavSection
-        title="Studio"
-        items={actions}
-        pathname={pathname}
-        onClose={onClose}
-      />
-    </SheetContent>
-  </Sheet>
-);
+}: NavDrawerProps) => {
+  const { places, customize } = groupMoreItems(actions);
+  return (
+    <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="w-[min(320px,88vw)] gap-0 overflow-y-auto bg-sidebar px-3.5 pt-4 pb-7 shadow-overlay sm:max-w-none"
+      >
+        <SheetHeader className="mb-4.5 flex-row items-center justify-between p-0 px-0.5">
+          <SheetTitle className="text-[17px]">{APP_NAME}</SheetTitle>
+          <SheetClose asChild>
+            <IconButton icon={X} title="Close menu" />
+          </SheetClose>
+        </SheetHeader>
+        <NavSection
+          title="Go to"
+          items={[...destinations, ...places]}
+          pathname={pathname}
+          onClose={onClose}
+        />
+        <NavSection
+          title="Customize"
+          items={customize}
+          pathname={pathname}
+          onClose={onClose}
+        />
+      </SheetContent>
+    </Sheet>
+  );
+};

@@ -5,6 +5,8 @@ import { cn } from "../../lib/utils";
 import { useStore } from "../../store/useStore";
 import { useAssetUrl } from "../../hooks/useAssetUrl";
 import { useLibrarySort } from "../../hooks/useLibrarySort";
+import { useIncrementalList } from "../../hooks/useIncrementalList";
+import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
 import type { LibrarySortOption } from "../../lib/librarySort";
 import { ATTENTION_CLASS, attentionAttribute } from "../../hooks/useAttention";
 import { audioPlayLength, formatDuration } from "../../lib/media";
@@ -64,6 +66,12 @@ interface SoundsListProps {
 const SoundsList = ({ attentionId, sort, onSort }: SoundsListProps) => {
   const audio = useStore((s) => s.audio);
   const sounds = useMemo(() => sortAssets(audio, sort), [audio, sort]);
+  const shown = useIncrementalList(
+    sounds,
+    sort,
+    undefined,
+    sounds.findIndex((item) => item.id === attentionId),
+  );
   const beginUpload = useStore((s) => s.beginUpload);
   const removeAudio = useStore((s) => s.removeAudio);
   const openEditor = useOpenAssetEditor();
@@ -106,7 +114,7 @@ const SoundsList = ({ attentionId, sort, onSort }: SoundsListProps) => {
           bare
         />
       ) : (
-        sounds.map((item) => (
+        shown.visibleItems.map((item) => (
           <AudioRow
             key={item.id}
             item={item}
@@ -125,6 +133,7 @@ const SoundsList = ({ attentionId, sort, onSort }: SoundsListProps) => {
           />
         ))
       )}
+      <LoadMoreFooter list={shown} noun="sounds" />
       {sharing.target && (
         <ShareModal
           records={sharing.target.records}

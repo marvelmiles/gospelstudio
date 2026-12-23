@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,10 @@ interface SearchInputProps {
   onChange: (value: string) => void;
   placeholder?: string;
   className?: string;
+  /* Called for keys the box does not use itself. */
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+  /* Takes focus when its dialog opens. */
+  autoFocus?: boolean;
 }
 
 export const SearchInput = ({
@@ -16,6 +20,8 @@ export const SearchInput = ({
   onChange,
   placeholder = "Search…",
   className,
+  onKeyDown,
+  autoFocus = false,
 }: SearchInputProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const filled = value.length > 0;
@@ -36,11 +42,14 @@ export const SearchInput = ({
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        data-autofocus={autoFocus || undefined}
         onKeyDown={(event) => {
           if (event.key === "Escape" && filled) {
             event.preventDefault();
             clear();
+            return;
           }
+          onKeyDown?.(event);
         }}
         className={cn("pl-9", filled && "pr-9")}
       />

@@ -66,7 +66,7 @@ export const NameDialog = ({
         <Field label={label} error={touched ? error : null}>
           <Input
             value={name}
-            autoFocus
+            data-autofocus
             onFocus={(event) => event.target.select()}
             aria-invalid={touched && Boolean(error)}
             onChange={(event) => setName(event.target.value)}

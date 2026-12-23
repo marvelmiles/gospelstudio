@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/shared/Modal";
 import { pageClassName } from "@/components/shared/PageHeader";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
-import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
+import { usePageMeta } from "../../../hooks/usePageMeta";
 import { isAccountsAvailable } from "../../../lib/apiServer";
 import routes from "../../../routes";
 import { useAuthStore } from "../../account/session/authStore";
@@ -140,7 +140,7 @@ const SignInPrompt = ({
 };
 
 export const PricingPage = () => {
-  useDocumentTitle("Pricing");
+  usePageMeta("pricing");
   const [params, setParams] = useSearchParams();
   const [interval, setBillingInterval] = useState<BillingInterval>(
     params.get(INTERVAL_PARAM) === "year" ? "year" : "month",

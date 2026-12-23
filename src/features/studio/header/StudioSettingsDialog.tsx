@@ -45,6 +45,17 @@ export const StudioSettingsDialog = ({ onClose }: { onClose: () => void }) => {
       </PropertySection>
 
       <PropertySection
+        title="Fixing words"
+        info="When you choose Edit text on a passage or manuscript and correct a word, the same word is corrected in the passage or manuscript in your library, so it is right next time too. Bold, colour, size and other formatting always stay in this production. With this off, word fixes stay in this production too."
+      >
+        <SwitchField
+          label="Send word fixes to the passage or manuscript in your library"
+          checked={settings.syncWordFixes}
+          onChange={(syncWordFixes) => updateSettings({ syncWordFixes })}
+        />
+      </PropertySection>
+
+      <PropertySection
         title="Long text"
         info="Words are sized to fill their box. When they don't all fit, or you zoom in, the rest moves to another slide that you reach with Next. With this off, everything stays on one slide and words that don't fit are cut off."
       >

@@ -15,9 +15,11 @@ type TextStyleInlineKey =
   | "uppercase"
   | "textShadow";
 
-export type InlineStyleKey = TextStyleInlineKey | "raised";
+export type InlineStyleKey = TextStyleInlineKey | "capitalize" | "raised";
 
 export type InlineTextStyle = Pick<TextStyle, TextStyleInlineKey> & {
+  /* A capital at the start of each word, without changing the words. */
+  capitalize?: boolean;
   raised?: boolean;
 };
 
@@ -57,6 +59,11 @@ const ATTRIBUTES: Record<InlineStyleKey, Attribute> = {
   },
   uppercase: {
     token: "caps",
+    encode: (value) => (value ? "1" : "0"),
+    decode: (raw) => raw === "1",
+  },
+  capitalize: {
+    token: "title",
     encode: (value) => (value ? "1" : "0"),
     decode: (raw) => raw === "1",
   },

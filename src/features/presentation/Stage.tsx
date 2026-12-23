@@ -16,6 +16,7 @@ import {
   type VideoSurfaceHandle,
 } from "../../components/media/VideoSurface";
 import type { StageContent } from "./stageContent";
+import type { StagePan } from "./lib/stageView";
 import { backgroundCssOf } from "./lib/stageBackground";
 
 interface StageProps {
@@ -24,7 +25,8 @@ interface StageProps {
   animation: AnimationKind;
   view: PresentationView;
   zoom: number;
-  pan: { x: number; y: number };
+  pan: StagePan;
+  /* Called while the content is dragged, with the move as a share of the screen. The background stays put. */
   onPanBy: (dx: number, dy: number) => void;
   durationMs: number;
   easing: EasingKind;
@@ -75,7 +77,10 @@ export const Stage = ({
       }}
       onPointerMove={(e) => {
         if (!dragging.current) return;
-        onPanBy(e.clientX - last.current.x, e.clientY - last.current.y);
+        onPanBy(
+          (e.clientX - last.current.x) / window.innerWidth,
+          (e.clientY - last.current.y) / window.innerHeight,
+        );
         last.current = { x: e.clientX, y: e.clientY };
       }}
       onPointerUp={() => {
@@ -108,7 +113,7 @@ export const Stage = ({
       >
         <div
           style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transform: `translate(${pan.x * 100}vw, ${pan.y * 100}vh) scale(${zoom})`,
           }}
           className={cn("relative origin-center", VIEW_SIZE[view])}
         >

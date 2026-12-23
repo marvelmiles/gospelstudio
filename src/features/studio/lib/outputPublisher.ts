@@ -14,6 +14,10 @@ let lastProgram: OperatorMessage | null = null;
 let lastSeenAt = 0;
 let watchdog: number | undefined;
 
+export interface OutputPublisherHandlers {
+  onMove: (dx: number, dy: number) => void;
+}
+
 const setConnected = (isConnected: boolean): void => {
   if (useOutputStore.getState().isConnected !== isConnected)
     useOutputStore.setState({ isConnected });
@@ -40,7 +44,9 @@ const resendState = (): void => {
   });
 };
 
-export const startOutputPublisher = (): void => {
+export const startOutputPublisher = ({
+  onMove,
+}: OutputPublisherHandlers): void => {
   if (channel) return;
   channel = openStudioChannel((message) => {
     switch (message.type) {
@@ -53,6 +59,10 @@ export const startOutputPublisher = (): void => {
         return;
       case "bye":
         setConnected(false);
+        return;
+      case "move":
+        if (Number.isFinite(message.dx) && Number.isFinite(message.dy))
+          onMove(message.dx, message.dy);
         return;
       default:
         return;

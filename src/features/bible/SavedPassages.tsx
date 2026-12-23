@@ -21,6 +21,8 @@ import { useShareTarget } from "../share/lib/useShareTarget";
 import { saveOfflineMenuItem } from "../offline/offlineMenuItem";
 import { saveRecordsForOffline } from "../offline/saveForOffline";
 import { PinButton } from "@/components/shared/PinControl";
+import { KeepOnResetBadge } from "@/components/shared/KeepOnResetToggle";
+import { useKeepOnResetAction } from "@/components/shared/useKeepOnReset";
 import {
   CardActions,
   CardTitle,
@@ -187,6 +189,7 @@ const PassageCard = ({
   const theme =
     themes.find((t) => t.id === passage.defaultThemeId) || themes[0];
   const background = useBackgroundView(first, passage, theme, bgMap);
+  const keepAction = useKeepOnResetAction("scripture", passage);
 
   return (
     <div
@@ -212,7 +215,9 @@ const PassageCard = ({
         </div>
       </div>
       <div className={cardBodyClassName}>
-        <CardTitle title={passage.title} />
+        <CardTitle title={passage.title}>
+          <KeepOnResetBadge item={passage} />
+        </CardTitle>
         <div className={cardSubClassName}>
           {passage.version} · {formatCountLabel(passage.verses.length, "verse")}
         </div>
@@ -252,6 +257,7 @@ const PassageCard = ({
                     onClick: onShare,
                   },
                   saveOfflineMenuItem(onSaveOffline),
+                  ...(keepAction ? [keepAction] : []),
                 ]}
               />
             </>

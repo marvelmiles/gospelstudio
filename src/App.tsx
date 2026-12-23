@@ -17,43 +17,107 @@ import { UpdateNotice } from "./features/appUpdate/UpdateNotice";
 import { useAppWork } from "./features/appUpdate/useAppWork";
 import { Dashboard } from "./features/dashboard/Dashboard";
 import { ManuscriptLibrary } from "./features/manuscripts/ManuscriptLibrary";
-import { ManuscriptEditor } from "./features/manuscripts/ManuscriptEditor";
 import { BiblePage } from "./features/bible/BiblePage";
-import { ScriptureEditor } from "./features/bible/ScriptureEditor";
 import { ImagesPage, VideosPage } from "./features/media/MediaLibraryPage";
-import {
-  ImageEditorPage,
-  VideoEditorPage,
-} from "./features/media/MediaEditorPage";
 import { SharePage } from "./features/share/SharePage";
 import { CameraSharePage } from "./features/cameraShare/CameraSharePage";
 import { AccountCameraPrompt } from "./features/cameraShare/AccountCameraPrompt";
 import { StudioPage } from "./features/studio/StudioPage";
-import { StudioItemPage } from "./features/studio/itemEditor/StudioItemPage";
 import { StudioRuntime } from "./features/studio/StudioRuntime";
 import { StudioPip } from "./features/studio/pip/StudioPip";
 import { RecordingReadyDialog } from "./features/studio/recording/RecordingReadyDialog";
 import { Presentation } from "./features/presentation/Presentation";
 import { useActivityReporting } from "./features/activity/useActivityReporting";
 import { AssetsModal } from "./features/assets/AssetsModal";
-import { AudioEditorPage } from "./features/assets/AudioEditorPage";
-import { AssetUsageEditorPage } from "./features/assets/AssetUsageEditorPage";
 import { SettingsModal } from "./features/settings/SettingsModal";
 import { ThemesPage } from "./features/themes/ThemesPage";
 import { ShortcutsModal } from "./features/shortcuts/ShortcutsModal";
-import { AboutModal } from "./features/about/AboutModal";
-import { SignInPage } from "./features/account/pages/SignInPage";
-import { SignUpPage } from "./features/account/pages/SignUpPage";
-import { ForgotPasswordPage } from "./features/account/pages/ForgotPasswordPage";
-import { ResetPasswordPage } from "./features/account/pages/ResetPasswordPage";
-import { AccountPage } from "./features/account/pages/AccountPage";
 import { SyncResumeDialog } from "./features/sync/components/SyncResumeDialog";
 import { useRealtimeLifecycle } from "./features/realtime/useRealtimeLifecycle";
 import { useSyncLifecycle } from "./features/sync/useSyncLifecycle";
 import { useBillingLifecycle } from "./features/billing/useBillingLifecycle";
-import { TermsPage } from "./features/billing/pages/TermsPage";
 import { PricingPage } from "./features/billing/pages/PricingPage";
+import { HelpPage } from "./features/about/HelpPage";
 import routes, { isSelfScrollingRoute } from "./routes";
+
+/* Pages people open from inside the app load when first opened, so the pages people arrive on load faster. */
+const ManuscriptEditor = lazy(() =>
+  import("./features/manuscripts/ManuscriptEditor").then((module) => ({
+    default: module.ManuscriptEditor,
+  })),
+);
+
+const ScriptureEditor = lazy(() =>
+  import("./features/bible/ScriptureEditor").then((module) => ({
+    default: module.ScriptureEditor,
+  })),
+);
+
+const ImageEditorPage = lazy(() =>
+  import("./features/media/MediaEditorPage").then((module) => ({
+    default: module.ImageEditorPage,
+  })),
+);
+
+const VideoEditorPage = lazy(() =>
+  import("./features/media/MediaEditorPage").then((module) => ({
+    default: module.VideoEditorPage,
+  })),
+);
+
+const AudioEditorPage = lazy(() =>
+  import("./features/assets/AudioEditorPage").then((module) => ({
+    default: module.AudioEditorPage,
+  })),
+);
+
+const AssetUsageEditorPage = lazy(() =>
+  import("./features/assets/AssetUsageEditorPage").then((module) => ({
+    default: module.AssetUsageEditorPage,
+  })),
+);
+
+const StudioItemPage = lazy(() =>
+  import("./features/studio/itemEditor/StudioItemPage").then((module) => ({
+    default: module.StudioItemPage,
+  })),
+);
+
+const SignInPage = lazy(() =>
+  import("./features/account/pages/SignInPage").then((module) => ({
+    default: module.SignInPage,
+  })),
+);
+
+const SignUpPage = lazy(() =>
+  import("./features/account/pages/SignUpPage").then((module) => ({
+    default: module.SignUpPage,
+  })),
+);
+
+const ForgotPasswordPage = lazy(() =>
+  import("./features/account/pages/ForgotPasswordPage").then((module) => ({
+    default: module.ForgotPasswordPage,
+  })),
+);
+
+const ResetPasswordPage = lazy(() =>
+  import("./features/account/pages/ResetPasswordPage").then((module) => ({
+    default: module.ResetPasswordPage,
+  })),
+);
+
+const AccountPage = lazy(() =>
+  import("./features/account/pages/AccountPage").then((module) => ({
+    default: module.AccountPage,
+  })),
+);
+
+const TermsPage = lazy(() =>
+  import("./features/billing/pages/TermsPage").then((module) => ({
+    default: module.TermsPage,
+  })),
+);
 
 const BillingPage = lazy(() =>
   import("./features/billing/pages/BillingPage").then((module) => ({
@@ -117,80 +181,89 @@ const App = () => {
         {loading ? (
           <LoadingArea />
         ) : (
-          <Routes>
-            <Route path={routes.dashboard()} element={<Dashboard />} />
-            <Route
-              path={routes.manuscripts()}
-              element={<ManuscriptLibrary />}
-            />
-            <Route path={routes.manuscript()} element={<ManuscriptEditor />} />
-            <Route path={routes.bible()} element={<BiblePage />} />
-            <Route path={routes.passage()} element={<ScriptureEditor />} />
-            <Route path={routes.images()} element={<ImagesPage />} />
-            <Route path={routes.image()} element={<ImageEditorPage />} />
-            <Route path={routes.videos()} element={<VideosPage />} />
-            <Route path={routes.video()} element={<VideoEditorPage />} />
-            <Route path={routes.sound()} element={<AudioEditorPage />} />
-            <Route
-              path={routes.assetUsage()}
-              element={<AssetUsageEditorPage />}
-            />
-            <Route path={routes.themes()} element={<ThemesPage />} />
-            <Route path={routes.theme()} element={<ThemesPage />} />
-            <Route path={routes.studio()} element={<StudioPage />} />
-            <Route path={routes.studioItem()} element={<StudioItemPage />} />
-            <Route path={routes.cameraShare()} element={<CameraSharePage />} />
-            <Route path={routes.share()} element={<SharePage />} />
-            <Route path={routes.signIn()} element={<SignInPage />} />
-            <Route path={routes.signUp()} element={<SignUpPage />} />
-            <Route
-              path={routes.forgotPassword()}
-              element={<ForgotPasswordPage />}
-            />
-            <Route
-              path={routes.resetPassword()}
-              element={<ResetPasswordPage />}
-            />
-            <Route path={routes.account()} element={<AccountPage />} />
-            <Route
-              path={routes.syncActivity()}
-              element={
-                <Suspense fallback={<LoadingArea />}>
-                  <SyncActivityPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path={routes.billing()}
-              element={
-                <Suspense fallback={<LoadingArea />}>
-                  <BillingPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path={routes.usage()}
-              element={
-                <Suspense fallback={<LoadingArea />}>
-                  <UsagePage />
-                </Suspense>
-              }
-            />
-            <Route path={routes.pricing()} element={<PricingPage />} />
-            <Route path={routes.terms()} element={<TermsPage />} />
-            <Route
-              path={routes.analytics()}
-              element={
-                <Suspense fallback={<LoadingArea />}>
-                  <AnalyticsDashboardPage />
-                </Suspense>
-              }
-            />
-            <Route
-              path={routes.notFound()}
-              element={<Navigate to={routes.dashboard()} replace />}
-            />
-          </Routes>
+          <Suspense fallback={<LoadingArea />}>
+            <Routes>
+              <Route path={routes.dashboard()} element={<Dashboard />} />
+              <Route
+                path={routes.manuscripts()}
+                element={<ManuscriptLibrary />}
+              />
+              <Route
+                path={routes.manuscript()}
+                element={<ManuscriptEditor />}
+              />
+              <Route path={routes.bible()} element={<BiblePage />} />
+              <Route path={routes.passage()} element={<ScriptureEditor />} />
+              <Route path={routes.images()} element={<ImagesPage />} />
+              <Route path={routes.image()} element={<ImageEditorPage />} />
+              <Route path={routes.videos()} element={<VideosPage />} />
+              <Route path={routes.video()} element={<VideoEditorPage />} />
+              <Route path={routes.sound()} element={<AudioEditorPage />} />
+              <Route
+                path={routes.assetUsage()}
+                element={<AssetUsageEditorPage />}
+              />
+              <Route path={routes.themes()} element={<ThemesPage />} />
+              <Route path={routes.theme()} element={<ThemesPage />} />
+              <Route path={routes.studio()} element={<StudioPage />} />
+              <Route path={routes.studioItem()} element={<StudioItemPage />} />
+              <Route
+                path={routes.cameraShare()}
+                element={<CameraSharePage />}
+              />
+              <Route path={routes.share()} element={<SharePage />} />
+              <Route path={routes.signIn()} element={<SignInPage />} />
+              <Route path={routes.signUp()} element={<SignUpPage />} />
+              <Route
+                path={routes.forgotPassword()}
+                element={<ForgotPasswordPage />}
+              />
+              <Route
+                path={routes.resetPassword()}
+                element={<ResetPasswordPage />}
+              />
+              <Route path={routes.account()} element={<AccountPage />} />
+              <Route
+                path={routes.syncActivity()}
+                element={
+                  <Suspense fallback={<LoadingArea />}>
+                    <SyncActivityPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={routes.billing()}
+                element={
+                  <Suspense fallback={<LoadingArea />}>
+                    <BillingPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={routes.usage()}
+                element={
+                  <Suspense fallback={<LoadingArea />}>
+                    <UsagePage />
+                  </Suspense>
+                }
+              />
+              <Route path={routes.pricing()} element={<PricingPage />} />
+              <Route path={routes.terms()} element={<TermsPage />} />
+              <Route path={routes.help()} element={<HelpPage />} />
+              <Route
+                path={routes.analytics()}
+                element={
+                  <Suspense fallback={<LoadingArea />}>
+                    <AnalyticsDashboardPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path={routes.notFound()}
+                element={<Navigate to={routes.dashboard()} replace />}
+              />
+            </Routes>
+          </Suspense>
         )}
       </main>
 
@@ -204,7 +277,6 @@ const App = () => {
       <AssetsModal />
       <SettingsModal />
       <ShortcutsModal />
-      <AboutModal />
       <UploadLabelModal />
       <GoLiveTipDialog />
       <GuideModal />

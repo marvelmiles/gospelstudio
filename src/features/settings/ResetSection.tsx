@@ -6,7 +6,7 @@ import { InfoTip } from "@/components/shared/InfoTip";
 import { SectionTitle } from "@/components/shared/Field";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/shared/Modal";
-import { MAX_KEPT_ITEMS } from "../../lib/keepOnReset";
+import { useKeepSlots } from "@/components/shared/useKeepOnReset";
 import { APP_NAME } from "../../lib/appInfo";
 import { useAuthStore } from "../account/session/authStore";
 
@@ -20,6 +20,9 @@ export const ResetSection = ({
   onBeforeReset: () => void;
 }) => {
   const resetApp = useStore((s) => s.resetApp);
+  const slots = useKeepSlots();
+  const survivors = keptItems.slice(0, slots.limit);
+  const leftOut = keptItems.length - survivors.length;
   const isSignedIn = useAuthStore((state) => state.status === "signedIn");
   const [isConfirming, setIsConfirming] = useState(false);
   const [typedPhrase, setTypedPhrase] = useState("");
@@ -32,8 +35,8 @@ export const ResetSection = ({
             Restore {APP_NAME} to its original state, exactly like the first
             time you opened it.{" "}
             {keptItems.length > 0
-              ? `${keptItems.length} of ${MAX_KEPT_ITEMS} "keep on reset" slots are in use, and those items will survive.`
-              : `Manuscripts and custom themes you mark "Keep on reset" (up to ${MAX_KEPT_ITEMS}) survive this.`}
+              ? `${Math.min(keptItems.length, slots.limit)} of your plan's ${slots.limit} "keep on reset" slots are in use, and those items will survive.`
+              : `Manuscripts, passages, images, videos, themes and productions you mark "Keep on reset" (up to ${slots.limit} on your plan) survive this.`}
           </InfoTip>
         }
       >
@@ -86,19 +89,26 @@ export const ResetSection = ({
             <div className="text-[13.5px] leading-[1.6] text-foreground">
               This permanently deletes{" "}
               <strong>
-                all your manuscripts, custom themes, backgrounds, audio, and
-                settings
+                all your manuscripts, saved passages, images, videos, studio
+                productions, custom themes, backgrounds, audio and settings
               </strong>
               , and restores the built-in defaults. You&apos;ll be treated as a
               first-time user again. This can&apos;t be undone, so export a
               backup first if you want to keep anything.
-              {keptItems.length > 0 && (
+              {survivors.length > 0 && (
                 <>
                   {" "}
-                  The {keptItems.length} item
-                  {keptItems.length === 1 ? "" : "s"} you marked{" "}
+                  The {survivors.length} item
+                  {survivors.length === 1 ? "" : "s"} you marked{" "}
                   <strong>Keep on reset</strong> will survive:{" "}
-                  {keptItems.join(", ")}.
+                  {survivors.join(", ")}.
+                </>
+              )}
+              {leftOut > 0 && (
+                <>
+                  {" "}
+                  Your plan keeps {slots.limit}, so {leftOut} more marked item
+                  {leftOut === 1 ? "" : "s"} will be deleted.
                 </>
               )}
             </div>

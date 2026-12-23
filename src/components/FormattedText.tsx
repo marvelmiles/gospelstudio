@@ -36,6 +36,15 @@ const decorationOf = (segment: FormattedSegment): string | undefined => {
 
 const RAISED_SIZE = `${RAISED_SCALE}em`;
 
+const textTransformOf = (
+  inline: InlineTextStyle,
+): CSSProperties["textTransform"] => {
+  if (inline.uppercase) return "uppercase";
+  if (inline.capitalize) return "capitalize";
+  if (inline.uppercase === false || inline.capitalize === false) return "none";
+  return undefined;
+};
+
 const styleOf = (
   segment: FormattedSegment,
   baseWeight: number,
@@ -59,12 +68,7 @@ const styleOf = (
       inline.letterSpacing != null
         ? `${inline.letterSpacing * scale}cqw`
         : undefined,
-    textTransform:
-      inline.uppercase === undefined
-        ? undefined
-        : inline.uppercase
-          ? "uppercase"
-          : "none",
+    textTransform: textTransformOf(inline),
     textShadow: inline.textShadow,
     fontStyle: segment.italic ? "italic" : undefined,
     textDecoration: decorationOf(segment),

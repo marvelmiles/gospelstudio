@@ -16,6 +16,11 @@ import type { Background, Manuscript, MediaItem } from "../../../types";
 import { useStore } from "../../../store/useStore";
 import { useMediaLibrary } from "../../../hooks/useMediaLibrary";
 import { useIncrementalList } from "../../../hooks/useIncrementalList";
+import {
+  PICK_ACTIVE_CLASS,
+  PICK_OPTION,
+  usePickerKeys,
+} from "../../../hooks/usePickerKeys";
 import { buildSearchIndex, matchesSearch } from "../../../lib/search";
 import { cn } from "../../../lib/utils";
 import { Modal } from "@/components/shared/Modal";
@@ -164,6 +169,9 @@ export const LibraryPicker = ({
     [entries, deferredQuery],
   );
   const list = useIncrementalList(filtered, `${kind}:${deferredQuery}`);
+  const { attachList, onKeyDown: pickWithKeys } = usePickerKeys(
+    `${kind}:${deferredQuery}`,
+  );
 
   if (!kind) return null;
   const copy = COPY[kind];
@@ -185,6 +193,8 @@ export const LibraryPicker = ({
         value={query}
         onChange={setQuery}
         placeholder={copy.search}
+        onKeyDown={pickWithKeys}
+        autoFocus
         className="mb-3.5 min-w-0"
       />
       {filtered.length === 0 ? (
@@ -200,7 +210,9 @@ export const LibraryPicker = ({
       ) : (
         <>
           <div
+            ref={attachList}
             className={cn(
+              PICK_ACTIVE_CLASS,
               isVisual
                 ? "grid grid-cols-[repeat(auto-fill,minmax(min(150px,100%),1fr))] gap-2.5"
                 : "flex flex-col gap-1.5",
@@ -235,6 +247,7 @@ const EntryButton = memo(
     isVisual ? (
       <button
         type="button"
+        {...PICK_OPTION}
         onClick={() => onChoose(entry)}
         className="flex flex-col gap-1.5 rounded-xl border border-border bg-background p-1.5 text-left transition-colors hover:border-primary"
       >
@@ -255,6 +268,7 @@ const EntryButton = memo(
     ) : (
       <button
         type="button"
+        {...PICK_OPTION}
         onClick={() => onChoose(entry)}
         className="flex w-full items-center gap-2.75 rounded-[11px] border border-border bg-background px-3 py-2.5 text-left transition-colors hover:border-primary"
       >

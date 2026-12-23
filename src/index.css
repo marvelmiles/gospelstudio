@@ -4,6 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant touch (@media (hover: none));
 @custom-variant roomy (@media (min-width: 48rem) and (min-height: 34rem));
+/* Laptop screens where the Studio has little height to spare. */
+@custom-variant low (@media (min-width: 75.25rem) and (max-height: 56rem));
+@custom-variant lowest (@media (min-width: 75.25rem) and (max-height: 46rem));
 
 :root {
   --radius: 0.625rem;

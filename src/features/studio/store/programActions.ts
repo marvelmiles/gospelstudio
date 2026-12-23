@@ -23,7 +23,19 @@ export const goLive = (mode: TakeMode): void => {
     mode === "cut"
       ? { ...snapshot, transition: { kind: "cut", durationMs: 0 } }
       : snapshot;
-  editProduction((current) => ({ ...current, program }), { record: false });
+  editProduction(
+    (current) => {
+      const offset =
+        current.program?.sceneId === program.sceneId
+          ? current.program.contentOffset
+          : undefined;
+      return {
+        ...current,
+        program: offset ? { ...program, contentOffset: offset } : program,
+      };
+    },
+    { record: false },
+  );
   trackSceneActivated();
 };
 

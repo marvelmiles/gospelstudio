@@ -2,7 +2,7 @@ import { cn } from "../../../lib/utils";
 import { usePreviewScene } from "../store/productionStore";
 import { MonitorFrame } from "../program/MonitorFrame";
 import { useEditorStore } from "../store/editorStore";
-import { zoomLayer } from "../store/layerActions";
+import { stepItemZoom } from "../store/zoomActions";
 import { ProductionCanvas } from "./ProductionCanvas";
 import { ZoomControls } from "./ZoomControls";
 
@@ -34,7 +34,7 @@ export const PreviewMonitor = ({
           selected && (
             <ZoomControls
               layer={selected}
-              onStep={(step) => zoomLayer(selected, step)}
+              onStep={(step) => stepItemZoom(selected, step)}
             />
           )
         }

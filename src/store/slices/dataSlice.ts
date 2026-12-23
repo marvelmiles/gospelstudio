@@ -17,6 +17,7 @@ import { planDefaultManuscripts } from "../../lib/manuscript/defaults";
 import { dataFileSchema } from "../../lib/schema";
 import { mergeImportedPrefs } from "../importedPrefs";
 import {
+  readAllKeys,
   readAllRecords,
   clearStore,
   deleteRecord,
@@ -27,6 +28,7 @@ import type { StoreName, WriteOptions } from "../../lib/storage";
 import { thumbId } from "../../lib/fileStore";
 import { invalidateBlobUrls, resetBlobUrls } from "../../lib/blobUrls";
 import { survivingAfterReset } from "../../lib/keepOnReset";
+import { currentKeepLimit, keepableLibraryOf } from "./keepOnResetSlice";
 import {
   exportBackup,
   importBackupFiles,
@@ -77,6 +79,18 @@ import { restartDeviceSync } from "../../features/sync/syncSettings";
 
 const MIN_RESET_OVERLAY_MS = 900;
 const SYSTEM_WRITE: WriteOptions = { tracked: false };
+
+/* Kept pictures and videos keep their files. Deleting the rest one by one means a large kept video is never read back in. */
+const clearFilesExcept = async (keptIds: string[]): Promise<void> => {
+  if (keptIds.length === 0) return clearStore("files", SYSTEM_WRITE);
+  const kept = new Set(keptIds);
+  const ids = await readAllKeys("files");
+  await Promise.all(
+    ids
+      .filter((id) => !kept.has(id))
+      .map((id) => deleteRecord("files", id, SYSTEM_WRITE)),
+  );
+};
 
 export interface DataSlice {
   loading: boolean;
@@ -379,17 +393,22 @@ export const createDataSlice: SliceCreator<DataSlice> = (set, get) => ({
     const startedAt = Date.now();
     let keptTotal = 0;
     try {
+      await flushSave();
+      await loadProductions().catch(() => undefined);
       const survivors = survivingAfterReset({
-        manuscripts: get().manuscripts,
-        themes: get().themes,
+        library: keepableLibraryOf(get()),
+        limit: currentKeepLimit(),
         seedManuscripts: await seedManuscripts(),
         builtInThemes: THEMES,
         builtInBackgrounds: BACKGROUNDS,
         builtInAudio: DEFAULT_AUDIO,
         defaultThemeId: DEFAULT_PREFS.defaultManuscriptThemeId,
       });
-      keptTotal =
-        survivors.keptManuscripts.length + survivors.keptThemes.length;
+      keptTotal = survivors.keptTotal;
+      const keptProductionIds = new Set(survivors.productionIds);
+      const keptProductions = allProductions().filter((production) =>
+        keptProductionIds.has(production.id),
+      );
 
       await Promise.all(
         (
@@ -401,13 +420,18 @@ export const createDataSlice: SliceCreator<DataSlice> = (set, get) => ({
             "backgrounds",
             "audio",
             "prefs",
-            "files",
           ] as StoreName[]
         ).map((store) => clearStore(store, SYSTEM_WRITE)),
+      );
+      await clearFilesExcept(
+        survivors.media.flatMap((item) => [item.id, thumbId(item.id)]),
       );
       await clearStudioStorage(SYSTEM_WRITE);
       resetStudio();
       await saveRecords("manuscripts", survivors.manuscripts, SYSTEM_WRITE);
+      await saveRecords("scriptures", survivors.scriptures, SYSTEM_WRITE);
+      await saveRecords("media", survivors.media, SYSTEM_WRITE);
+      await saveRecords("productions", keptProductions, SYSTEM_WRITE);
       for (const theme of survivors.themes)
         await saveRecord("themes", theme, SYSTEM_WRITE);
       const freshPrefs: Prefs = {
@@ -418,8 +442,8 @@ export const createDataSlice: SliceCreator<DataSlice> = (set, get) => ({
       await restartDeviceSync();
       set({
         manuscripts: survivors.manuscripts,
-        scriptures: [],
-        media: [],
+        scriptures: survivors.scriptures,
+        media: survivors.media,
         builtInMedia: BUILT_IN_MEDIA,
         themes: survivors.themes,
         backgrounds: BACKGROUNDS,

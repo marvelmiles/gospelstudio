@@ -28,6 +28,7 @@ import { PresentationControls } from "./PresentationControls";
 import { PresenterBar } from "./PresenterBar";
 import { PresenterPip } from "./PresenterPip";
 import { ZoomBadge } from "./ZoomBadge";
+import { SendZoomButton } from "./SendZoomButton";
 import { VideoSurface } from "../../components/media/VideoSurface";
 import { AudioSurface } from "../../components/media/AudioSurface";
 import { VideoTransportBar } from "../../components/media/VideoTransportBar";
@@ -60,7 +61,12 @@ export const Presentation = () => {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<MediaSurfaceHandle>(null);
-  const presentation = usePresentation({ rootRef, videoRef, shortcutGate });
+  const presentation = usePresentation({
+    rootRef,
+    videoRef,
+    shortcutGate,
+    isLive: isBroadcasting,
+  });
   const togglePopOut = useCallback(() => {
     if (mode === "pip") {
       setPresentationMode("stage");
@@ -95,7 +101,8 @@ export const Presentation = () => {
     slideIndex,
     paused: isPaused,
     zoom,
-    pan,
+    liveZoom,
+    livePan,
     view,
   } = presentation;
   const videoRate = videoSettings?.playbackRate ?? 1;
@@ -116,8 +123,8 @@ export const Presentation = () => {
             item: deck.item,
             slideIndex,
             paused: isPaused,
-            zoom,
-            pan,
+            zoom: liveZoom,
+            pan: livePan,
             view,
             media: isVideoSlide ? mediaPlayback : undefined,
             assets: presentAssets,
@@ -127,8 +134,8 @@ export const Presentation = () => {
       deck,
       slideIndex,
       isPaused,
-      zoom,
-      pan,
+      liveZoom,
+      livePan,
       view,
       isVideoSlide,
       mediaPlayback,
@@ -136,12 +143,21 @@ export const Presentation = () => {
     ],
   );
 
-  usePresentBroadcast(isBroadcasting, presentState, {
-    isActive: isVideoSlide,
-    playing: mediaPlayback.playing,
-    rate: videoRate,
-    getTime: getVideoTime,
-  });
+  const { panBy, panLive } = presentation;
+  usePresentBroadcast(
+    isBroadcasting,
+    presentState,
+    {
+      isActive: isVideoSlide,
+      playing: mediaPlayback.playing,
+      rate: videoRate,
+      getTime: getVideoTime,
+    },
+    (dx, dy) => {
+      panBy(dx, dy);
+      panLive(dx, dy);
+    },
+  );
 
   useEffect(() => {
     if (isExtended && !hasAnnouncedDisplay.current) {
@@ -264,6 +280,8 @@ export const Presentation = () => {
           paused={presentation.playbackPaused}
           zoom={zoom}
           onResetZoom={presentation.resetZoom}
+          hasUnsentZoom={presentation.hasUnsentZoom}
+          onSendZoom={presentation.sendZoom}
           isLive={isBroadcasting}
           videoHost={videoHost}
           videoProgress={videoProgress}
@@ -304,8 +322,8 @@ export const Presentation = () => {
           content={presentation.frame.content}
           animation={presentation.frame.animation}
           view={isBroadcasting ? "normal" : view}
-          zoom={isBroadcasting ? 1 : zoom}
-          pan={isBroadcasting ? { x: 0, y: 0 } : pan}
+          zoom={zoom}
+          pan={presentation.pan}
           onPanBy={presentation.panBy}
           durationMs={presentation.prefs.transitionDuration}
           easing={presentation.prefs.easing}
@@ -313,6 +331,9 @@ export const Presentation = () => {
         />
 
         <ZoomBadge zoom={zoom} />
+        {presentation.hasUnsentZoom && (
+          <SendZoomButton onSend={presentation.sendZoom} />
+        )}
 
         <PresentationControls
           paused={presentation.playbackPaused}

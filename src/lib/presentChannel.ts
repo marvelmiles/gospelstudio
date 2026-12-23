@@ -58,6 +58,8 @@ export type PresentMessage =
   | { type: "state"; state: PresentState }
   | { type: "media-sync"; sync: MediaSync }
   | { type: "request-state" }
+  /* The content was dragged on the big screen itself, as a share of its width and height. */
+  | { type: "pan-by"; dx: number; dy: number }
   | { type: "bye" };
 
 export const DEFAULT_MEDIA_PLAYBACK: MediaPlayback = {

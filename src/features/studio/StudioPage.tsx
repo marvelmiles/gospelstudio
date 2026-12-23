@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useMediaQuery } from "usehooks-ts";
 import { usePageMeta } from "../../hooks/usePageMeta";
 import { useTrackEventWhen } from "../../hooks/useTrackEventOnce";
@@ -7,14 +7,14 @@ import { LoadingArea } from "@/components/shared/LoadingArea";
 import { ProductionHeader } from "./header/ProductionHeader";
 import { PreviewMonitor } from "./canvas/PreviewMonitor";
 import { LivePanel } from "./program/LivePanel";
-import { SceneStrip } from "./scenes/SceneStrip";
+import { FollowBar } from "./follow/FollowBar";
 import { StudioSidebar } from "./sidebar/StudioSidebar";
 import { SourceStreamsContext } from "./render/renderSurface";
 import { useOperatorStreams } from "./hooks/useOperatorStreams";
 import { useStudioShortcuts } from "./hooks/useStudioShortcuts";
 import { useProductionSession } from "./hooks/useProductionSession";
 import { useProductionStore } from "./store/productionStore";
-import { setStudioOpen } from "./store/editorStore";
+import { setStudioOpen, useEditorStore } from "./store/editorStore";
 
 const WIDE_LAYOUT_QUERY = "(min-width: 75.25rem)";
 
@@ -49,23 +49,39 @@ export const StudioPage = () => {
   );
 };
 
-const SidebarCard = ({ className }: { className?: string }) => (
-  <div
-    className={cn(
-      "flex min-h-0 flex-col rounded-2xl border border-border bg-secondary/55 p-3",
-      className,
-    )}
-  >
-    <StudioSidebar />
-  </div>
-);
+const SidebarCard = ({ className }: { className?: string }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const revealRequest = useEditorStore((state) => state.sidebarRevealRequest);
+
+  /* On a small screen the sidebar sits below everything, so a menu that opens something in it scrolls it into sight. */
+  useEffect(() => {
+    if (revealRequest > 0)
+      cardRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [revealRequest]);
+
+  return (
+    <div
+      ref={cardRef}
+      className={cn(
+        "flex min-h-0 flex-col rounded-2xl border border-border bg-secondary/55 p-3",
+        className,
+      )}
+    >
+      <StudioSidebar />
+    </div>
+  );
+};
 
 const WideLayout = () => (
   <div className="grid min-h-0 flex-1 grid-cols-[17.5rem_minmax(0,1fr)_clamp(18.75rem,26%,28rem)] gap-4 p-3 laptop:px-4">
     <SidebarCard />
-    <div className="flex min-h-0 min-w-0 flex-col gap-3">
-      <PreviewMonitor className="min-h-0 flex-1" fitHeight />
-      <SceneStrip />
+    {/* The Preview takes the room it can fill at its width; the search bar gets the rest, to show more of each verse and slide. */}
+    <div className="@container flex min-h-0 min-w-0 flex-col gap-3">
+      <PreviewMonitor
+        className="max-h-[calc(100cqw*9/16+2.5rem)] min-h-0 flex-[1000_1_0%]"
+        fitHeight
+      />
+      <FollowBar className="max-h-[24rem] flex-[1_0_auto]" />
     </div>
     <LivePanel />
   </div>
@@ -74,10 +90,12 @@ const WideLayout = () => (
 const CompactLayout = () => (
   <div className="min-h-0 flex-1 overflow-y-auto p-3">
     <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(16.25rem,38%)]">
-      <PreviewMonitor />
+      <div className="flex min-w-0 flex-col gap-3">
+        <PreviewMonitor />
+        <FollowBar />
+      </div>
       <LivePanel />
     </div>
-    <SceneStrip className="mt-3" />
     <SidebarCard className="mt-3" />
   </div>
 );

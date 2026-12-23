@@ -18,6 +18,7 @@ export const DEFAULT_PREFS: Prefs = {
   presentationView: "normal",
   autoHideControls: true,
   autoHidePresenterBar: true,
+  syncZoomLive: false,
   bibleVersion: DEFAULT_BIBLE_VERSION,
   readVerseNumbers: true,
   defaultManuscriptThemeId: DEFAULT_MANUSCRIPT_THEME_ID,

@@ -337,6 +337,7 @@ const productionSettingsSchema = z
     defaultTransition: sceneTransitionSchema,
     autoUpdateScene: z.boolean(),
     breakdownText: z.boolean(),
+    syncWordFixes: z.boolean(),
   })
   .partial()
   .catch({});
@@ -382,6 +383,7 @@ const prefsSchema = z
       .catch(undefined),
     autoHideControls: z.boolean().optional().catch(undefined),
     autoHidePresenterBar: z.boolean().optional().catch(undefined),
+    syncZoomLive: z.boolean().optional().catch(undefined),
     bibleVersion: z.string().optional().catch(undefined),
     readVerseNumbers: z.boolean().optional().catch(undefined),
     defaultManuscriptThemeId: z.string().optional().catch(undefined),

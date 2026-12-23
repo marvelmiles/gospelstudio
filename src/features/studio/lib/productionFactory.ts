@@ -24,6 +24,7 @@ export const defaultProductionSettings = (): ProductionSettings => ({
   defaultTransition: { ...DEFAULT_SCENE_TRANSITION },
   autoUpdateScene: true,
   breakdownText: true,
+  syncWordFixes: true,
 });
 
 export const createScene = (
@@ -118,19 +119,20 @@ const withoutPlayback = (layer: Layer): Layer =>
     ? { ...layer, playback: { playing: false, restartToken: 0 } }
     : layer;
 
+/* shown turns a layer into what it puts on screen, such as the library words an item follows. */
 export const isSceneLive = (
   scene: Scene,
   program: ProgramSnapshot | null,
-): boolean =>
-  Boolean(
+  shown: (layer: Layer) => Layer = (layer) => layer,
+): boolean => {
+  const comparable = (layer: Layer) => withoutPlayback(shown(layer));
+  return Boolean(
     program &&
     program.sceneId === scene.id &&
     program.background === scene.background &&
-    deepEqual(
-      program.layers.map(withoutPlayback),
-      scene.layers.map(withoutPlayback),
-    ),
+    deepEqual(program.layers.map(comparable), scene.layers.map(comparable)),
   );
+};
 
 export const isSameSnapshot = (
   a: ProgramSnapshot,
@@ -162,6 +164,7 @@ export const summariseProduction = (
   name: production.name,
   sceneCount: production.scenes.length,
   updatedAt: production.updatedAt,
+  keepOnReset: production.keepOnReset,
 });
 
 export const nextSceneName = (scenes: Scene[], base = "Scene"): string => {

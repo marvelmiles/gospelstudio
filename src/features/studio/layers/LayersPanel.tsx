@@ -47,12 +47,12 @@ import {
   toggleLayerLocked,
   toggleLayerVisible,
 } from "../store/layerActions";
-import { usePreviewScene } from "../store/productionStore";
+import { useShownScene } from "../follow/followStore";
 import { SidebarPane } from "../sidebar/SidebarPane";
 import { useLayerMenu } from "./useLayerMenu";
 
 export const LayersPanel = () => {
-  const scene = usePreviewScene();
+  const scene = useShownScene();
   const selectedLayerId = useEditorStore((state) => state.selectedLayerId);
   const { menuItems, dialogs } = useLayerMenu();
   const sensors = useSensors(

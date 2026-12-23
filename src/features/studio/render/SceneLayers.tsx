@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { Layer } from "../types/layer";
+import type { Layer, Position } from "../types/layer";
+import { isCentred, movesWithContent } from "../lib/contentOffset";
 import { silenceEchoClones } from "../lib/linkedItems";
 import { layerEntranceMotion, layerExitMotion } from "../lib/sceneTransitions";
 import { LayerSurface } from "../elements/LayerContent";
@@ -31,13 +32,17 @@ interface SceneLayersProps {
   layers: Layer[];
   background: string;
   geometryMs: number;
+  contentOffset?: Position;
 }
 
 export const SceneLayers = ({
   layers,
   background,
   geometryMs,
+  contentOffset,
 }: SceneLayersProps) => {
+  const offset =
+    contentOffset && !isCentred(contentOffset) ? contentOffset : undefined;
   const visible = useMemo(
     () => silenceEchoClones(layers.filter((layer) => layer.visible)),
     [layers],
@@ -69,6 +74,7 @@ export const SceneLayers = ({
           key={entry.layer.id}
           entry={entry}
           geometryMs={geometryMs}
+          offset={movesWithContent(entry.layer) ? offset : undefined}
           onExited={removeExited}
         />
       ))}
@@ -79,10 +85,16 @@ export const SceneLayers = ({
 interface AnimatedLayerProps {
   entry: PresentLayer;
   geometryMs: number;
+  offset: Position | undefined;
   onExited: (layerId: string) => void;
 }
 
-const AnimatedLayer = ({ entry, geometryMs, onExited }: AnimatedLayerProps) => {
+const AnimatedLayer = ({
+  entry,
+  geometryMs,
+  offset,
+  onExited,
+}: AnimatedLayerProps) => {
   const { layer, order, exiting } = entry;
   const ref = useRef<HTMLDivElement>(null);
   const [entrance] = useState(() => layerEntranceMotion(layer.animation));
@@ -128,6 +140,7 @@ const AnimatedLayer = ({ entry, geometryMs, onExited }: AnimatedLayerProps) => {
         width: layer.dimensions.width,
         height: layer.dimensions.height,
         zIndex: order + 1,
+        translate: offset && `${offset.x}px ${offset.y}px`,
         transitionProperty:
           geometryMs > 0 ? "left, top, width, height" : undefined,
         transitionDuration: geometryMs > 0 ? `${geometryMs}ms` : undefined,

@@ -28,6 +28,21 @@ export const withVideoQualityHints = (sdp: string): string => {
   return withStartBitrate(withVideoBandwidth(sdp));
 };
 
+const VIDEO_ORIENTATION_EXTENSION = "urn:3gpp:video-orientation";
+
+/* Without the orientation extension the phone turns each picture upright itself before sending it, so a phone held sideways arrives as a wide picture on every screen, not a tall one with a note to turn it. */
+export const withUprightVideo = (sdp: string): string =>
+  sdp
+    .split(/\r\n|\n/)
+    .filter(
+      (line) =>
+        !(
+          line.startsWith("a=extmap:") &&
+          line.includes(VIDEO_ORIENTATION_EXTENSION)
+        ),
+    )
+    .join(LINE_BREAK);
+
 const withVideoBandwidth = (sdp: string): string => {
   const kilobitsPerSecond = Math.round(MAX_VIDEO_BITRATE / 1000);
   const out: string[] = [];

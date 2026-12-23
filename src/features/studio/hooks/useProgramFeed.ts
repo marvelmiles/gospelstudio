@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ProgramSnapshot } from "../types/production";
 import {
   OUTPUT_HEARTBEAT_MS,
@@ -11,12 +11,15 @@ export interface ProgramFeed {
   program: ProgramSnapshot | null;
   isTesting: boolean;
   hasOperator: boolean;
+  /* Asks the Studio to move everything but the backgrounds, in canvas pixels. */
+  moveContentBy: (dx: number, dy: number) => void;
 }
 
 export const useProgramFeed = (): ProgramFeed => {
   const [program, setProgram] = useState<ProgramSnapshot | null>(null);
   const [isTesting, setIsTesting] = useState(false);
   const [hasOperator, setHasOperator] = useState(false);
+  const channelRef = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
     const channel = openStudioChannel((message) => {
@@ -28,6 +31,7 @@ export const useProgramFeed = (): ProgramFeed => {
       }
       if (message.type === "test") setIsTesting(message.active);
     });
+    channelRef.current = channel;
     postStudioMessage(channel, { type: "hello" });
     const heartbeat = window.setInterval(
       () => postStudioMessage(channel, { type: "alive" }),
@@ -39,9 +43,16 @@ export const useProgramFeed = (): ProgramFeed => {
       window.clearInterval(heartbeat);
       window.removeEventListener("pagehide", sayGoodbye);
       sayGoodbye();
+      channelRef.current = null;
       channel?.close();
     };
   }, []);
 
-  return { program, isTesting, hasOperator };
+  const moveContentBy = useCallback(
+    (dx: number, dy: number) =>
+      postStudioMessage(channelRef.current, { type: "move", dx, dy }),
+    [],
+  );
+
+  return { program, isTesting, hasOperator, moveContentBy };
 };

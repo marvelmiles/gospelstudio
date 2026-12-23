@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Keyboard, Maximize2, type LucideIcon } from "lucide-react";
+import { Keyboard, MousePointerClick, type LucideIcon } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Modal } from "./Modal";
 import { Button } from "@/components/ui/button";
@@ -14,21 +14,21 @@ interface FullscreenTip {
 
 const FULLSCREEN_TIPS: FullscreenTip[] = [
   {
+    icon: MousePointerClick,
+    title: "Double-click the big screen",
+    detail:
+      "Double-click anywhere on the projected display to fill the screen. Double-click it again to leave full screen.",
+  },
+  {
     icon: Keyboard,
-    title: "Press F11 right after going live",
+    title: "Or press F11",
     detail: (
       <>
         The live window has focus as soon as it opens, so pressing{" "}
         <Kbd className="h-auto border px-1.5 py-px font-mono">F11</Kbd> straight
-        away fills the projected display.
+        away fills the projected display. Press it again to leave full screen.
       </>
     ),
-  },
-  {
-    icon: Maximize2,
-    title: "Or use the fullscreen button",
-    detail:
-      "Move the mouse over the projected display and click the fullscreen button in its top right corner.",
   },
 ];
 
@@ -62,8 +62,8 @@ export const GoLiveTipDialog = () => {
       }
     >
       <p className="mt-0 mb-4 text-[13.5px] leading-[1.7] text-muted-foreground">
-        Your presentation is now on the external display. To show it full screen
-        there, use either of these:
+        Your presentation is now on the external display. If it does not fill
+        the screen there by itself, use either of these:
       </p>
       <ol className="m-0 flex list-none flex-col gap-3.5 p-0">
         {FULLSCREEN_TIPS.map((tip) => (

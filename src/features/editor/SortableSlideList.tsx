@@ -19,11 +19,9 @@ import { ActionContextMenu } from "@/components/shared/ContextMenu";
 import type { MenuItem } from "@/components/shared/menuItem";
 import type { Background, Slide, SlideDeckDoc, Theme } from "../../types";
 import { cn } from "../../lib/utils";
-import { resolveLineStyle, resolveStyle } from "../../lib/resolve";
-import { useBackgroundView } from "../../hooks/useBackgroundView";
-import { SlideCanvas } from "../../components/SlideCanvas";
 import { FIXED_SHORTCUT_BY_TYPE, type TagGroup } from "../../lib/tagGroups";
 import { revealInScrollParent } from "../../lib/scrollReveal";
+import { SlideThumbnail } from "./SlideThumbnail";
 
 interface SortableSlideListProps {
   slides: Slide[];
@@ -49,40 +47,6 @@ interface RowProps {
   shortcutNum?: number;
   fixedShortcut?: { letter: string; label: string };
 }
-
-const ShortcutBadge = ({
-  label,
-  title,
-  highlight,
-}: {
-  label: string;
-  title: string;
-  highlight?: boolean;
-}) => (
-  <span
-    title={title}
-    className="inline-flex items-center gap-0.5 whitespace-nowrap"
-  >
-    <span
-      className={cn(
-        "inline-flex items-center rounded-[3px] border border-b-2 px-1 py-px font-mono text-[8px] leading-[1.4] font-extrabold tracking-[0.2px]",
-        highlight
-          ? "border-primary bg-foreground/8 text-primary"
-          : "border-white/30 bg-white/15 text-white",
-      )}
-    >
-      Ctrl
-    </span>
-    <span
-      className={cn(
-        "font-mono text-[9px] font-extrabold",
-        highlight ? "text-primary" : "text-white/70",
-      )}
-    >
-      +{label}
-    </span>
-  </span>
-);
 
 const SortableRow = ({
   slide,
@@ -125,8 +89,6 @@ const SortableRow = ({
     return () => cancelAnimationFrame(frame);
   }, [selected]);
 
-  const background = useBackgroundView(slide, doc, theme, bgMap);
-
   return (
     <ActionContextMenu
       items={() => slideMenuItems(index)}
@@ -156,51 +118,34 @@ const SortableRow = ({
         <div className="flex w-8 items-center text-xs text-subtle-foreground tabular-nums">
           {index + 1}
         </div>
-        <div className="min-w-0 flex-1">
-          <SlideCanvas
-            slide={slide}
-            bg={background.background}
-            bgImage={background.image}
-            bgVideo={background.video}
-            style={resolveStyle(slide, doc, theme)}
-            lineStyles={slide.lines.map((_, i) =>
-              resolveLineStyle(slide, i, doc, theme),
-            )}
-            showLabel={false}
-            radius={7}
-          />
-          <div className="mt-1.25 flex items-center justify-between gap-1">
-            <div
-              className={cn(
-                "min-w-0 truncate text-[11px]",
-                selected ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              {slide.label}
-            </div>
-            {(shortcutNum !== undefined || fixedShortcut) && (
-              <div className="flex shrink-0 gap-1.25">
-                {shortcutNum !== undefined && (
-                  <ShortcutBadge
-                    label={String(shortcutNum)}
-                    title={
-                      allSlidesMode
-                        ? `Press Ctrl then type ${shortcutNum}, release Ctrl to jump here`
-                        : `Press Ctrl then hold and type ${shortcutNum}, release Ctrl to jump here`
-                    }
-                  />
-                )}
-                {fixedShortcut && (
-                  <ShortcutBadge
-                    label={fixedShortcut.letter.toUpperCase()}
-                    title={`Press Ctrl+${fixedShortcut.letter.toUpperCase()} to jump to first ${fixedShortcut.label} slide`}
-                    highlight
-                  />
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+        <SlideThumbnail
+          slide={slide}
+          doc={doc}
+          theme={theme}
+          bgMap={bgMap}
+          selected={selected}
+          badges={[
+            ...(shortcutNum !== undefined
+              ? [
+                  {
+                    label: String(shortcutNum),
+                    title: allSlidesMode
+                      ? `Press Ctrl then type ${shortcutNum}, release Ctrl to jump here`
+                      : `Press Ctrl then hold and type ${shortcutNum}, release Ctrl to jump here`,
+                  },
+                ]
+              : []),
+            ...(fixedShortcut
+              ? [
+                  {
+                    label: fixedShortcut.letter.toUpperCase(),
+                    title: `Press Ctrl+${fixedShortcut.letter.toUpperCase()} to jump to first ${fixedShortcut.label} slide`,
+                    highlight: true,
+                  },
+                ]
+              : []),
+          ]}
+        />
       </div>
     </ActionContextMenu>
   );

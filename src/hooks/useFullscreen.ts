@@ -18,7 +18,7 @@ export interface FullscreenControls {
 
 const FILL_Z_INDEX = 500;
 
-const FILL_STYLE: CSSProperties = {
+export const SCREEN_FILL_STYLE: CSSProperties = {
   position: "fixed",
   inset: 0,
   width: "100vw",
@@ -105,7 +105,7 @@ export const useFullscreen = (
 
   return {
     isFullscreen: isBrowserFullscreen || isFilling,
-    fillStyle: isFilling ? FILL_STYLE : null,
+    fillStyle: isFilling ? SCREEN_FILL_STYLE : null,
     toggle,
   };
 };

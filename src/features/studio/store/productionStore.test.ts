@@ -5,6 +5,7 @@ import {
   INITIAL_PRODUCTION_STATE,
   cancelScheduledSave,
   editPreviewLayers,
+  editProduction,
   redo,
   undo,
   useProductionStore,
@@ -75,5 +76,77 @@ describe("production history", () => {
   it("marks the production as needing a save after an edit", () => {
     rename("Changed");
     expect(useProductionStore.getState().saveState).toBe("unsaved");
+  });
+
+  it("takes back a change made outside the production with its edit", () => {
+    let library = "chains";
+    const outside = {
+      undo: () => {
+        library = "fetters";
+      },
+      redo: () => {
+        library = "chains";
+      },
+    };
+    editPreviewLayers(
+      (layers) => layers.map((layer) => ({ ...layer, name: "Fixed" })),
+      { outside },
+    );
+
+    undo();
+    expect(previewLayerNames()).toEqual(["Start"]);
+    expect(library).toBe("fetters");
+
+    redo();
+    expect(previewLayerNames()).toEqual(["Fixed"]);
+    expect(library).toBe("chains");
+  });
+
+  it("records a change made only outside the production", () => {
+    let library = "chains";
+    editProduction((production) => production, {
+      outside: {
+        undo: () => {
+          library = "fetters";
+        },
+        redo: () => {
+          library = "chains";
+        },
+      },
+    });
+
+    expect(useProductionStore.getState().past).toHaveLength(1);
+    undo();
+    expect(library).toBe("fetters");
+    expect(previewLayerNames()).toEqual(["Start"]);
+  });
+
+  it("folds quick outside changes into one step, from the first to the last", () => {
+    let live = 100;
+    const zoomTo = (from: number, to: number) => {
+      live = to;
+      editPreviewLayers(
+        (layers) => layers.map((layer) => ({ ...layer, zoom: to })),
+        {
+          coalesceKey: "zoom",
+          outside: {
+            undo: () => {
+              live = from;
+            },
+            redo: () => {
+              live = to;
+            },
+          },
+        },
+      );
+    };
+    zoomTo(100, 110);
+    zoomTo(110, 120);
+
+    expect(useProductionStore.getState().past).toHaveLength(1);
+    undo();
+    expect(live).toBe(100);
+    redo();
+    expect(live).toBe(120);
   });
 });

@@ -1,31 +1,25 @@
-import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { formatCount } from "../../lib/formatNumber";
 import type { IncrementalList } from "../../hooks/useIncrementalList";
+import { LoadingMore } from "./LoadingMore";
 
 interface LoadMoreFooterProps<T> {
   list: IncrementalList<T>;
   noun: string;
+  className?: string;
 }
 
+/* Sits under a long list. Reaching it loads the next page. */
 export const LoadMoreFooter = <T,>({
-  list: { visibleItems, total, hasMore, showMore, attachSentinel },
+  list: { visibleItems, total, hasMore, isLoadingMore, attachSentinel },
   noun,
-}: LoadMoreFooterProps<T>) => {
-  if (!hasMore) return null;
-  return (
-    <div
+  className,
+}: LoadMoreFooterProps<T>) =>
+  hasMore ? (
+    <LoadingMore
       ref={attachSentinel}
-      className="mt-5 flex flex-col items-center gap-2.5 text-center"
-    >
-      <p className="m-0 text-[12.5px] text-muted-foreground" aria-live="polite">
-        Showing {formatCount(visibleItems.length)} of {formatCount(total)}{" "}
-        {noun}
-      </p>
-      <Button variant="secondary" size="sm" onClick={showMore}>
-        <ChevronDown size={15} />
-        Show more
-      </Button>
-    </div>
-  );
-};
+      shown={visibleItems.length}
+      total={total}
+      noun={noun}
+      isBusy={isLoadingMore}
+      className={className}
+    />
+  ) : null;

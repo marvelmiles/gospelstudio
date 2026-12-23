@@ -22,6 +22,7 @@ import {
   type Choice,
 } from "./fields";
 import { useLayerEditor } from "./useLayerEditor";
+import { setItemZoom } from "../store/zoomActions";
 
 const SIZE_CHOICES: Choice<ImageSizePreset>[] = IMAGE_SIZE_ORDER.map(
   (preset) => ({
@@ -75,7 +76,7 @@ export const ImageProperties = ({ layer }: { layer: ImageLayer }) => {
           min={100}
           max={300}
           suffix="%"
-          onChange={(zoom) => edit({ zoom }, "zoom")}
+          onChange={(zoom) => setItemZoom(layer.id, zoom)}
         />
         <SliderField
           label="Left and right"

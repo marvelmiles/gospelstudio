@@ -22,9 +22,9 @@ import type {
 
 const STUDIO_VERSES_PER_SLIDE = 2;
 
-export const FIRST_PART = { slideIndex: 0, part: 0 };
+const FIRST_PART = { slideIndex: 0, part: 0 };
 
-interface DeckLibrary {
+export interface DeckLibrary {
   manuscripts: Manuscript[];
   scriptures: ScripturePassage[];
 }
@@ -69,6 +69,17 @@ export const fallbackThemeIdOf = (layer: DeckLayer, prefs: Prefs): string =>
   layer.type === "manuscript"
     ? prefs.defaultManuscriptThemeId
     : prefs.defaultScriptureThemeId;
+
+export const manuscriptPatch = (
+  { id, name }: { id: string; name: string },
+  slideIndex = 0,
+): LayerPatch<ManuscriptLayer> => ({
+  name,
+  manuscriptId: id,
+  manuscript: null,
+  slideIndex,
+  part: 0,
+});
 
 const versesOf = (pick: PassagePick): ScriptureSelection => {
   const { version, range, verses } =

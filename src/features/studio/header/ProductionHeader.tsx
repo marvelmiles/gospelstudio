@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 import {
   CircleCheck,
   LoaderCircle,
@@ -18,22 +18,42 @@ import {
   useProductionStore,
   type SaveState,
 } from "../store/productionStore";
+import {
+  KEEPS_TEXT_EDITING_ATTRIBUTE,
+  useFrameEditingStore,
+} from "../canvas/frameEditing";
 import { DeviceSoundControls } from "./DeviceSoundControls";
 import { ProductionMenu } from "./ProductionMenu";
 import { ProjectorControl } from "./ProjectorControl";
 import { StudioSettingsDialog } from "./StudioSettingsDialog";
+import { ScenesMenu } from "../scenes/ScenesMenu";
 import { RecordControl } from "../recording/RecordControl";
 import { LiveStreamControl } from "../../liveStream/components/LiveStreamControl";
 
-export const ProductionHeader = () => {
+const KEEPS_TEXT_EDITING = { [KEEPS_TEXT_EDITING_ATTRIBUTE]: "" };
+
+/* Keeps the caret in the words being typed when Undo or Redo is pressed. */
+const keepFocus = (event: MouseEvent) => event.preventDefault();
+
+const useUndoActions = () => {
+  const frame = useFrameEditingStore((state) => state.undo);
   const canUndo = useProductionStore((state) => state.past.length > 0);
   const canRedo = useProductionStore((state) => state.future.length > 0);
+  return frame ?? { canUndo, canRedo, undo, redo };
+};
+
+export const ProductionHeader = () => {
+  const { canUndo, canRedo, undo: undoLast, redo: redoLast } = useUndoActions();
   const saveState = useProductionStore((state) => state.saveState);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   return (
     <header className="flex flex-wrap items-center gap-2 border-b border-border bg-sidebar/60 px-3 py-2 laptop:px-4">
-      <ProductionMenu />
+      {/* A production holds its scenes, so the two lists sit side by side. */}
+      <div className="flex min-w-0 items-center gap-1">
+        <ProductionMenu />
+        <ScenesMenu />
+      </div>
       <SaveStatus saveState={saveState} />
 
       <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
@@ -41,13 +61,17 @@ export const ProductionHeader = () => {
           icon={Undo2}
           title="Undo (Ctrl+Z)"
           disabled={!canUndo}
-          onClick={undo}
+          onClick={undoLast}
+          onMouseDown={keepFocus}
+          {...KEEPS_TEXT_EDITING}
         />
         <IconButton
           icon={Redo2}
           title="Redo (Ctrl+Y)"
           disabled={!canRedo}
-          onClick={redo}
+          onClick={redoLast}
+          onMouseDown={keepFocus}
+          {...KEEPS_TEXT_EDITING}
         />
         <Separator
           orientation="vertical"

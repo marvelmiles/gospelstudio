@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Modal } from "@/components/shared/Modal";
 import { userProblemOf, type UserProblem } from "../../../lib/userProblem";
 import { useStore } from "../../../store/useStore";
+import { FREE_KEEP_LIMIT } from "../../../lib/keepOnReset";
 import { FormProblem } from "../../account/components/FormProblem";
 import { cancelBilling } from "../api/billingApi";
 import { setBillingOverview } from "../billingStore";
@@ -29,6 +30,7 @@ const FreePlanConsequences = () => (
     </li>
     <li>{formatSize(FREE.storageBytes)} cloud storage</li>
     <li>{FREE.signedInDevices} signed-in devices</li>
+    <li>{FREE_KEEP_LIMIT} items kept through a reset</li>
     <li>Extra time you bought stays until it expires</li>
   </ul>
 );

@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import {
   BILLING_TERMS_SECTION,
   BILLING_TERMS_VERSION,
@@ -11,11 +11,12 @@ import {
   TRIAL_REMINDER_DAYS,
   YEARLY_DISCOUNT_PERCENT,
 } from "@/contracts/billingContract";
+import { OnThisPage, type PageSection } from "@/components/shared/OnThisPage";
+import { useActiveSection, useScrollToHash } from "@/hooks/usePageSections";
 import { pageClassName } from "@/components/shared/PageHeader";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
 import { APP_NAME } from "../../../lib/appInfo";
 import { supportEmail } from "../../../lib/supportEmail";
-import { cn } from "../../../lib/utils";
 import routes from "../../../routes";
 import { formatLongDate, formatSize } from "../lib/billingFormat";
 
@@ -27,9 +28,7 @@ const listOfDays = (days: readonly number[]): string =>
 const reminderDays = listOfDays(TRIAL_REMINDER_DAYS);
 const planEndReminderDays = listOfDays(PLAN_END_REMINDER_DAYS);
 
-interface Section {
-  id: string;
-  title: string;
+interface Section extends PageSection {
   body: ReactNode;
 }
 
@@ -383,33 +382,6 @@ const SECTIONS: Section[] = [
   },
 ];
 
-/* The section nearest the top of the screen, so the side list can show where the reader is. */
-const useActiveSection = (ids: string[]): string => {
-  const [active, setActive] = useState(ids[0] ?? "");
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const visible = new Map<string, boolean>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          visible.set(entry.target.id, entry.isIntersecting);
-        const first = ids.find((id) => visible.get(id));
-        if (first) setActive(first);
-      },
-      /* A section counts once its top passes the upper third of the screen. */
-      { rootMargin: "-80px 0px -65% 0px" },
-    );
-    for (const id of ids) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
-    return () => observer.disconnect();
-  }, [ids]);
-
-  return active;
-};
-
 const SECTION_IDS = SECTIONS.map((section) => section.id);
 
 const ContactLine = () => {
@@ -430,46 +402,13 @@ const ContactLine = () => {
 
 export const TermsPage = () => {
   useDocumentTitle("Terms and conditions");
-  const { hash } = useLocation();
+  useScrollToHash();
   const active = useActiveSection(SECTION_IDS);
-
-  useEffect(() => {
-    if (!hash) return;
-    document
-      .getElementById(decodeURIComponent(hash.slice(1)))
-      ?.scrollIntoView({ block: "start" });
-  }, [hash]);
 
   return (
     <div className={pageClassName}>
       <div className="mx-auto grid max-w-250 gap-8 lg:grid-cols-[220px_1fr]">
-        <nav
-          aria-label="On this page"
-          className="hidden lg:sticky lg:top-6 lg:block lg:self-start"
-        >
-          <div className="mb-2 section-label">On this page</div>
-          <ol className="m-0 grid list-none gap-0.5 border-l border-border p-0">
-            {SECTIONS.map((section) => {
-              const current = section.id === active;
-              return (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    aria-current={current ? "location" : undefined}
-                    className={cn(
-                      "-ml-px block border-l-2 py-1 pr-2 pl-3 text-[13px] no-underline transition-colors",
-                      current
-                        ? "border-primary font-semibold text-foreground"
-                        : "border-transparent text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {section.title}
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
+        <OnThisPage sections={SECTIONS} active={active} />
         <article className="min-w-0 text-[14.5px] leading-[1.7] text-foreground/90 [&_a]:font-semibold [&_a]:text-primary [&_li]:mb-1.5 [&_p]:my-3 [&_ul]:my-3 [&_ul]:pl-5">
           <header className="mb-6 border-b border-border pb-5">
             <p className="m-0 section-label">Terms and conditions</p>

@@ -8,6 +8,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Send,
   Volume2,
   VolumeX,
   X,
@@ -45,6 +46,8 @@ interface PresenterPipProps {
   paused: boolean;
   zoom: number;
   onResetZoom: () => void;
+  hasUnsentZoom: boolean;
+  onSendZoom: () => void;
   isLive: boolean;
   videoHost: HTMLElement;
   videoProgress?: VideoProgress;
@@ -73,6 +76,8 @@ export const PresenterPip = ({
   paused,
   zoom,
   onResetZoom,
+  hasUnsentZoom,
+  onSendZoom,
   isLive,
   videoHost,
   videoProgress,
@@ -230,6 +235,14 @@ export const PresenterPip = ({
             >
               {zoomLabel(zoom)}
             </button>
+          )}
+          {hasUnsentZoom && (
+            <MiniButton
+              icon={Send}
+              title="Send zoom to the big screen (Enter)"
+              active
+              onClick={onSendZoom}
+            />
           )}
           {isLive ? (
             <MiniButton

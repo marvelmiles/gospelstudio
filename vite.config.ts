@@ -7,7 +7,12 @@ import { VitePWA } from "vite-plugin-pwa";
 import { APP_INSTALL_NAME, APP_NAME } from "./app.config";
 import { APP_ORIGIN_PLACEHOLDER } from "./src/lib/appOrigin";
 import { checkBuildEnv, formatBuildEnvErrors } from "./src/lib/buildEnvCheck";
-import { PAGE_META, pageUrl, type PageMeta } from "./src/lib/pageMeta";
+import { PAGE_META, pageUrl, type PageName } from "./src/lib/pageMeta";
+import { PROJECTION_PATHS } from "./src/lib/projectionPaths";
+import { escapeHtml } from "./src/lib/seo/html";
+import { pageTextFor } from "./src/lib/seo/pageText";
+import { sitemapXml } from "./src/lib/seo/sitemap";
+import { structuredDataFor } from "./src/lib/seo/structuredData";
 
 const { version } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf-8"),
@@ -17,13 +22,6 @@ const devServerOrigin = (server: ViteDevServer): string => {
   const localUrl = server.resolvedUrls?.local[0];
   return localUrl ? new URL(localUrl).origin : APP_ORIGIN_PLACEHOLDER;
 };
-
-const escapeHtml = (value: string): string =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
 
 const fillPlaceholders = (
   html: string,
@@ -37,19 +35,27 @@ const fillPlaceholders = (
 const identityPlaceholders = (origin: string): Record<string, string> => ({
   APP_NAME,
   APP_ORIGIN: escapeHtml(origin),
+  PROJECTION_PATHS: JSON.stringify(PROJECTION_PATHS),
 });
 
 const pagePlaceholders = (
-  meta: PageMeta,
+  page: PageName,
   origin: string,
-): Record<string, string> => ({
-  PAGE_TITLE: escapeHtml(meta.title),
-  PAGE_DESCRIPTION: escapeHtml(meta.description),
-  PAGE_URL: escapeHtml(pageUrl(meta, origin)),
-});
+): Record<string, string> => {
+  const meta = PAGE_META[page];
+  return {
+    PAGE_TITLE: escapeHtml(meta.title),
+    PAGE_DESCRIPTION: escapeHtml(meta.description),
+    PAGE_URL: escapeHtml(pageUrl(meta, origin)),
+    STRUCTURED_DATA: structuredDataFor(page, origin),
+    PAGE_TEXT: pageTextFor(page),
+  };
+};
 
-const pageHtmlFileName = (meta: PageMeta): string =>
-  `${meta.path.slice(1)}.html`;
+const PAGE_NAMES = Object.keys(PAGE_META) as PageName[];
+
+const pageHtmlFileName = (page: PageName): string =>
+  `${PAGE_META[page].path.slice(1)}.html`;
 
 const appHtmlIdentity = (): Plugin => ({
   name: "app-html-identity",
@@ -65,7 +71,7 @@ const appHtmlIdentity = (): Plugin => ({
       const origin = devServerOrigin(server);
       return fillPlaceholders(html, {
         ...identityPlaceholders(origin),
-        ...pagePlaceholders(PAGE_META.home, origin),
+        ...pagePlaceholders("home", origin),
       });
     },
   },
@@ -73,19 +79,24 @@ const appHtmlIdentity = (): Plugin => ({
     const index = bundle["index.html"];
     if (index?.type !== "asset") return;
     const template = String(index.source);
-    for (const meta of Object.values(PAGE_META)) {
+    for (const page of PAGE_NAMES) {
       const source = fillPlaceholders(
         template,
-        pagePlaceholders(meta, APP_ORIGIN_PLACEHOLDER),
+        pagePlaceholders(page, APP_ORIGIN_PLACEHOLDER),
       );
-      if (meta.path === PAGE_META.home.path) index.source = source;
+      if (page === "home") index.source = source;
       else
         this.emitFile({
           type: "asset",
-          fileName: pageHtmlFileName(meta),
+          fileName: pageHtmlFileName(page),
           source,
         });
     }
+    this.emitFile({
+      type: "asset",
+      fileName: "sitemap.xml",
+      source: sitemapXml(APP_ORIGIN_PLACEHOLDER, new Date()),
+    });
   },
 });
 
@@ -181,6 +192,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         navigateFallback: "index.html",
+        /* Files for search engines open as themselves, not as the app, when visited in a browser. */
+        navigateFallbackDenylist: [/^\/(sitemap\.xml|robots\.txt)$/],
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>

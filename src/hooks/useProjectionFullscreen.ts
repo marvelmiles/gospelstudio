@@ -5,59 +5,22 @@ const isDocumentFullscreen = (): boolean => Boolean(document.fullscreenElement);
 
 interface ProjectionFullscreen {
   isFullscreen: boolean;
-  /** Going live could not fill the screen on its own: the first click or key press in this window does it. */
-  isWaitingForClick: boolean;
   toggle: () => void;
 }
 
-const FIRST_INTERACTIONS = ["click", "keydown"] as const;
-
+/* A live window tries to fill its screen as it opens. A double-click on it, or F11, fills the screen or leaves full screen at any time. */
 export const useProjectionFullscreen = (): ProjectionFullscreen => {
   const [isFullscreen, setIsFullscreen] = useState(isDocumentFullscreen);
-  const [isWaitingForClick, setIsWaitingForClick] = useState(false);
 
   useEffect(() => {
-    const onChange = () => {
-      const filled = isDocumentFullscreen();
-      setIsFullscreen(filled);
-      if (filled) setIsWaitingForClick(false);
-    };
+    const onChange = () => setIsFullscreen(isDocumentFullscreen());
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  /* A live window opens full screen. Browsers only allow that straight away when screen placement is permitted; otherwise the first click or key press in the window fills the screen, and is used for nothing else. */
   useEffect(() => {
-    if (!window.opener || isDocumentFullscreen()) return;
-    let isActive = true;
-
-    const stopWaiting = () => {
-      for (const name of FIRST_INTERACTIONS)
-        window.removeEventListener(name, fillOnInteraction, true);
-    };
-
-    function fillOnInteraction(event: Event) {
-      stopWaiting();
-      setIsWaitingForClick(false);
-      if (isDocumentFullscreen()) return;
-      event.preventDefault();
-      event.stopPropagation();
+    if (window.opener && !isDocumentFullscreen())
       void fillProjector(document.documentElement);
-    }
-
-    void fillProjector(document.documentElement).then(
-      ({ isFullscreen: filled }) => {
-        if (!isActive || filled || isDocumentFullscreen()) return;
-        setIsWaitingForClick(true);
-        for (const name of FIRST_INTERACTIONS)
-          window.addEventListener(name, fillOnInteraction, true);
-      },
-    );
-
-    return () => {
-      isActive = false;
-      stopWaiting();
-    };
   }, []);
 
   const toggle = useCallback(() => {
@@ -68,5 +31,33 @@ export const useProjectionFullscreen = (): ProjectionFullscreen => {
     void fillProjector(document.documentElement);
   }, []);
 
-  return { isFullscreen, isWaitingForClick, toggle };
+  /* Nothing on a screen the room watches ever turns blue under the presenter's clicks. */
+  useEffect(() => {
+    const root = document.documentElement;
+    const { userSelect } = root.style;
+    root.style.userSelect = "none";
+    root.style.setProperty("-webkit-user-select", "none");
+    const keepWordsUnselected = (event: MouseEvent) => {
+      if (event.detail > 1) event.preventDefault();
+    };
+    window.addEventListener("mousedown", keepWordsUnselected);
+    return () => {
+      root.style.userSelect = userSelect;
+      root.style.removeProperty("-webkit-user-select");
+      window.removeEventListener("mousedown", keepWordsUnselected);
+    };
+  }, []);
+
+  useEffect(() => {
+    const toggleOnDoubleClick = (event: MouseEvent) => {
+      window.getSelection()?.removeAllRanges();
+      const target = event.target as Element | null;
+      if (target?.closest?.("button, a, input, textarea, select")) return;
+      toggle();
+    };
+    window.addEventListener("dblclick", toggleOnDoubleClick);
+    return () => window.removeEventListener("dblclick", toggleOnDoubleClick);
+  }, [toggle]);
+
+  return { isFullscreen, toggle };
 };

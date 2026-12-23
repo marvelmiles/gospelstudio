@@ -14,6 +14,8 @@ import type { Background, MediaItem, MediaKind } from "../../types";
 import { useStore } from "../../store/useStore";
 import { useMediaLibrary } from "../../hooks/useMediaLibrary";
 import { useLibrarySort } from "../../hooks/useLibrarySort";
+import { useIncrementalList } from "../../hooks/useIncrementalList";
+import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
 import {
   findMediaItem,
   isImageBackground,
@@ -257,6 +259,12 @@ const BackgroundList = ({
   const fileInput = useRef<HTMLInputElement>(null);
   const [colorPickerOpen, setColorPickerOpen] = useState(false);
   const [renaming, setRenaming] = useState<Background | null>(null);
+  const shown = useIncrementalList(
+    backgrounds,
+    `${kind}|${sort}`,
+    undefined,
+    backgrounds.findIndex((background) => background.id === attentionId),
+  );
 
   const copy = KINDS[kind];
   const uploadKind = UPLOAD_KIND[kind];
@@ -325,7 +333,7 @@ const BackgroundList = ({
         />
       )}
       <div className={assetGridClassName}>
-        {backgrounds.map((background) => {
+        {shown.visibleItems.map((background) => {
           const editBackground = editActionOf(background);
           return (
             <AssetTile
@@ -365,6 +373,7 @@ const BackgroundList = ({
           );
         })}
       </div>
+      <LoadMoreFooter list={shown} noun={copy.label.toLowerCase()} />
       {renaming && (
         <RenameBackgroundModal
           key={renaming.id}

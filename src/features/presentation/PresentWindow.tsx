@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMediaLibrary } from "../../hooks/useMediaLibrary";
 import { useStore } from "../../store/useStore";
-import { useAutoHideChrome } from "../../hooks/useAutoHideChrome";
 import { useBgMap } from "../../hooks/useBgMap";
 import { useProjectionFullscreen } from "../../hooks/useProjectionFullscreen";
 import { useViewShortcuts } from "../../hooks/useViewShortcuts";
-import { ProjectionFullscreenButton } from "@/components/shared/ProjectionFullscreenButton";
 import {
   MEDIA_SYNC_TOLERANCE_SECONDS,
   openPresentChannel,
@@ -20,25 +18,16 @@ import { buildStageFrame } from "./stageContent";
 import { Stage } from "./Stage";
 import { documentTitle } from "../../lib/appInfo";
 
-const HINT_DELAY_MS = 2500;
-
 export const PresentWindow = () => {
   const prefs = useStore((s) => s.prefs);
   const load = useStore((s) => s.load);
 
   const [state, setState] = useState<PresentState | null>(null);
-  const {
-    isFullscreen,
-    isWaitingForClick,
-    toggle: toggleFullscreen,
-  } = useProjectionFullscreen();
+  const { toggle: toggleFullscreen } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
-  const { visible: isChromeVisible } = useAutoHideChrome({
-    enabled: isFullscreen,
-    delayMs: HINT_DELAY_MS,
-  });
   const lastReloadKey = useRef<string>("");
   const videoRef = useRef<VideoSurfaceHandle>(null);
+  const channelRef = useRef<BroadcastChannel | null>(null);
 
   useEffect(() => {
     const channel = openPresentChannel((msg) => {
@@ -57,8 +46,12 @@ export const PresentWindow = () => {
       )
         surface.seekTo(expected);
     });
+    channelRef.current = channel;
     channel.postMessage({ type: "request-state" });
-    return () => channel.close();
+    return () => {
+      channelRef.current = null;
+      channel.close();
+    };
   }, []);
 
   useEffect(() => {
@@ -106,20 +99,9 @@ export const PresentWindow = () => {
         )
       : null;
 
-  const fullscreenButton = (
-    <ProjectionFullscreenButton
-      isFullscreen={isFullscreen}
-      isWaitingForClick={isWaitingForClick}
-      visible={isChromeVisible}
-      onToggle={toggleFullscreen}
-    />
-  );
-
   if (!state || !frame) {
     return (
-      <div onPointerDown={claimFocus} className="fixed inset-0 bg-stage">
-        {fullscreenButton}
-      </div>
+      <div onPointerDown={claimFocus} className="fixed inset-0 bg-stage" />
     );
   }
 
@@ -132,13 +114,14 @@ export const PresentWindow = () => {
         view={state.view}
         zoom={state.zoom}
         pan={state.pan}
-        onPanBy={() => {}}
+        onPanBy={(dx, dy) =>
+          channelRef.current?.postMessage({ type: "pan-by", dx, dy })
+        }
         durationMs={prefs.transitionDuration}
         easing={prefs.easing}
         playback={state.media}
         videoRef={videoRef}
       />
-      {fullscreenButton}
     </div>
   );
 };

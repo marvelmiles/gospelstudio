@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Slide, SlideDeckDoc } from "../../../types";
 import { buildScripturePassage } from "../../bible/lib/scripturePassage";
-import { slideForNumber, slideForTagLetter } from "./slideJumps";
+import {
+  slideForNumber,
+  slideForTagLetter,
+  slideShortcuts,
+  versesOnSlide,
+} from "./slideJumps";
 
 const LONG_VERSE = Array.from({ length: 160 }, () => "grace").join(" ");
 
@@ -89,5 +94,46 @@ describe("jumping to a slide by number", () => {
     expect(slideForTagLetter(song, "c")).toBe(2);
     expect(slideForTagLetter(song, "b")).toBeNull();
     expect(slideForTagLetter(passageOf(1), "c")).toBeNull();
+  });
+
+  it("names the verses a slide shows, also after a split verse", () => {
+    const single = passageOf(1);
+    const paired = passageOf(2);
+
+    expect(versesOnSlide(single, 0)).toEqual([16]);
+    expect(versesOnSlide(single, 1)).toEqual([16]);
+    expect(versesOnSlide(single, single.slides.length - 1)).toEqual([19]);
+    expect(versesOnSlide(paired, paired.slides.length - 1)).toEqual([18, 19]);
+  });
+});
+
+describe("the Ctrl shortcut shown on each slide", () => {
+  it("numbers a song's verses and marks its chorus with a letter", () => {
+    const shortcuts = slideShortcuts({
+      ...song,
+      slides: [...song.slides, slide("chorus", "Chorus 2")],
+    });
+
+    expect([...shortcuts.entries()]).toEqual([
+      [0, { number: 1, tag: undefined }],
+      [2, { number: undefined, tag: { letter: "c", label: "Chorus" } }],
+      [3, { number: 2, tag: undefined }],
+      [4, { number: 3, tag: undefined }],
+    ]);
+  });
+
+  it("numbers every slide when the manuscript asks for it", () => {
+    const shortcuts = slideShortcuts({ ...song, shortcutMode: "all-slides" });
+    expect(shortcuts.get(4)).toEqual({ number: 5 });
+  });
+
+  it("shows each verse number where that verse starts in a passage", () => {
+    const passage = passageOf(2);
+    const shortcuts = slideShortcuts(passage);
+
+    expect(shortcuts.get(0)).toEqual({ number: 16 });
+    expect(shortcuts.get(passage.slides.length - 1)).toEqual({ number: 18 });
+    for (const [slideIndex, { number }] of shortcuts)
+      expect(slideForNumber(passage, number ?? 0)).toBe(slideIndex);
   });
 });

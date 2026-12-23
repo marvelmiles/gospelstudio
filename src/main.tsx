@@ -9,15 +9,9 @@ import { isAccountsAvailable } from "./lib/apiServer";
 import { holdWork } from "./lib/workInProgress";
 import { startAppUpdates } from "./features/appUpdate/appUpdate";
 import { startChangeJournal } from "./features/sync/syncJournal";
-import routes from "./routes";
+import { PROJECTION_PATHS } from "./lib/projectionPaths";
 
-const PROJECTION_PATHS = new Set([
-  routes.presentWindow(),
-  routes.studioWindow(),
-  routes.studioPreview(),
-]);
-
-const isProjectionWindow = PROJECTION_PATHS.has(window.location.pathname);
+const isProjectionWindow = PROJECTION_PATHS.includes(window.location.pathname);
 
 /* What the room is looking at must never reload for an update. */
 if (isProjectionWindow) holdWork();

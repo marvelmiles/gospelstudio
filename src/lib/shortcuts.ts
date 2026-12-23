@@ -95,6 +95,27 @@ export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
   title: "Studio",
   note: "Available on the Studio page. The keys that change something act on the item selected on the preview or in the list called In this scene.",
   shortcuts: [
+    {
+      keys: ["A - Z", "1 - 9"],
+      description:
+        "Find a passage, verse, slide or manuscript for the scene. No need to click the search box first",
+    },
+    { keys: ["Enter"], description: "Show what you found on the Live screen" },
+    { keys: ["Esc"], description: "Put back what was shown before" },
+    {
+      keys: ["Tab"],
+      description:
+        "While searching, switch between the scene's passage and manuscript",
+    },
+    {
+      keys: ["left", "right"],
+      description: "While searching, pick another match",
+    },
+    {
+      keys: ["Page Dn"],
+      description: "Next verse, slide or part. Live too when it is on screen",
+    },
+    { keys: ["Page Up"], description: "Previous verse, slide or part" },
     { keys: ["Ctrl", "+", "Z"], description: "Undo" },
     { keys: ["Ctrl", "+", "Y"], description: "Redo" },
     { keys: ["Ctrl", "+", "S"], description: "Save now" },
@@ -110,13 +131,14 @@ export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
     { keys: ["-"], description: "Zoom out" },
     { keys: ["0"], description: "Zoom back to 100%" },
     {
-      keys: ["Page Dn"],
-      description: "Next slide or part of the selected item",
-    },
-    { keys: ["Page Up"], description: "Previous slide or part" },
-    {
       keys: ["Ctrl", "hold", "3", "then release Ctrl"],
-      description: "Jump to the slide or verse numbered 3 in its editor",
+      description:
+        "Jump to slide or verse 3 of the selected item, or of the one whose slides are listed. Live too when it is on screen",
+    },
+    {
+      keys: ["Ctrl", "+", "C"],
+      description:
+        "Jump to the first Chorus slide of that item. The other section letters work too",
     },
     { keys: ["Esc"], description: "Clear the selection" },
   ],
@@ -177,7 +199,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
   },
   {
     title: "Live Window",
-    note: "The window Go Live opens on the audience screen. It asks for fullscreen by itself once it lands on the projector; when the browser refuses that, these keys fill the screen. The fullscreen arrow at its top right corner does the same.",
+    note: "The window Go Live opens on the audience screen. It asks for fullscreen by itself once it lands on the projector; when the browser refuses that, these keys fill the screen. Double-clicking the window fills the screen too, and double-clicking it again leaves fullscreen.",
     shortcuts: [
       {
         keys: ["F11"],

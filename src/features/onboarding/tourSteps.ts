@@ -56,6 +56,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     icon: HelpCircle,
     title: "Help is one tap away",
-    text: "Open About & Help in the header for answers, or to reach us.",
+    text: "Open About & Help in the More menu for answers, or to reach us.",
   },
 ];

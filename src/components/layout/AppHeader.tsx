@@ -15,7 +15,11 @@ import {
 import { activeMenuItemClassName } from "@/components/shared/menuItem";
 import { NavDrawer } from "./NavDrawer";
 import { navItemClassName } from "./navItem";
-import { useAppNavigation, type AppNavigationItem } from "./appNavigation";
+import {
+  groupMoreItems,
+  useAppNavigation,
+  type AppNavigationItem,
+} from "./appNavigation";
 import { APP_ICON_PATH, APP_NAME } from "../../lib/appInfo";
 import { isAccountsAvailable } from "../../lib/apiServer";
 import routes, { isRouteActive } from "../../routes";
@@ -37,8 +41,7 @@ const isItemActive = (item: AppNavigationItem, pathname: string): boolean =>
   item.path ? isRouteActive(item.path, pathname) : false;
 
 const HeaderMoreMenu = ({ items, pathname }: MoreMenuProps) => {
-  const places = items.filter((item) => item.path && item.id !== "themes");
-  const tools = items.filter((item) => !places.includes(item));
+  const { places, customize } = groupMoreItems(items);
   const anyActive = items.some((item) => isItemActive(item, pathname));
   const renderItem = (item: AppNavigationItem) => (
     <DropdownMenuItem
@@ -80,8 +83,10 @@ const HeaderMoreMenu = ({ items, pathname }: MoreMenuProps) => {
         <DropdownMenuLabel className="section-label">Go to</DropdownMenuLabel>
         {places.map(renderItem)}
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="section-label">Tools</DropdownMenuLabel>
-        {tools.map(renderItem)}
+        <DropdownMenuLabel className="section-label">
+          Customize
+        </DropdownMenuLabel>
+        {customize.map(renderItem)}
       </DropdownMenuContent>
     </DropdownMenu>
   );

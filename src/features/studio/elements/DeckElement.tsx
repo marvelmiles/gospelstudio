@@ -7,6 +7,7 @@ import {
   resolveStyle,
 } from "../../../lib/resolve";
 import { SlideCanvas } from "../../../components/SlideCanvas";
+import type { SlideTextEditing } from "../../../hooks/useSlideTextEditor";
 import { TransitionLayers } from "@/components/shared/TransitionLayers";
 import type { DeckLayer } from "../types/layer";
 import { layoutDeckSlide } from "../lib/deckLayout";
@@ -99,6 +100,8 @@ interface SlideContentProps {
   slide: Slide;
   theme: Theme;
   live: boolean;
+  /* Typing in the frame: the whole slide shows as one part, so every word can be reached. */
+  editing?: SlideTextEditing;
 }
 
 /* Words are sized to the item's own frame. A slide with placed pictures or text boxes keeps its 16:9 design instead. */
@@ -108,8 +111,14 @@ export const FittedSlide = ({
   slide,
   theme,
   live,
+  editing,
 }: SlideContentProps) => {
-  const fitting = useTextFitting();
+  const shownFitting = useTextFitting();
+  const isEditing = Boolean(editing);
+  const fitting = useMemo(
+    () => (isEditing ? { ...shownFitting, breakdown: false } : shownFitting),
+    [isEditing, shownFitting],
+  );
   const layout = useMemo(
     () => layoutDeckSlide(layer, slide, { doc, theme }, fitting),
     [layer, slide, doc, theme, fitting],
@@ -128,7 +137,8 @@ export const FittedSlide = ({
       slide={slide}
       style={looks.style}
       lineStyles={looks.lineStyles}
-      fittedBody={layout?.bodyAt(layer.part)}
+      fittedBody={layout?.bodyAt(isEditing ? 0 : layer.part)}
+      editing={editing}
       bg={EMPTY_BACKGROUND}
       radius={0}
       fill

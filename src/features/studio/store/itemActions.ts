@@ -14,11 +14,14 @@ import {
   type ContentPosition,
   type PagedLayer,
 } from "../lib/contentPaging";
-import { steppedZoom, zoomRangeOf, type ZoomStep } from "../lib/layerZoom";
 import { patchItem } from "../lib/linkedItems";
 import { findItemLayer, holdsLayer } from "../lib/sceneItems";
 import { trackSceneEdited } from "../lib/studioAnalytics";
-import { editProduction, useProductionStore } from "./productionStore";
+import {
+  editProduction,
+  useProductionStore,
+  type EditOptions,
+} from "./productionStore";
 import { updateLiveLayer } from "./programActions";
 
 const isLiveItem = (layerId: string): boolean =>
@@ -27,9 +30,16 @@ const isLiveItem = (layerId: string): boolean =>
     layerId,
   );
 
+interface SceneItemEditOptions extends EditOptions {
+  /* Also change the item on the live screen straight away, for controls like zoom. */
+  live?: boolean;
+}
+
+/* Changes the item in its scene. The live screen keeps showing it as it was until GO LIVE, unless live is set. */
 export const updateSceneItem = <T extends Layer>(
   layerId: string,
   patch: LayerPatch<T>,
+  { live = false, ...options }: SceneItemEditOptions = {},
 ): void => {
   const editedSceneIds: string[] = [];
   editProduction(
@@ -48,12 +58,12 @@ export const updateSceneItem = <T extends Layer>(
         ...production,
         scenes,
         program:
-          program && holdsLayer(program.layers, layerId)
+          live && program && holdsLayer(program.layers, layerId)
             ? { ...program, layers: patchItem(program.layers, layerId, patch) }
             : program,
       };
     },
-    { coalesceKey: `item:${layerId}` },
+    { coalesceKey: `item:${layerId}`, ...options },
   );
   editedSceneIds.forEach(trackSceneEdited);
 };
@@ -84,13 +94,6 @@ export const showItemPage = (
   position: ContentPosition,
 ): void => updateQuietly<PagedLayer>(layer.id, positionPatch(layer, position));
 
-export const zoomSceneItem = (layer: Layer, step: ZoomStep): void => {
-  const range = zoomRangeOf(layer);
-  if (!range) return;
-  const zoom = steppedZoom(layer.zoom, step, range);
-  if (zoom !== layer.zoom) updateSceneItem(layer.id, { zoom });
-};
-
 export const setItemPlayback = (
   layerId: string,
   playback: VideoLayer["playback"],
@@ -108,17 +111,21 @@ export const applySceneDocAssetUsage = (
   if (layer?.type === "manuscript") {
     const doc = layer.manuscript ?? libraryManuscriptOf(layer, library);
     if (!doc) return false;
-    updateSceneItem<ManuscriptLayer>(layerId, {
-      manuscript: { ...applyAssetUsage(doc, edit), updatedAt: now() },
-    });
+    updateSceneItem<ManuscriptLayer>(
+      layerId,
+      { manuscript: { ...applyAssetUsage(doc, edit), updatedAt: now() } },
+      { live: true },
+    );
     return true;
   }
   if (layer?.type === "bible") {
     const doc = layer.passage ?? libraryPassageOf(layer, library);
     if (!doc) return false;
-    updateSceneItem<BibleLayer>(layerId, {
-      passage: { ...applyAssetUsage(doc, edit), updatedAt: now() },
-    });
+    updateSceneItem<BibleLayer>(
+      layerId,
+      { passage: { ...applyAssetUsage(doc, edit), updatedAt: now() } },
+      { live: true },
+    );
     return true;
   }
   return false;

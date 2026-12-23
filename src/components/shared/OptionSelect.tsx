@@ -17,6 +17,8 @@ interface OptionSelectProps {
   className?: string;
   disabled?: boolean;
   valueLabel?: ReactNode;
+  /** Where the keyboard goes once the list closes. Back to the select when left out. */
+  onCloseFocus?: () => void;
   "aria-label"?: string;
 }
 
@@ -38,6 +40,7 @@ export const OptionSelect = ({
   className,
   disabled,
   valueLabel,
+  onCloseFocus,
   "aria-label": ariaLabel,
 }: OptionSelectProps) => (
   <Select
@@ -50,6 +53,13 @@ export const OptionSelect = ({
     </SelectTrigger>
     <SelectContent
       position="popper"
+      onCloseAutoFocus={
+        onCloseFocus &&
+        ((event) => {
+          event.preventDefault();
+          onCloseFocus();
+        })
+      }
       className="max-h-[min(24rem,var(--radix-select-content-available-height))]"
     >
       {options.map((option) => (

@@ -11,10 +11,14 @@ import {
 } from "../store/editorStore";
 import { duplicateScene } from "../store/sceneActions";
 import { useLayerMenu } from "../layers/useLayerMenu";
+import { useItemOpeners } from "../hooks/useItemOpeners";
+import { sceneItemMenuItems } from "../lib/itemEditing";
 import { useContentChanger } from "../library/useContentChanger";
 import { saveOfflineMenuItem } from "../../offline/offlineMenuItem";
 import { saveSceneForOffline } from "../../offline/saveForOffline";
-import { usePreviewScene, useProductionStore } from "../store/productionStore";
+import { useProductionStore } from "../store/productionStore";
+import { useShownScene } from "../follow/followStore";
+import { useFollowTargets } from "../follow/useFollowTargets";
 import { RenderSurfaceContext } from "../render/renderSurface";
 import { ScaledStage } from "../render/ScaledStage";
 import { AlignmentGuides } from "./AlignmentGuides";
@@ -22,8 +26,12 @@ import { CanvasEmptyState } from "./CanvasEmptyState";
 import { EditableLayer } from "./EditableLayer";
 
 export const ProductionCanvas = () => {
-  const scene = usePreviewScene();
+  const scene = useShownScene();
   const selectedLayerId = useEditorStore((state) => state.selectedLayerId);
+  const textEditLayerId = useEditorStore((state) => state.textEditLayerId);
+  const { targets, active } = useFollowTargets(scene);
+  const markedTarget =
+    selectedLayerId === null && targets.length > 1 ? active : null;
   const productionId = useProductionStore((state) => state.production?.id);
   const snapEnabled = useProductionStore(
     (state) => state.production?.settings.snapToGuides ?? true,
@@ -44,6 +52,7 @@ export const ProductionCanvas = () => {
 
   const contentChanger = useContentChanger();
   const layerMenu = useLayerMenu();
+  const openers = useItemOpeners();
   const buildLayerMenu = layerMenu.menuItems;
   const layerMenuItems = useCallback(
     (layer: Layer): MenuItem[] =>
@@ -54,9 +63,13 @@ export const ProductionCanvas = () => {
   if (!scene) return null;
   const sceneId = scene.id;
   const changeContentItems = contentChanger.menuItems(scene.layers);
-  const sceneMenuItems = (): MenuItem[] => [
+  const itemActions = [
     ...changeContentItems,
-    ...(changeContentItems.length > 0 ? [{ divider: true }] : []),
+    ...sceneItemMenuItems(scene.layers, openers),
+  ];
+  const sceneMenuItems = (): MenuItem[] => [
+    ...itemActions,
+    ...(itemActions.length > 0 ? [{ divider: true }] : []),
     {
       label: "Add to this scene",
       icon: Plus,
@@ -109,6 +122,12 @@ export const ProductionCanvas = () => {
               layer={layer}
               order={order}
               isSelected={layer.id === selectedLayerId}
+              isEditingText={layer.id === textEditLayerId}
+              followLabel={
+                layer.id === markedTarget?.layer.id
+                  ? markedTarget.label
+                  : undefined
+              }
               snapEnabled={snapEnabled}
               snapTargets={snapTargets}
               menuItems={layerMenuItems}

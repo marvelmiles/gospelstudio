@@ -1,7 +1,7 @@
 import { PassagePicker } from "../../bible/PassagePicker";
 import { CameraPicker } from "../camera/CameraPicker";
 import { hasContent, type ContentLayer } from "../lib/layerContent";
-import { FIRST_PART, passagePatch } from "../lib/deckContent";
+import { manuscriptPatch, passagePatch } from "../lib/deckContent";
 import { changeLayerContent } from "../store/layerActions";
 import type {
   BackgroundLayer,
@@ -24,12 +24,10 @@ const changeFromLibrary = (
 ): void => {
   switch (layer.type) {
     case "manuscript":
-      return changeLayerContent<ManuscriptLayer>(layer.id, {
-        manuscriptId: id,
-        manuscript: null,
-        ...FIRST_PART,
-        name,
-      });
+      return changeLayerContent<ManuscriptLayer>(
+        layer.id,
+        manuscriptPatch({ id, name }),
+      );
     case "image":
     case "video":
       return changeLayerContent<ImageLayer | VideoLayer>(layer.id, {

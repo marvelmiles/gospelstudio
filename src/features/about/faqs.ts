@@ -1,9 +1,10 @@
-import { APP_NAME } from "../../lib/appInfo";
+import { APP_NAME } from "../../../app.config";
+import { PLANS, PUBLIC_PLAN_LIST } from "../../contracts/billingContract";
 import { ANIMATION_OPTIONS } from "../../lib/animation";
-import { MAX_KEPT_ITEMS } from "../../lib/keepOnReset";
+import { KEEP_ON_RESET_LIMITS } from "../../lib/keepOnReset";
 import { MAX_PINNED_ITEMS } from "../../lib/pinning";
 
-export interface Faq {
+interface Faq {
   question: string;
   answer: string;
 }
@@ -12,6 +13,15 @@ export interface FaqGroup {
   title: string;
   faqs: Faq[];
 }
+
+const GIGABYTE = 1024 ** 3;
+
+const freeLimits = PLANS.free.limits;
+
+const paidPlanNames = PUBLIC_PLAN_LIST.filter((plan) => plan.id !== "free")
+  .map((plan) => plan.name)
+  .join(", ")
+  .replace(/, ([^,]*)$/, " and $1");
 
 const animationNames = ANIMATION_OPTIONS.map((option) => option.label).join(
   ", ",
@@ -23,7 +33,19 @@ export const FAQ_GROUPS: FaqGroup[] = [
     faqs: [
       {
         question: `What is ${APP_NAME}?`,
-        answer: `${APP_NAME} is a church media application for displaying lyrics, hymns, Bible verses, sermon notes, pictures, and videos on projectors or TVs. Its Studio puts a camera, Bible verses, manuscripts and subtitles on the big screen together, and any phone, tablet or laptop can join it as a camera. It works offline, stores content on your device, and requires no installation.`,
+        answer: `${APP_NAME} (also written Gospel Studio) is a church media application for displaying lyrics, hymns, Bible verses, sermon notes, pictures, and videos on projectors or TVs. Its Studio puts a camera, Bible verses, manuscripts and subtitles on the big screen together, and any phone, tablet or laptop can join it as a camera. It works offline, stores content on your device, and requires no installation.`,
+      },
+      {
+        question: `Is ${APP_NAME} free?`,
+        answer: `Yes. Anyone can open ${APP_NAME} and present songs, hymns, Bible verses, sermon notes, pictures and videos, build Studio scenes and use phones as cameras without paying or signing up. The Free plan also includes ${freeLimits.streaming.hoursPerMonth} hours of live streaming a month and ${freeLimits.storageBytes / GIGABYTE} GB of storage for your synced library. The ${paidPlanNames} plans add more streaming hours, storage and signed-in devices for churches that stream every week.`,
+      },
+      {
+        question: `Is ${APP_NAME} an alternative to ProPresenter, EasyWorship or OpenLP?`,
+        answer: `It does the same Sunday jobs: song lyrics and hymns, Bible verses, sermon notes, announcements, pictures and videos on a projector or TV, with a presenter view and keyboard control. The difference is that ${APP_NAME} runs in a web browser, so there is nothing to install, and it works on Windows, Mac, Linux, Chromebooks, tablets and phones. It also puts live phone cameras on screen with your slides and streams to YouTube and Facebook from the same place.`,
+      },
+      {
+        question: "Which devices and computers does it run on?",
+        answer: `Any computer with a modern browser such as Chrome, Edge, Firefox or Safari, on Windows, Mac, Linux or a Chromebook. Connect the projector or TV to the computer, open ${APP_NAME}, and press Go live to send the slides to that screen. Phones and tablets can run it too, and they make good live cameras for the Studio.`,
       },
       {
         question: "Do I need the internet?",
@@ -158,12 +180,12 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: "The projector screen is not full screen. How do I fix it?",
-        answer: `The live window goes full screen by itself when you go live. If your browser asks for a click first, the window says so: click anywhere on it or press any key and it fills the screen. Allowing ${APP_NAME} to use your screens, when the browser asks, lets it open straight on the projector in full screen. You can also press F11, press F in the live window, or click the full screen arrow in its top right corner. Press F11 or Esc to leave full screen.`,
+        answer: `The live window goes full screen by itself when you go live, if your browser allows it. Allowing ${APP_NAME} to use your screens, when the browser asks, lets it open straight on the projector in full screen. Otherwise, double-click anywhere on the big screen to fill it, or press F11. Double-click it again, or press F11 or Esc, to leave full screen. Double-clicking never highlights the words on the big screen.`,
       },
       {
         question: "How do I control the slides while presenting?",
         answer:
-          "Use the arrow keys or Space to move between slides, P to pause, F for full screen, V to change how the picture fits the screen, + and - to zoom, 0 to reset the zoom, and I to show or hide the presenter bar. To jump to a verse, hold Ctrl, type its number and let go (Ctrl+2 goes to Verse 2). Other parts have their own keys: Ctrl+C for Chorus, Ctrl+B for Bridge, Ctrl+I for Intro, Ctrl+O for Outro, Ctrl+P for Pre-Chorus, Ctrl+R for Refrain and Ctrl+T for Tag. Click the keyboard icon in the header to see every shortcut. If you use the floating presenter window, click it first so it hears your keys.",
+          "Use the arrow keys or Space to move between slides, P to pause, F for full screen, V to change how the picture fits the screen, + and - to zoom, 0 to reset the zoom, and I to show or hide the presenter bar. Drag the words or picture to move them while the background keeps filling the screen. You can drag on your own screen or on the big screen itself. While you are live, zooming and dragging on your own screen change only your view until you press Send zoom or Enter. To have the big screen follow every change at once, turn on Send zoom and dragging to the big screen straight away in Settings. To jump to a verse, hold Ctrl, type its number and let go (Ctrl+2 goes to Verse 2). Other parts have their own keys: Ctrl+C for Chorus, Ctrl+B for Bridge, Ctrl+I for Intro, Ctrl+O for Outro, Ctrl+P for Pre-Chorus, Ctrl+R for Refrain and Ctrl+T for Tag. Click the keyboard icon in the header to see every shortcut. If you use the floating presenter window, click it first so it hears your keys.",
       },
       {
         question: "Can I show a camera next to my slides?",
@@ -240,12 +262,49 @@ export const FAQ_GROUPS: FaqGroup[] = [
         question:
           "Can I change the manuscript or verses without starting again?",
         answer:
-          "Yes. Live controls sit under the GO LIVE button. Use them to step through the slides of a manuscript or passage, play or pause a video, or hide and show anything in the scene. The camera keeps running while you do. For a smaller remote, open the item's PiP window.",
+          "Yes. Live controls sit under the GO LIVE button. Use them to step through the slides of a manuscript or passage, play or pause a video, or hide and show anything in the scene. The camera keeps running while you do. Zoom an item in or out with the zoom buttons on the Preview, the + and - keys or its Zoom slider, and 0 to reset it. While its scene is live, the zoom waits for GO LIVE, unless Send zoom and dragging to the big screen straight away is on in Settings. Then it shows on the Live screen at once, and Ctrl+Z puts it back on both. For a smaller remote, open the item's PiP window.",
+      },
+      {
+        question: "Can I move what is on the big screen while it is live?",
+        answer:
+          "Yes. Drag the Live screen in the Studio to move everything in the scene except its background, which keeps filling the screen. The move waits on your screen with a Send move button, and the X puts it back. Turn on Send zoom and dragging to the big screen straight away in Settings to have the big screen follow as you drag. You can also drag on the big screen window itself, which moves it straight away. Centre puts everything back in its place, Ctrl+Z undoes a move, and the move stays when you press GO LIVE again for the same scene.",
+      },
+      {
+        question: "How do I keep up with the preacher's next verse?",
+        answer:
+          "Just start typing anywhere in the Studio, with no need to click first. The bar under the Preview finds it: type rom 8 28, psalm 23, or 17 for verse 17 of the same chapter. You can also type words from the verse. The Preview changes as you type while the room still sees the last verse. Press Enter to show it on the Live screen, or Esc to put back what was there. Page Down moves to the next verse, and the Live screen follows when it shows the same passage. If the scene is not on the Live screen yet, Enter keeps the verse in the Preview until you press GO LIVE.",
+      },
+      {
+        question: "Can I find a slide or a song the same way?",
+        answer:
+          "Yes. If the scene shows a manuscript, type words you hear, a verse number or a title. Slides in the manuscript on screen come first, then your other manuscripts. Use the left and right arrow keys to pick another match, then press Enter. When a scene has both a passage and a manuscript, press Tab in the search box, or press its name in the bar, to switch between them.",
       },
       {
         question: "How do I swap the passage or song a scene shows?",
         answer:
-          "Right-click the scene and choose Change passage, Change manuscript, Change image or whatever the scene holds. Pick something new and it takes the same place and size. On a touch screen, use the three dots on the scene. If the scene is live, the room sees the change after you press GO LIVE.",
+          "Right-click the item in the Preview and choose Change passage, Change manuscript, Change image or whatever it is. Pick something new and it takes the same place and size. You can do the same from the scene list at the top of the Studio, or from the three dots next to the item in the list called In this scene, which is easier on a touch screen. If the scene is live, the room sees the change after you press GO LIVE.",
+      },
+      {
+        question: "Where are my scenes?",
+        answer:
+          "At the top of the Studio, next to the production name. The button shows which scene is in the Preview, such as 2/5 Welcome, with a red LIVE tag when the room sees it too. Press it to see every scene in this production: click one to prepare it in the Preview, drag one to change the order, or use its three dots or right-click it to rename, duplicate, change its layout or delete it. The plus button next to it adds a scene.",
+      },
+      {
+        question:
+          "Can I see the slides of a manuscript or passage without opening the editor?",
+        answer:
+          "Yes. Right-click it in the Preview, or press the three dots next to it in the list called In this scene, and choose Show slides. The sidebar lists its slides with the same Ctrl shortcuts as the editor, such as Ctrl and 3 for verse 3, or Ctrl+C for the first chorus slide. Click a slide to show it. When the Live screen shows the same manuscript or passage, it moves there too, otherwise only the Preview changes. Press the arrow at the top of the sidebar to go back to the list.",
+      },
+      {
+        question:
+          "How do I change the words or the look of a text item, passage or manuscript?",
+        answer:
+          "Right-click it in the Preview, or press the three dots next to it in the list called In this scene, and choose Edit text. Its frame on the Preview becomes a place to type, with the caret after the last word. Select some words and a toolbar floats above them: bold, italic, underline, strikethrough, highlight, lists, font, size, colour, uppercase, capitalize each word, text shadow, letter spacing and line height. Ctrl+B, Ctrl+I and Ctrl+U work while you type. Ctrl+Z and Ctrl+Y, or the Undo and Redo buttons at the top, step back and forward through your typing while the frame is open. Press Esc or click outside the frame when you are done, and Ctrl+Z afterwards takes the whole edit back, word fixes in your library included. If the item is on the Live screen, the room keeps seeing the old words until you press GO LIVE. For a passage or manuscript, a fixed word also changes in the one in your library, while the formatting stays in this production only. To keep word fixes in the production as well, turn off Send word fixes to the passage or manuscript in your library, in Studio settings. Right-click an empty part of the Preview to edit the text of any item in the scene.",
+      },
+      {
+        question: "Can I add a passage or manuscript without the mouse?",
+        answer:
+          "Yes. In Add to this scene, choose Bible passage, Manuscript, Image, Video or Background, then type to search. The first result has a blue ring. Press the up and down arrow keys to move the ring, and Enter to add the ringed one. Changing what an item shows works the same way.",
       },
       {
         question:
@@ -280,7 +339,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       {
         question: "How do I get a sharp picture from a phone camera?",
         answer:
-          "Hold the phone sideways so the picture fills a wide screen. The big screen always shows exactly what the phone shows, never cropped, so an upright phone appears as a tall picture with space either side. The Share camera page shows a reminder while the phone is upright. Phones send a full HD picture and keep it sharp instead of blurring it when they get busy, and older phones send 720p HD so they keep up. A strong WiFi signal near the phone keeps the picture smooth too.",
+          "Hold the phone sideways so the picture fills a wide screen. The big screen always shows exactly what the phone shows, never cropped, so an upright phone appears as a tall picture with space either side. The Share camera page shows a reminder while the phone is upright. Turn the phone and the page turns with it: the picture fills the phone's screen with the controls on top, and the big screen gets the same wide picture the right way up. If the page does not turn, the phone's rotation lock is on. Turn it off, or press Full screen, which turns the page sideways on phones that allow it. Phones send a full HD picture and keep it sharp instead of blurring it when they get busy, and older phones send 720p HD so they keep up. A strong WiFi signal near the phone keeps the picture smooth too.",
       },
       {
         question: "Can I zoom a phone camera in and out?",
@@ -366,7 +425,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         question: "What happens when I reset the app?",
-        answer: `Reset App to Defaults, in Settings, deletes all your manuscripts, studio productions, your own themes, backgrounds, sounds and settings, and puts the app back to how it was the first time you opened it. It cannot be undone, so you have to type ResetApp to confirm. To keep something safe, mark up to ${MAX_KEPT_ITEMS} manuscripts or themes as Keep on reset first, and they survive the reset.`,
+        answer: `Reset App to Defaults, in Settings, deletes all your manuscripts, studio productions, your own themes, backgrounds, sounds and settings, and puts the app back to how it was the first time you opened it. It cannot be undone, so you have to type ResetApp to confirm. To keep something safe, open its menu and choose Keep on reset first. Manuscripts, saved passages, images, videos, themes and studio productions can all be kept. The Free plan, and using the app signed out, keeps ${KEEP_ON_RESET_LIMITS.free} items in total, Church keeps ${KEEP_ON_RESET_LIMITS.church}, Church Pro ${KEEP_ON_RESET_LIMITS.churchPro} and Ministry ${KEEP_ON_RESET_LIMITS.ministry}. A kept production keeps its scenes, passages and manuscripts, but the pictures and videos it shows survive only if you keep them too.`,
       },
     ],
   },

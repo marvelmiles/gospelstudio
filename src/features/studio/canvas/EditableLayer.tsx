@@ -1,4 +1,10 @@
-import { memo, useRef, useState, type CSSProperties } from "react";
+import {
+  memo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { Rnd, type HandleStyles, type RndDragEvent } from "react-rnd";
 import { cn } from "../../../lib/utils";
 import { ActionContextMenu } from "@/components/shared/ContextMenu";
@@ -16,6 +22,10 @@ import { LayerSurface } from "../elements/LayerContent";
 import { clearGuides, selectLayer, showGuides } from "../store/editorStore";
 import { setLayerFrame } from "../store/layerActions";
 import { useStageScale } from "../render/renderSurface";
+import {
+  FrameTextEditor,
+  TEXT_EDITING_FRAME_ATTRIBUTE,
+} from "./FrameTextEditor";
 
 const HANDLE_SCREEN_PX = 16;
 const DOT_SCREEN_PX = 11;
@@ -31,6 +41,10 @@ interface EditableLayerProps {
   layer: Layer;
   order: number;
   isSelected: boolean;
+  /** Its words take typing, so the frame stays still and the mouse selects words. */
+  isEditingText: boolean;
+  /** Set on the item the follow bar changes, so it is clear where typed words go. */
+  followLabel?: string;
   snapEnabled: boolean;
   snapTargets: (layerId: string) => LayerFrame[];
   menuItems: (layer: Layer) => MenuItem[];
@@ -103,6 +117,8 @@ export const EditableLayer = memo(
     layer,
     order,
     isSelected,
+    isEditingText,
+    followLabel,
     snapEnabled,
     snapTargets,
     menuItems,
@@ -131,8 +147,8 @@ export const EditableLayer = memo(
         size={{ width: frame.width, height: frame.height }}
         minWidth={MIN_LAYER_SIZE}
         minHeight={MIN_LAYER_SIZE}
-        disableDragging={layer.locked}
-        enableResizing={isSelected && !layer.locked}
+        disableDragging={layer.locked || isEditingText}
+        enableResizing={isSelected && !layer.locked && !isEditingText}
         lockAspectRatio={keepsAspect}
         resizeHandleStyles={handleStyles(HANDLE_SCREEN_PX / scale)}
         resizeHandleComponent={
@@ -146,7 +162,7 @@ export const EditableLayer = memo(
         className={cn(
           "group/layer touch-none",
           layer.locked && "pointer-events-none",
-          isSelected
+          isSelected || followLabel
             ? "outline-primary outline-solid"
             : "outline-transparent outline-dashed hover:outline-primary",
         )}
@@ -220,9 +236,24 @@ export const EditableLayer = memo(
           items={() => menuItems(layer)}
           onOpen={() => selectLayer(layer.id)}
         >
-          <div className="relative size-full">
-            <LayerSurface layer={layer} />
-            {isSelected && <NameTag layer={layer} scale={scale} />}
+          <div
+            className="relative size-full"
+            {...(isEditingText ? { [TEXT_EDITING_FRAME_ATTRIBUTE]: "" } : {})}
+          >
+            {isEditingText ? (
+              <FrameTextEditor layer={layer} />
+            ) : (
+              <LayerSurface layer={layer} />
+            )}
+            {isSelected && (
+              <NameTag scale={scale}>
+                {layer.name}
+                {zoomRangeOf(layer) && ` · ${layer.zoom}%`}
+              </NameTag>
+            )}
+            {!isSelected && followLabel && (
+              <NameTag scale={scale}>{followLabel}</NameTag>
+            )}
           </div>
         </ActionContextMenu>
       </Rnd>
@@ -232,12 +263,17 @@ export const EditableLayer = memo(
 
 EditableLayer.displayName = "EditableLayer";
 
-const NameTag = ({ layer, scale }: { layer: Layer; scale: number }) => (
+const NameTag = ({
+  scale,
+  children,
+}: {
+  scale: number;
+  children: ReactNode;
+}) => (
   <span
     style={{ transform: `scale(${1 / scale})` }}
     className="pointer-events-none absolute bottom-full left-0 mb-1 origin-bottom-left rounded-md bg-primary px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap text-primary-foreground shadow"
   >
-    {layer.name}
-    {zoomRangeOf(layer) && ` · ${layer.zoom}%`}
+    {children}
   </span>
 );

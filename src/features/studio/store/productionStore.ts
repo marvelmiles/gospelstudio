@@ -15,10 +15,17 @@ const AUTOSAVE_DELAY_MS = 700;
 type LoadStatus = "idle" | "loading" | "ready";
 export type SaveState = "saved" | "saving" | "unsaved" | "failed";
 
+/* A change outside the production, such as word fixes sent to the library, that undo takes back with the edit. */
+export interface OutsideChange {
+  undo: () => void;
+  redo: () => void;
+}
+
 interface HistoryEntry {
   scenes: Scene[];
   sources: MediaSource[];
   previewSceneId: string;
+  outside?: OutsideChange;
 }
 
 interface ProductionStoreState {
@@ -52,6 +59,7 @@ export const documents = new Map<string, Production>();
 export interface EditOptions {
   coalesceKey?: string;
   record?: boolean;
+  outside?: OutsideChange;
 }
 
 let lastCoalesce: { key: string; at: number } | null = null;
@@ -116,21 +124,39 @@ export const cancelScheduledSave = (): void => {
   saveTimer = undefined;
 };
 
+/* A quick run of edits is one undo step: its undo goes back to before the first edit, its redo forward to after the last. */
+const withLatestOutside = (
+  past: HistoryEntry[],
+  outside: OutsideChange | undefined,
+): HistoryEntry[] => {
+  const last = past[past.length - 1];
+  if (!outside || !last) return past;
+  return [
+    ...past.slice(0, -1),
+    {
+      ...last,
+      outside: { undo: last.outside?.undo ?? outside.undo, redo: outside.redo },
+    },
+  ];
+};
+
 export const editProduction = (
   recipe: (production: Production) => Production,
-  { coalesceKey, record = true }: EditOptions = {},
+  { coalesceKey, record = true, outside }: EditOptions = {},
 ): void => {
   const { production, past, future } = useProductionStore.getState();
   if (!production) return;
   const next = recipe(production);
-  if (next === production) return;
+  const tracksOutside = record && outside !== undefined;
+  if (next === production && !tracksOutside) return;
   const merge = record && shouldMerge(coalesceKey);
   useProductionStore.setState({
     production: { ...next, updatedAt: now() },
-    past:
-      record && !merge
-        ? [...past, entryOf(production)].slice(-HISTORY_LIMIT)
-        : past,
+    past: !record
+      ? past
+      : merge
+        ? withLatestOutside(past, outside)
+        : [...past, { ...entryOf(production), outside }].slice(-HISTORY_LIMIT),
     future: record ? [] : future,
     saveState: "unsaved",
   });
@@ -197,9 +223,13 @@ export const undo = (): void => {
   const entry = past[past.length - 1];
   if (!production || !entry) return;
   lastCoalesce = null;
+  entry.outside?.undo();
   useProductionStore.setState({
     past: past.slice(0, -1),
-    future: [...future, entryOf(production)].slice(-HISTORY_LIMIT),
+    future: [
+      ...future,
+      { ...entryOf(production), outside: entry.outside },
+    ].slice(-HISTORY_LIMIT),
   });
   restore(entry);
 };
@@ -209,9 +239,12 @@ export const redo = (): void => {
   const entry = future[future.length - 1];
   if (!production || !entry) return;
   lastCoalesce = null;
+  entry.outside?.redo();
   useProductionStore.setState({
     future: future.slice(0, -1),
-    past: [...past, entryOf(production)].slice(-HISTORY_LIMIT),
+    past: [...past, { ...entryOf(production), outside: entry.outside }].slice(
+      -HISTORY_LIMIT,
+    ),
   });
   restore(entry);
 };

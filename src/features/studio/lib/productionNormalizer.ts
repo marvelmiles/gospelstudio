@@ -8,6 +8,7 @@ import {
 import type { MediaSource } from "../types/mediaSource";
 import type { Production } from "../types/production";
 import type { Scene, SceneLayout } from "../types/scene";
+import { validOffset } from "./contentOffset";
 import { LAYER_NAMES, createLayer } from "./layerDefaults";
 import {
   DEFAULT_SCENE_BACKGROUND,
@@ -74,6 +75,7 @@ export const normalizeProduction = (production: Production): Production => ({
         ...production.program,
         breakdownText: production.program.breakdownText ?? true,
         layers: normalizeLayers(production.program.layers),
+        contentOffset: validOffset(production.program.contentOffset),
       }
     : null,
 });

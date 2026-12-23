@@ -1,7 +1,11 @@
 import { Check, Copy, Pencil, Trash2 } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { MoreMenu } from "@/components/shared/MoreMenu";
-import { activeMenuItemClassName } from "@/components/shared/menuItem";
+import {
+  activeMenuItemClassName,
+  type MenuItem,
+} from "@/components/shared/menuItem";
+import { KeepOnResetBadge } from "@/components/shared/KeepOnResetToggle";
 import type { ProductionSummary } from "../types/production";
 import { saveOfflineMenuItem } from "../../offline/offlineMenuItem";
 
@@ -13,6 +17,7 @@ interface ProductionListItemProps {
   onDuplicate: () => void;
   onSaveOffline: () => void;
   onDelete: () => void;
+  keepItem: MenuItem | null;
 }
 
 const sceneCountLabel = (count: number): string =>
@@ -26,6 +31,7 @@ export const ProductionListItem = ({
   onDuplicate,
   onSaveOffline,
   onDelete,
+  keepItem,
 }: ProductionListItemProps) => (
   <li
     className={cn(
@@ -45,6 +51,7 @@ export const ProductionListItem = ({
         className={cn("shrink-0", !isOpen && "invisible")}
       />
       <span className="min-w-0 flex-1 truncate">{production.name}</span>
+      <KeepOnResetBadge item={production} />
       <span className="shrink-0 text-[11px] text-subtle-foreground">
         {sceneCountLabel(production.sceneCount)}
       </span>
@@ -59,6 +66,7 @@ export const ProductionListItem = ({
           onSaveOffline,
           "Keep a copy of every scene and what they show in this browser, ready to bring back without the internet",
         ),
+        ...(keepItem ? [keepItem] : []),
         { divider: true },
         {
           label: "Delete production",

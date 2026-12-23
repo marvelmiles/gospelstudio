@@ -1,20 +1,19 @@
 import { useEffect, useEffectEvent } from "react";
 import { targetOwnsKey } from "../../../lib/mediaKeys";
 import { useUndoRedoShortcuts } from "../../../hooks/useUndoRedoShortcuts";
-import type { Layer } from "../types/layer";
+import type { DeckLayer, Layer, TextLayer } from "../types/layer";
 import { deckDocOf, isDeckLayer } from "../lib/deckContent";
-import { pageIndexOf, positionOf, type PagedLayer } from "../lib/contentPaging";
-import { isPagedLayer, itemPages } from "../lib/itemPages";
+import { pageIndexOf, positionOf } from "../lib/contentPaging";
+import { itemPages } from "../lib/itemPages";
 import { zoomRangeOf, zoomStepOfKey } from "../lib/layerZoom";
 import { previewSceneOf } from "../lib/productionFactory";
-import { slideForNumber } from "../lib/slideJumps";
+import { slideForNumber, slideForTagLetter } from "../lib/slideJumps";
 import { selectLayer, useEditorStore } from "../store/editorStore";
 import {
   deleteLayer,
   duplicateLayer,
   nudgeLayer,
   showLayerPage,
-  zoomLayer,
 } from "../store/layerActions";
 import {
   flushSave,
@@ -22,6 +21,9 @@ import {
   undo,
   useProductionStore,
 } from "../store/productionStore";
+import { stepItemZoom } from "../store/zoomActions";
+import { showDeckPage } from "../follow/followActions";
+import { showsSameDeck } from "../follow/lib/deckSync";
 import { useContentLibrary } from "./useContentPages";
 import { useTextFitting } from "./useTextFitting";
 import { useTypedNumber } from "./useTypedNumber";
@@ -36,7 +38,7 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-const PAGE_STEPS: Record<string, number> = { PageDown: 1, PageUp: -1 };
+export const PAGE_STEPS: Record<string, 1 | -1> = { PageDown: 1, PageUp: -1 };
 
 const previewLayers = (): Layer[] => {
   const { production } = useProductionStore.getState();
@@ -48,30 +50,73 @@ const selectedLayer = (): Layer | undefined => {
   return previewLayers().find((layer) => layer.id === selectedLayerId);
 };
 
+/* The selected passage or manuscript, or else the one whose slides the sidebar lists. */
+const jumpLayer = (): DeckLayer | undefined => {
+  const { selectedLayerId, sidebarView, slidesLayerId } =
+    useEditorStore.getState();
+  const id =
+    selectedLayerId ?? (sidebarView === "slides" ? slidesLayerId : null);
+  const layer = previewLayers().find((entry) => entry.id === id);
+  return layer && isDeckLayer(layer) ? layer : undefined;
+};
+
 const isInsideDialog = (event: KeyboardEvent): boolean =>
   Boolean((event.target as HTMLElement | null)?.closest?.('[role="dialog"]'));
 
 export const useStudioShortcuts = (): void => {
   const canUndo = useProductionStore((state) => state.past.length > 0);
   const canRedo = useProductionStore((state) => state.future.length > 0);
-  useUndoRedoShortcuts({ canUndo, canRedo, undo, redo });
+  const isEditingText = useEditorStore(
+    (state) => state.textEditLayerId !== null,
+  );
+  useUndoRedoShortcuts({
+    canUndo,
+    canRedo,
+    undo,
+    redo,
+    enabled: !isEditingText,
+  });
 
   const library = useContentLibrary();
   const fitting = useTextFitting();
 
-  const stepPage = (layer: PagedLayer, step: number) => {
+  const stepPage = (layer: TextLayer, step: number) => {
     const pages = itemPages(layer, previewLayers(), library, fitting);
     const target = pages[pageIndexOf(pages, positionOf(layer)) + step];
     if (target) showLayerPage(layer, target);
   };
 
+  /* Like the slide list and Page Down, a jump moves the live screen too while it shows the same words. */
+  const showSlide = (layer: DeckLayer, slideIndex: number | null) => {
+    if (slideIndex === null) return;
+    const liveLayer = useProductionStore
+      .getState()
+      .production?.program?.layers.find((entry) => entry.id === layer.id);
+    showDeckPage(
+      layer,
+      { slideIndex, part: 0 },
+      showsSameDeck(layer, liveLayer),
+    );
+  };
+
   const typedNumber = useTypedNumber((number) => {
-    const layer = selectedLayer();
-    if (!layer || !isDeckLayer(layer)) return;
-    const doc = deckDocOf(layer, library);
-    const slideIndex = doc ? slideForNumber(doc, number) : null;
-    if (slideIndex !== null) showLayerPage(layer, { slideIndex, part: 0 });
+    const layer = jumpLayer();
+    const doc = layer && deckDocOf(layer, library);
+    if (layer && doc) showSlide(layer, slideForNumber(doc, number));
   });
+
+  /* Ctrl and a letter only jumps when that part of the song exists, so Ctrl+C and the rest keep working everywhere else. */
+  const jumpToTag = (event: KeyboardEvent): boolean => {
+    if (!event.ctrlKey || event.shiftKey || event.altKey) return false;
+    const layer = jumpLayer();
+    const doc = layer && deckDocOf(layer, library);
+    const slideIndex = doc
+      ? slideForTagLetter(doc, event.key.toLowerCase())
+      : null;
+    if (!layer || slideIndex === null) return false;
+    showSlide(layer, slideIndex);
+    return true;
+  };
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || isInsideDialog(event)) return;
@@ -84,15 +129,17 @@ export const useStudioShortcuts = (): void => {
       return;
     }
     if (targetOwnsKey(event)) return;
+    /* While words are typed in a frame, its toolbar's buttons and fields keep their keys. */
+    if (useEditorStore.getState().textEditLayerId) return;
+
+    if (jumpLayer() && (typedNumber.press(event) || jumpToTag(event))) {
+      event.preventDefault();
+      return;
+    }
 
     const selected = selectedLayer();
     if (!selected) return;
     const selectedLayerId = selected.id;
-
-    if (isDeckLayer(selected) && typedNumber.press(event)) {
-      event.preventDefault();
-      return;
-    }
 
     if (isCommand && key === "d") {
       event.preventDefault();
@@ -104,11 +151,12 @@ export const useStudioShortcuts = (): void => {
     const zoomStep = zoomStepOfKey(event.key);
     if (zoomStep && zoomRangeOf(selected)) {
       event.preventDefault();
-      zoomLayer(selected, zoomStep);
+      stepItemZoom(selected, zoomStep);
       return;
     }
     const pageStep = PAGE_STEPS[event.key];
-    if (pageStep && isPagedLayer(selected)) {
+    /* The follow bar steps passages and manuscripts. */
+    if (pageStep && selected.type === "text") {
       event.preventDefault();
       stepPage(selected, pageStep);
       return;

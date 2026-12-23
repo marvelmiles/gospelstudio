@@ -215,6 +215,7 @@ export interface MediaItem {
   createdAt: string;
   updatedAt: string;
   builtIn?: boolean;
+  keepOnReset?: boolean;
   pinned?: boolean;
   mark?: LibraryMark;
 }
@@ -294,6 +295,8 @@ export interface Prefs {
   presentationView: PresentationView;
   autoHideControls: boolean;
   autoHidePresenterBar: boolean;
+  /* Zoom and dragging reach the big screen straight away, instead of waiting for a send button or GO LIVE. */
+  syncZoomLive: boolean;
   bibleVersion: BibleVersionId;
   readVerseNumbers: boolean;
   defaultManuscriptThemeId: string;

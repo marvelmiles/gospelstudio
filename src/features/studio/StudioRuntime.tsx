@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useTrackedSession } from "../../hooks/useTrackedSession";
 import { useProductionStore } from "./store/productionStore";
 import { useEditorStore } from "./store/editorStore";
+import { moveLiveContentBy } from "./store/liveMoveActions";
 import { retainSources } from "./lib/cameraService";
 import { retainRemoteCameras, setRemoteViewersLive } from "./lib/remoteCameras";
 import { isLocalCamera } from "./types/mediaSource";
@@ -40,7 +41,7 @@ export const StudioRuntime = () => {
   }, [scenes, program, isStudioOpen, isOutputActive]);
 
   useEffect(() => {
-    startOutputPublisher();
+    startOutputPublisher({ onMove: moveLiveContentBy });
     startPreviewPublisher();
   }, []);
 

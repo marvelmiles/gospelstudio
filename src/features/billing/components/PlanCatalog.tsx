@@ -13,6 +13,7 @@ import {
 } from "@/contracts/billingContract";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "../../../lib/utils";
+import { KEEP_ON_RESET_LIMITS } from "../../../lib/keepOnReset";
 import { formatSize } from "../lib/billingFormat";
 
 interface IntervalToggleProps {
@@ -68,6 +69,7 @@ const planFeatures = (plan: Plan): string[] => {
     `${formatSize(plan.limits.storageBytes)} cloud storage`,
     `Files up to ${formatSize(plan.limits.maxFileBytes)}`,
     `${plan.limits.signedInDevices} signed-in devices`,
+    `Keep ${KEEP_ON_RESET_LIMITS[plan.id]} items through a reset`,
   ];
 };
 

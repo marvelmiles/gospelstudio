@@ -147,7 +147,7 @@ const ListButtons = ({
           role="menu"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
-          className="w-auto min-w-52 p-1.5"
+          className="flex w-auto min-w-52 flex-col p-1.5"
         >
           <ListStyleMenu
             active={list.kind}

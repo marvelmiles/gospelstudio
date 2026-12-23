@@ -3,7 +3,7 @@ import { SquarePen, X } from "lucide-react";
 import { MiniButton } from "@/components/shared/MiniButton";
 import type { Layer } from "../types/layer";
 import { ZoomControls } from "../canvas/ZoomControls";
-import { zoomSceneItem } from "../store/itemActions";
+import { stepItemZoom } from "../store/zoomActions";
 import { useItemOpeners } from "../hooks/useItemOpeners";
 import { closeItemPip } from "./pipStore";
 
@@ -20,7 +20,7 @@ export const PipToolbar = ({ layer, children }: PipToolbarProps) => {
       {children}
       <ZoomControls
         layer={layer}
-        onStep={(step) => zoomSceneItem(layer, step)}
+        onStep={(step) => stepItemZoom(layer, step)}
       />
       <MiniButton
         icon={SquarePen}

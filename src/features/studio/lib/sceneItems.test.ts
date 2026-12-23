@@ -31,8 +31,9 @@ describe("scene items", () => {
     });
   });
 
-  it("prefers the live copy of an item that is on screen", () => {
-    expect(findItemLayer(production, words.id)).toBe(
+  it("edits the scene's copy of an item that is on screen", () => {
+    expect(findItemLayer(production, words.id)).toBe(opening.layers[0]);
+    expect(findSceneItem(production, words.id)?.layer).toBe(
       production.program.layers[0],
     );
   });

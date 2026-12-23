@@ -7,6 +7,8 @@ import { useStore, type ScriptureSelection } from "../../store/useStore";
 import { Modal } from "@/components/shared/Modal";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { SearchInput } from "@/components/shared/SearchInput";
+import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
+import { useIncrementalList } from "../../hooks/useIncrementalList";
 import { Spinner } from "@/components/ui/spinner";
 import { VerseSnippet } from "./VerseSnippet";
 import { useBibleChapter } from "./useBibleChapter";
@@ -27,6 +29,11 @@ import {
 import { referenceGroups } from "./lib/searchGroups";
 import { buildScriptureSelection } from "./lib/scriptureSelection";
 import { cn } from "../../lib/utils";
+import {
+  PICK_ACTIVE_CLASS,
+  PICK_OPTION,
+  usePickerKeys,
+} from "../../hooks/usePickerKeys";
 
 export type PassagePick =
   | { kind: "saved"; passage: ScripturePassage }
@@ -50,6 +57,7 @@ export const PassagePicker = ({
   const version = useStore((s) => s.prefs.bibleVersion);
   const scriptures = useStore((s) => s.scriptures);
   const [query, setQuery] = useState("");
+  const { attachList, onKeyDown: pickWithKeys } = usePickerKeys(query);
 
   const groups = useMemo(() => referenceGroups(query), [query]);
   const search = useBibleSearch(version, groups.passage ? "" : query);
@@ -64,6 +72,7 @@ export const PassagePicker = ({
       passage.title.toLowerCase().includes(needle),
     );
   }, [scriptures, query]);
+  const shownSaved = useIncrementalList(saved, query);
 
   const insertSelection = (selection: ScriptureSelection | null) => {
     if (!selection?.verses.length) return;
@@ -94,11 +103,16 @@ export const PassagePicker = ({
         <SearchInput
           value={query}
           onChange={setQuery}
+          onKeyDown={pickWithKeys}
+          autoFocus
           placeholder="A saved passage, a book, a reference like Jn 3:16-22, or words"
         />
       </div>
 
-      <div className="max-h-[56vh] overflow-y-auto pr-0.5">
+      <div
+        ref={attachList}
+        className={cn("max-h-[56vh] overflow-y-auto pr-0.5", PICK_ACTIVE_CLASS)}
+      >
         {nothingSaved ? (
           <EmptyState
             icon={BookOpen}
@@ -122,7 +136,7 @@ export const PassagePicker = ({
             {saved.length > 0 && (
               <SearchGroup title="Saved passages">
                 <div className="flex flex-col gap-1.5">
-                  {saved.map((entry) => (
+                  {shownSaved.visibleItems.map((entry) => (
                     <ResultRow
                       key={entry.id}
                       heading={entry.title}
@@ -136,6 +150,11 @@ export const PassagePicker = ({
                     </ResultRow>
                   ))}
                 </div>
+                <LoadMoreFooter
+                  list={shownSaved}
+                  noun="saved passages"
+                  className="mt-3"
+                />
               </SearchGroup>
             )}
 
@@ -274,6 +293,7 @@ const ResultRow = ({
 }) => (
   <button
     type="button"
+    {...PICK_OPTION}
     onClick={onInsert}
     disabled={disabled}
     title={`Add ${heading} to ${destination}`}

@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useIntersectionObserver } from "usehooks-ts";
 import type { BibleVersionId } from "../../types";
 import { bookById, type BibleBook } from "../../data/bibleBooks";
 import { cn } from "../../lib/utils";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { PICK_OPTION } from "../../hooks/usePickerKeys";
+import { LoadingMore } from "@/components/shared/LoadingMore";
+import { AppIconLoader } from "@/components/shared/AppIconLoader";
 import type { BibleSearchResult } from "./lib/offlineBible";
 import type { ParsedReference } from "./lib/reference";
 import { singleBookOf, type ChapterHit } from "./lib/searchGroups";
@@ -64,6 +66,7 @@ const NumberChips = ({
       <button
         key={value}
         type="button"
+        {...PICK_OPTION}
         title={titleOf(value)}
         disabled={disabled}
         onClick={() => onPick(value)}
@@ -89,6 +92,7 @@ export const BookTile = ({
 }) => (
   <button
     type="button"
+    {...PICK_OPTION}
     onClick={() => onOpen(book.id)}
     className={cn(
       tileClassName(isActive),
@@ -160,6 +164,7 @@ export const ChapterGroup = ({
           <button
             key={`${hit.book.id}:${hit.chapter}`}
             type="button"
+            {...PICK_OPTION}
             onClick={() => onPick(hit)}
             className={cn(tileClassName(), "truncate px-3")}
           >
@@ -193,6 +198,27 @@ export const VerseNumberGroup = ({
         onPick={onPick}
       />
     </SearchGroup>
+  );
+};
+
+/* Reaching the end of the verses found asks for the next page. */
+const MoreVerses = ({ search }: { search: BibleSearch }) => {
+  const { ref, isIntersecting } = useIntersectionObserver({
+    rootMargin: "400px",
+  });
+  const { loading, loadMore } = search;
+  useEffect(() => {
+    if (isIntersecting && !loading) loadMore();
+  }, [isIntersecting, loading, loadMore]);
+  return (
+    <LoadingMore
+      ref={ref}
+      shown={search.results.length}
+      total={search.total}
+      noun="verses"
+      isBusy={loading}
+      className="mt-3"
+    />
   );
 };
 
@@ -232,7 +258,7 @@ export const WordMatchGroup = ({
     <SearchGroup title={title}>
       {search.loading && results.length === 0 && (
         <div className="px-0.5 py-3">
-          <Spinner size={18} />
+          <AppIconLoader size={24} label="Searching verses" />
         </div>
       )}
       {search.error && <SearchNote danger>{search.error}</SearchNote>}
@@ -257,18 +283,7 @@ export const WordMatchGroup = ({
           </div>
         ))}
       </div>
-      {search.hasMore && (
-        <div className="mt-3 text-center">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={search.loadMore}
-            busy={search.loading}
-          >
-            Load more ({results.length} of {total.toLocaleString()})
-          </Button>
-        </div>
-      )}
+      {search.hasMore && <MoreVerses search={search} />}
     </SearchGroup>
   );
 };

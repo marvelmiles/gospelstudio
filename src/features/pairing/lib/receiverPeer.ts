@@ -1,4 +1,4 @@
-import { withVideoQualityHints } from "./sdp";
+import { withUprightVideo, withVideoQualityHints } from "./sdp";
 import { watchConnectionStatus, type PeerStatus } from "./peerStatus";
 import { minimisePlayoutDelay, preferCompactCodecs } from "./peerTuning";
 import {
@@ -35,7 +35,9 @@ const createLocalOffer = async (
     await connection.createOffer({ iceRestart }),
   );
   await waitForIceGathering(connection, { isRestart: iceRestart });
-  return withVideoQualityHints(connection.localDescription?.sdp ?? "");
+  return withVideoQualityHints(
+    withUprightVideo(connection.localDescription?.sdp ?? ""),
+  );
 };
 
 export const createReceiver = async (

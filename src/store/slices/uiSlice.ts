@@ -5,7 +5,7 @@ import { missingCapabilities } from "../../lib/capabilities";
 import type { SliceCreator } from "../storeTypes";
 import { APP_NAME } from "../../lib/appInfo";
 
-type OverlayName = "assets" | "settings" | "shortcuts" | "about";
+type OverlayName = "assets" | "settings" | "shortcuts";
 
 export type ToastId = string | number;
 

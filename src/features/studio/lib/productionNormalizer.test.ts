@@ -138,6 +138,17 @@ describe("stored productions", () => {
     expect(normalized.program?.breakdownText).toBe(true);
   });
 
+  it("sends word fixes to the library in productions saved before that setting", () => {
+    const production = createProduction("Sunday");
+    const { syncWordFixes: _choice, ...olderSettings } = production.settings;
+    const normalized = normalizeProduction({
+      ...production,
+      settings: olderSettings as ProductionSettings,
+    });
+
+    expect(normalized.settings.syncWordFixes).toBe(true);
+  });
+
   it("drops layer types the studio no longer has", () => {
     const layers = normalizeLayers([
       storedAs({ ...createLayer("text"), type: "lyrics" }),

@@ -20,7 +20,7 @@
     <meta name="description" content="{{PAGE_DESCRIPTION}}" />
     <meta
       name="keywords"
-      content="worship presentation software, church presentation software, church slides, lyrics to slides, hymn projection, bible verse projection, scripture slides, sermon slides, ProPresenter alternative, EasyWorship alternative, OpenLP alternative, offline worship app, song library"
+      content="GospelStudio, Gospel Studio, church app, church media app, church presentation app, worship presentation software, church presentation software, church projection software, church live streaming, church camera app, church slides, lyrics to slides, hymn projection, bible verse projection, scripture slides, sermon slides, ProPresenter alternative, EasyWorship alternative, OpenLP alternative, offline worship app, song library"
     />
     <meta name="author" content="{{APP_NAME}}" />
     <meta name="application-name" content="{{APP_NAME}}" />
@@ -56,37 +56,58 @@
     />
 
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "{{APP_NAME}}",
-        "url": "{{APP_ORIGIN}}/",
-        "applicationCategory": "MultimediaApplication",
-        "applicationSubCategory": "Presentation Software",
-        "operatingSystem": "Web",
-        "browserRequirements": "Requires a modern browser with IndexedDB support",
-        "inLanguage": "en",
-        "image": "{{APP_ORIGIN}}/icon-512.png",
-        "screenshot": "{{APP_ORIGIN}}/link-preview.jpg",
-        "description": "Present lyrics, sermons, Bible passages, images and videos live from the browser, installable and offline-ready.",
-        "featureList": [
-          "Turn pasted lyrics, hymns and sermon outlines into slides",
-          "Offline Bible (King James and American Standard versions)",
-          "Full-screen projection to a second display over HDMI",
-          "Themes, backgrounds, video backgrounds and looping audio",
-          "Presenter notes, next-slide preview, timer and keyboard control",
-          "Studio scenes with live phone cameras, lyrics and Bible verses together",
-          "Live streaming to YouTube, Facebook and other platforms at once",
-          "Device-to-device library sharing with no server",
-          "Works offline and installs as a PWA"
-        ],
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-      }
+      {{STRUCTURED_DATA}}
     </script>
+    <script>
+      if ({{PROJECTION_PATHS}}.indexOf(location.pathname) >= 0)
+        document.documentElement.classList.add("projection-window");
+    </script>
+    <style>
+      #page-text {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px 24px 64px;
+        font:
+          16px/1.65 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        color: #c9cbd1;
+      }
+      #page-text h1,
+      #page-text h2,
+      #page-text h3 {
+        color: #f4f4f5;
+        line-height: 1.3;
+      }
+      #page-text h1 {
+        font-size: 30px;
+        margin: 24px 0 12px;
+      }
+      #page-text h2 {
+        font-size: 20px;
+        margin: 36px 0 8px;
+      }
+      #page-text h3 {
+        font-size: 16px;
+        margin: 20px 0 4px;
+      }
+      #page-text a {
+        color: #8ab4ff;
+      }
+      #page-text header a {
+        color: #f4f4f5;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .projection-window #page-text {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">{{PAGE_TEXT}}</div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

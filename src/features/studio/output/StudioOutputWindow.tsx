@@ -4,8 +4,9 @@ import { useProjectionFullscreen } from "../../../hooks/useProjectionFullscreen"
 import { useViewShortcuts } from "../../../hooks/useViewShortcuts";
 import { documentTitle } from "../../../lib/appInfo";
 import { cn } from "../../../lib/utils";
-import { ProjectionFullscreenButton } from "@/components/shared/ProjectionFullscreenButton";
 import { useOpenerStreams } from "../hooks/useOpenerStreams";
+import { useStageDrag } from "../hooks/useStageDrag";
+import { BLACK_SCREEN_SCENE_ID } from "../store/programActions";
 import { useProgramFeed } from "../hooks/useProgramFeed";
 import { ProgramStage } from "../render/ProgramStage";
 import {
@@ -18,13 +19,16 @@ import { TestPattern } from "./TestPattern";
 const CHROME_HIDE_DELAY_MS = 2500;
 
 export const StudioOutputWindow = () => {
-  const { program, isTesting, hasOperator } = useProgramFeed();
+  const { program, isTesting, hasOperator, moveContentBy } = useProgramFeed();
+  const canMove = Boolean(
+    hasOperator && program && program.sceneId !== BLACK_SCREEN_SCENE_ID,
+  );
+  const { isDragging, handlers: dragHandlers } = useStageDrag(
+    moveContentBy,
+    canMove,
+  );
   const streams = useOpenerStreams();
-  const {
-    isFullscreen,
-    isWaitingForClick,
-    toggle: toggleFullscreen,
-  } = useProjectionFullscreen();
+  const { isFullscreen, toggle: toggleFullscreen } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
     enabled: isFullscreen,
@@ -44,10 +48,16 @@ export const StudioOutputWindow = () => {
 
   return (
     <div
-      onPointerDown={claimFocus}
+      {...dragHandlers}
+      onPointerDown={(event) => {
+        claimFocus();
+        dragHandlers.onPointerDown(event);
+      }}
       className={cn(
-        "fixed inset-0 bg-stage",
-        !isChromeVisible && "cursor-none",
+        "fixed inset-0 touch-none bg-stage",
+        !isChromeVisible
+          ? "cursor-none"
+          : canMove && (isDragging ? "cursor-grabbing" : "cursor-grab"),
       )}
     >
       <RenderSurfaceContext.Provider value="output">
@@ -64,13 +74,6 @@ export const StudioOutputWindow = () => {
           Waiting for the Studio. Keep the studio open in the other window.
         </p>
       )}
-
-      <ProjectionFullscreenButton
-        isFullscreen={isFullscreen}
-        isWaitingForClick={isWaitingForClick}
-        visible={isChromeVisible}
-        onToggle={toggleFullscreen}
-      />
     </div>
   );
 };

@@ -6,7 +6,6 @@ import { useViewShortcuts } from "../../../hooks/useViewShortcuts";
 import { documentTitle } from "../../../lib/appInfo";
 import { cn } from "../../../lib/utils";
 import { Button } from "@/components/ui/button";
-import { ProjectionFullscreenButton } from "@/components/shared/ProjectionFullscreenButton";
 import { useOpenerStreams } from "../hooks/useOpenerStreams";
 import { usePreviewFeed } from "../hooks/usePreviewFeed";
 import { ProgramStage } from "../render/ProgramStage";
@@ -22,11 +21,7 @@ export const StudioPreviewWindow = () => {
   const { shown, latestSceneName, isOutOfDate, hasOperator, update } =
     usePreviewFeed();
   const streams = useOpenerStreams();
-  const {
-    isFullscreen,
-    isWaitingForClick,
-    toggle: toggleFullscreen,
-  } = useProjectionFullscreen();
+  const { toggle: toggleFullscreen } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
     enabled: true,
@@ -80,13 +75,6 @@ export const StudioPreviewWindow = () => {
           )}
         </div>
       </div>
-
-      <ProjectionFullscreenButton
-        isFullscreen={isFullscreen}
-        isWaitingForClick={isWaitingForClick}
-        visible={isChromeVisible}
-        onToggle={toggleFullscreen}
-      />
     </div>
   );
 };

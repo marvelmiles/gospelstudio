@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
+import { keptNames } from "../../lib/keepOnReset";
+import { useProductionStore } from "../studio/store/productionStore";
 import type { Prefs } from "../../types";
 import { useStore } from "../../store/useStore";
-import { keptManuscripts, keptThemes } from "../../lib/keepOnReset";
 import { Modal } from "@/components/shared/Modal";
 import {
   AudioSection,
@@ -24,6 +25,9 @@ export const SettingsModal = () => {
   const savePrefs = useStore((s) => s.savePrefs);
   const themes = useStore((s) => s.themes);
   const manuscripts = useStore((s) => s.manuscripts);
+  const scriptures = useStore((s) => s.scriptures);
+  const media = useStore((s) => s.media);
+  const productions = useProductionStore((s) => s.productions);
   const storage = useStore((s) => s.storage);
   const refreshStorage = useStore((s) => s.refreshStorage);
 
@@ -35,11 +39,8 @@ export const SettingsModal = () => {
     savePrefs({ ...prefs, ...changes });
 
   const keptItems = useMemo(
-    () => [
-      ...keptManuscripts(manuscripts).map((manuscript) => manuscript.title),
-      ...keptThemes(themes).map((theme) => theme.name),
-    ],
-    [manuscripts, themes],
+    () => keptNames({ manuscripts, themes, scriptures, media, productions }),
+    [manuscripts, themes, scriptures, media, productions],
   );
 
   return (

@@ -28,7 +28,12 @@ export type OperatorMessage =
   | { type: "program"; program: ProgramSnapshot | null; assets: ProgramAssets }
   | { type: "test"; active: boolean };
 
-type OutputMessage = { type: "hello" } | { type: "alive" } | { type: "bye" };
+type OutputMessage =
+  | { type: "hello" }
+  | { type: "alive" }
+  | { type: "bye" }
+  /* The content was dragged on the big screen, by this many canvas pixels. */
+  | { type: "move"; dx: number; dy: number };
 
 type StudioMessage = OperatorMessage | OutputMessage;
 

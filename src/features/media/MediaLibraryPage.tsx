@@ -31,6 +31,8 @@ import { LazyMount } from "@/components/shared/LazyMount";
 import { ActionContextMenu } from "@/components/shared/ContextMenu";
 import type { MenuItem } from "@/components/shared/menuItem";
 import { saveOfflineMenuItem } from "../offline/offlineMenuItem";
+import { KeepOnResetBadge } from "@/components/shared/KeepOnResetToggle";
+import { useKeepOnResetMenu } from "@/components/shared/useKeepOnReset";
 import { saveRecordsForOffline } from "../offline/saveForOffline";
 import { LoadMoreFooter } from "@/components/shared/LoadMoreFooter";
 import { Button } from "@/components/ui/button";
@@ -155,6 +157,7 @@ const MediaLibraryPage = ({ kind }: { kind: MediaKind }) => {
 
   const shown = useIncrementalList(list, `${kind}|${sort}|${query.trim()}`);
   const usedPins = useMemo(() => pinnedCount(library), [library]);
+  const keepMenuItem = useKeepOnResetMenu();
 
   const backgroundImageIds = useMemo(
     () =>
@@ -259,6 +262,7 @@ const MediaLibraryPage = ({ kind }: { kind: MediaKind }) => {
                   { kind: "media", itemId: item.id },
                 ),
               onDelete: () => setDeleting(item),
+              keepItem: keepMenuItem("media", item),
             };
             return layout === "grid" ? (
               <MediaCard key={item.id} {...props} />
@@ -305,6 +309,7 @@ interface MediaCardProps {
   onShare: () => void;
   onSaveOffline: () => void;
   onDelete: () => void;
+  keepItem: MenuItem | null;
 }
 
 const MediaThumb = ({ item }: { item: MediaItem }) => (
@@ -342,6 +347,7 @@ type MediaMenuProps = Pick<
   | "onToggleBackground"
   | "onShare"
   | "onSaveOffline"
+  | "keepItem"
 >;
 
 const mediaMenuItems = ({
@@ -351,6 +357,7 @@ const mediaMenuItems = ({
   onToggleBackground,
   onShare,
   onSaveOffline,
+  keepItem,
 }: MediaMenuProps): MenuItem[] => [
   { label: "Open in editor", icon: PenLine, onClick: onOpen },
   {
@@ -373,6 +380,7 @@ const mediaMenuItems = ({
         },
       ]
     : []),
+  ...(keepItem ? [keepItem] : []),
 ];
 
 const MediaMenu = (props: MediaMenuProps) => (
@@ -389,6 +397,7 @@ const MediaRow = ({
   onShare,
   onSaveOffline,
   onDelete,
+  keepItem,
 }: MediaCardProps) => (
   <LibraryListRow
     menuItems={() =>
@@ -399,6 +408,7 @@ const MediaRow = ({
         onToggleBackground,
         onShare,
         onSaveOffline,
+        keepItem,
       })
     }
     cover={<MediaThumb item={item} />}
@@ -424,6 +434,7 @@ const MediaRow = ({
           onToggleBackground={onToggleBackground}
           onShare={onShare}
           onSaveOffline={onSaveOffline}
+          keepItem={keepItem}
         />
       </>
     }
@@ -440,6 +451,7 @@ const MediaCard = ({
   onShare,
   onSaveOffline,
   onDelete,
+  keepItem,
 }: MediaCardProps) => {
   const menu = {
     item,
@@ -448,6 +460,7 @@ const MediaCard = ({
     onToggleBackground,
     onShare,
     onSaveOffline,
+    keepItem,
   };
   return (
     <ActionContextMenu items={() => mediaMenuItems(menu)}>
@@ -456,7 +469,9 @@ const MediaCard = ({
           <MediaThumb item={item} />
         </div>
         <div className={cardBodyClassName}>
-          <CardTitle title={item.name} />
+          <CardTitle title={item.name}>
+            <KeepOnResetBadge item={item} />
+          </CardTitle>
           <div className={cardSubClassName}>
             {item.width && item.height ? `${item.width}×${item.height} · ` : ""}
             {formatBytes(item.size || 0)}

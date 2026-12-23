@@ -36,11 +36,15 @@ export const usePresentBroadcast = (
   isLive: boolean,
   state: PresentState | null,
   media: MediaSyncSource,
+  onPanBy?: (dx: number, dy: number) => void,
 ) => {
   const channelRef = useRef<BroadcastChannel | null>(null);
   const sendState = useEffectEvent((channel: BroadcastChannel) => {
     if (state) channel.postMessage({ type: "state", state });
   });
+  const panFromBigScreen = useEffectEvent((dx: number, dy: number) =>
+    onPanBy?.(dx, dy),
+  );
 
   useEffect(() => {
     if (state) channelRef.current?.postMessage({ type: "state", state });
@@ -50,6 +54,7 @@ export const usePresentBroadcast = (
     if (!isLive) return;
     const channel = openPresentChannel((message) => {
       if (message.type === "request-state") sendState(channel);
+      if (message.type === "pan-by") panFromBigScreen(message.dx, message.dy);
     });
     channelRef.current = channel;
     sendState(channel);

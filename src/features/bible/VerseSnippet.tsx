@@ -1,4 +1,5 @@
 import escapeStringRegexp from "escape-string-regexp";
+import { cn } from "../../lib/utils";
 
 const SNIPPET_LENGTH = 180;
 
@@ -21,9 +22,11 @@ const snippetAroundFirstMatch = (
 export const VerseSnippet = ({
   text,
   term,
+  matchClassName = "text-primary",
 }: {
   text: string;
   term: string;
+  matchClassName?: string;
 }) => {
   const snippet = snippetAroundFirstMatch(text, term);
   const words = term
@@ -38,7 +41,7 @@ export const VerseSnippet = ({
     <>
       {snippet.split(splitter).map((part, index) =>
         isMatch.test(part) ? (
-          <span key={index} className="font-bold text-primary">
+          <span key={index} className={cn("font-bold", matchClassName)}>
             {part}
           </span>
         ) : (

@@ -32,6 +32,8 @@ import {
   FIXED_SHORTCUT_BY_LETTER,
 } from "../../lib/tagGroups";
 import { useDeck } from "./useDeck";
+import { CENTRED, pannedBy, type StagePan } from "./lib/stageView";
+import { useLiveView } from "./lib/useLiveView";
 import { buildStageFrame } from "./stageContent";
 
 const VIEW_ORDER: PresentationView[] = ["normal", "cover", "fill"];
@@ -44,12 +46,15 @@ interface PresentationOptions {
   rootRef: RefObject<HTMLDivElement | null>;
   videoRef: RefObject<MediaSurfaceHandle | null>;
   shortcutGate?: () => boolean;
+  /* The presentation is on the big screen. */
+  isLive?: boolean;
 }
 
 export const usePresentation = ({
   rootRef,
   videoRef,
   shortcutGate,
+  isLive = false,
 }: PresentationOptions) => {
   const presentation = useStore((s) => s.presentation);
   const audio = useStore((s) => s.audio);
@@ -71,7 +76,7 @@ export const usePresentation = ({
     setPaused(false);
   }
   const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [pan, setPan] = useState<StagePan>(CENTRED);
   const [view, setView] = useState<PresentationView>(prefs.presentationView);
   const [showInfo, setShowInfo] = useState(prefs.showPresenterBar);
   const [elapsed, setElapsed] = useState(0);
@@ -162,15 +167,15 @@ export const usePresentation = ({
   );
   const resetZoom = useCallback(() => {
     setZoom(1);
-    setPan({ x: 0, y: 0 });
+    setPan(CENTRED);
   }, []);
-  const panBy = useCallback((dx: number, dy: number) => {
-    const limit = Math.max(window.innerWidth, window.innerHeight);
-    setPan((p) => ({
-      x: Math.max(-limit, Math.min(limit, p.x + dx)),
-      y: Math.max(-limit, Math.min(limit, p.y + dy)),
-    }));
-  }, []);
+  const panBy = useCallback(
+    (dx: number, dy: number) => setPan((p) => pannedBy(p, dx, dy)),
+    [],
+  );
+  const workingView = useMemo(() => ({ zoom, pan }), [zoom, pan]);
+  const liveView = useLiveView(workingView, isLive, prefs.syncZoomLive);
+  const { hasUnsent: hasUnsentZoom, send: sendZoom } = liveView;
   const setViewMode = useCallback(
     (nextView: PresentationView) => setView(nextView),
     [],
@@ -263,6 +268,9 @@ export const usePresentation = ({
         zoomOut();
       } else if (key === "0" && !e.ctrlKey) {
         resetZoom();
+      } else if (key === "Enter" && hasUnsentZoom) {
+        e.preventDefault();
+        sendZoom();
       }
     };
 
@@ -303,6 +311,8 @@ export const usePresentation = ({
     zoomIn,
     zoomOut,
     resetZoom,
+    hasUnsentZoom,
+    sendZoom,
     slides.length,
     tagGroups,
     doc,
@@ -373,6 +383,11 @@ export const usePresentation = ({
     playbackPaused,
     zoom,
     pan,
+    liveZoom: liveView.live.zoom,
+    livePan: liveView.live.pan,
+    hasUnsentZoom,
+    sendZoom,
+    panLive: liveView.panLive,
     view,
     showInfo,
     elapsed,

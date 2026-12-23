@@ -5,6 +5,9 @@ export default defineConfig({
   json: {
     stringify: true,
   },
+  define: {
+    __APP_VERSION__: JSON.stringify("test"),
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

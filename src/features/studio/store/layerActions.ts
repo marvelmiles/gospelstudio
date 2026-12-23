@@ -8,7 +8,6 @@ import {
   type PagedLayer,
 } from "../lib/contentPaging";
 import { copyLayer, placement } from "../lib/layerDefaults";
-import { steppedZoom, zoomRangeOf, type ZoomStep } from "../lib/layerZoom";
 import {
   cloneItem,
   linkedLayers,
@@ -103,14 +102,6 @@ export const nudgeLayer = (layerId: string, dx: number, dy: number): void =>
       ),
     { coalesceKey: `nudge:${layerId}` },
   );
-
-export const zoomLayer = (layer: Layer, step: ZoomStep): void => {
-  const range = zoomRangeOf(layer);
-  if (!range) return;
-  const zoom = steppedZoom(layer.zoom, step, range);
-  if (zoom !== layer.zoom)
-    updateLayer(layer.id, { zoom }, { coalesceKey: `zoom:${layer.id}` });
-};
 
 /* Steps what the Preview shows, leaving the Live screen as it is. */
 export const showLayerPage = (

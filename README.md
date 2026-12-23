@@ -2,7 +2,7 @@
 
 **Church media application that runs in your web browser and works offline.**
 
-GospelStudio is a church media application for displaying lyrics, hymns, Bible verses, sermon notes, pictures, and videos on projectors or TVs. Its Studio puts a camera, Bible verses, manuscripts, images and subtitles on the big screen together, and any phone, tablet or laptop can join it as a camera. It works offline, stores content on your device, and requires no installation.
+GospelStudio (also written Gospel Studio) is a church media application for displaying lyrics, hymns, Bible verses, sermon notes, pictures, and videos on projectors or TVs. Its Studio puts a camera, Bible verses, manuscripts, images and subtitles on the big screen together, and any phone, tablet or laptop can join it as a camera. It works offline, stores content on your device, and requires no installation.
 
 **Try it here: [gospelstudio.app](https://gospelstudio.app/)**
 
@@ -78,27 +78,33 @@ It builds to plain static files, can be installed as an app (PWA), and downloads
 - **Go live or preview.** Go live sends the slides to the audience screen. Preview here shows them only on your own screen.
 - **Go live fills the projector.** With a screen connected over HDMI, the audience window opens already full screen on it, using the browser's Window Management API.
 - **Keyboard control.** Hold `Ctrl` and type a number to jump to a verse, or press `Ctrl+C` for the chorus. The slide list shows each shortcut before you start.
+- **Zoom and drag while presenting.** `+`, `-` and `0` zoom the words or picture, and dragging moves them while the background keeps filling the screen. You can drag on your own screen or on the big screen itself. While live, zoom and dragging on your own screen wait for Send zoom (or `Enter`), unless Send zoom and dragging to the big screen straight away is on in Settings, which is off by default.
+- **Full screen on the projector.** Double-click the big screen, or press F11, to fill it or leave full screen. Double-clicking never highlights the words.
 
 **Studio**
 
 - **One screen built from layers.** Put a camera, a Bible passage, a manuscript, text, images, videos, announcements, a speaker's name, a QR code, shapes and backgrounds on the projector together. Drag and resize anything, snap it to the edges and centre, and change it from the panel on the left.
 - **Text presets and size presets.** Text can be normal, a heading across the top or a subtitle along the bottom. Images can fill the screen, sit large or medium in the middle, or shrink to a logo in the corner. Ten shapes, from rectangles and circles to stars, arrows, a cross and a slanted tag, sit under Shapes.
 - **Words that fill their box.** Bible passages, manuscripts and text are sized to fill the full width and height of their box, whatever its shape. When they don't all fit at a readable size, the rest moves to another slide by itself, a list keeps its numbers and a passage keeps its reference under every part. Studio settings has a switch for this, Breakdown text into multiple slides, which is on by default. Each item also has Size the words to fill the box, off for text that was given its own size. Slides with placed pictures or text boxes keep the design they have in their editor.
-- **Zoom inside an item.** Select an item and press `+`, `-` or `0`, or use the buttons above the preview or in its PiP window. The words, picture or camera grow inside the box while the box stays put, and the zoom number shows beside it. Zooming in on words makes more slides, and jumping to a number still goes to the same verse or slide.
+- **Zoom inside an item.** Select an item and press `+`, `-` or `0`, or use the buttons above the preview or in its PiP window. The words, picture or camera grow inside the box while the box stays put, and the zoom number shows beside it. Zooming in on words makes more slides, and jumping to a number still goes to the same verse or slide. While the scene is live, the zoom waits for GO LIVE, unless Send zoom and dragging to the big screen straight away is on in Settings.
 - **Borders, shadows and gradients.** Any item can have a border in one colour or blended between two, and a soft shadow or a glow. Shapes and the background behind text can blend between two colours too, and text can be justified across its box.
 - **Corners and exact values.** Round all four corners together or each corner on its own, for tags and badges. Colour boxes take any CSS colour (hex, rgb, hsl or a name), and backgrounds, borders and Studio text also take a CSS gradient. Every slider has a box beside it to type an exact value, and some, such as text size and border thickness, accept values past the end of the slider.
 - **Content keeps its own look.** A manuscript, Bible passage, image or video arrives with the background, animations, auto-play and loop settings from its own page, and every slide enters and leaves with its own animation.
 - **Right-click anything in a scene.** Right-click an item on the preview for the same menu as its three dots in the item list: open its editor or PiP, rename, duplicate, clone, hide, lock, change its order or delete it. Right-click an empty part of the preview to add to the scene, open scene settings, duplicate the scene or save it for offline.
 - **Swap what a scene shows.** Right-click a scene, or anything on it, and choose Change passage, Change manuscript, Change image and so on. The new content takes the same place and size.
+- **Keep up with the preacher.** Start typing anywhere in the Studio and the bar under the Preview finds the verse (`rom 8 28`, `psalm 23`, or `17` for verse 17 of the same chapter) or a slide in a manuscript by its words. The Preview changes as you type, `Enter` shows it on the Live screen and `Esc` puts back what was there.
+- **Edit text in the frame.** Choose Edit text on a text item, passage or manuscript and type straight into its frame on the Preview. A toolbar floats above selected words for bold, italic, underline, highlight, lists, font, size, colour, case, shadow, letter spacing and line height, with its own undo and redo. Fixed words in a passage or manuscript also change in the library (Studio settings can turn this off), while the look stays with the scene.
+- **Show slides.** Choose Show slides on a passage or manuscript to list its slides in the sidebar with the same `Ctrl` shortcuts as the editor.
 - **Edit content for one production.** The three-dot menu on anything in a scene has Open editor, which opens the manuscript, Bible, image or video editor on that production's own copy. The library stays as it was. Auto update (on by default) sends each change to the scene as you make it, or turn it off and press Update scene. Preview shows the edited version on your own screen first.
 - **A PiP remote for each item.** Open PiP shows a small floating window for a manuscript, passage or video in a scene, with the slide's presenter notes, so you can step through slides with the keyboard from any page. Every item gets its own window, so a hymn, a sermon and a passage can be open together. It opens by itself when you open the editor of an item that is in the Preview or live, and it pauses and resumes auto-play.
 - **Ready-made layouts.** Full-screen camera, camera with a Bible passage, camera with a manuscript, camera with a speaker's name, picture-in-picture, split screen, preacher with scripture and a subtitle, a welcome screen for new believers with a QR code, full-screen image, video or announcement, and a worship manuscript over a moving background. Save any scene as your own layout to reuse it.
-- **Preview, then go live.** Prepare the next scene in the preview while everyone keeps watching the live screen. Point at Present and choose Preview to open the scene in a new tab exactly as GO LIVE will show it, with an Update screen button once you change something. GO LIVE changes over with a crossfade, a fade through black or a slide, and Cut changes straight away. Black screen fades everything out.
+- **Preview, then go live.** Prepare the next scene in the preview while everyone keeps watching the live screen. Point at Present and choose Preview to open the scene in a new tab exactly as GO LIVE will show it, with an Update screen button once you change something. GO LIVE changes over with a crossfade, a fade through black or a slide, and Cut changes straight away. Black screen fades everything out. GO LIVE lights up as soon as the live scene changes, typing included, and turns off again when the change is undone. Nothing goes live until it is pressed. Scenes are listed in a menu next to the production name, with a red LIVE tag on the one the room sees.
 - **Change the live screen without starting again.** Step through manuscript and Bible slides, play or pause a video, and show or hide any layer straight from Live controls or the PiP window. The camera keeps running the whole time.
+- **Drag the live screen.** Drag the Live monitor, or the big screen window itself, to move everything in the live scene except its background, which keeps filling the screen. A move on the Live monitor waits for Send move unless Send zoom and dragging to the big screen straight away is on. Centre puts everything back, `Ctrl+Z` undoes a move, and the move stays when the same scene goes live again.
 - **Cameras that stay on.** Choose a webcam or capture card on the computer, connect a phone, tablet or laptop that has the Share camera page open, or ask any other device signed in to your account for its camera under Your devices. A camera is opened once and shared by every scene, so switching scenes never restarts it. A webcam reconnects by itself if it is unplugged, and a phone that sleeps picks up again when it wakes.
 - **Record the service.** Recording needs a signed-in account. Record captures the projector screen (or any window or screen you pick) together with the sound of cameras on other devices. Pause and Resume as you go, with a timer that pauses too. When you stop, choose Save to my account, which adds the recording to Videos and uploads it like any other video so every signed-in device gets it, or Download for a copy on this device only (MP4 where the browser supports it, otherwise WebM), or Discard. Recordings are landscape 1080p HD (16:9) for TVs and monitors and stay small, about 16 MB a minute at most.
 - **Hear the other device.** When a phone shares its microphone, its sound plays from the computer running the Studio whenever that camera is on the live screen.
-- **A clean projector screen.** Point at Present and choose Go live to open a window on the projector with only the picture, filling the whole screen, with no buttons or outlines. It keeps up when the studio reloads, and the test picture in its menu shows a test card with corner marks before the service.
+- **A clean projector screen.** Point at Present and choose Go live to open a window on the projector with only the picture, filling the whole screen, with no buttons or outlines. Double-click it or press F11 to switch full screen on or off. It keeps up when the studio reloads, and the test picture in its menu shows a test card with corner marks before the service.
 - **Undo, redo and autosave.** Every change can be undone, and productions save on this device as you work.
 
 **Live streaming**
@@ -117,6 +123,7 @@ It builds to plain static files, can be installed as an app (PWA), and downloads
 - **Codes a webcam can read.** The pairing code is squeezed into one small QR code, and the scanner looks for it across the whole camera view.
 - **Keeps going when the phone sleeps.** A wake lock and a silent sound keep the page awake, and a dropped connection reconnects by itself.
 - **Microphone and front or back camera.** Include audio shares the device's microphone, and Switch camera flips between lenses without reconnecting.
+- **Phones held sideways.** Turn the phone and the page turns with it. The big screen always shows the picture the right way up and uncropped, so a sideways phone gives a wide shot.
 
 **Sharing and data**
 
@@ -124,8 +131,10 @@ It builds to plain static files, can be installed as an app (PWA), and downloads
 - **Everything an item needs goes with it.** A manuscript brings its background, sound, clips and theme, and a production brings the manuscripts, passages, pictures and videos its scenes use. The other device can accept or decline.
 - **Works with no internet.** Devices that can't find each other pair with a QR code or a typed code, just like the cameras.
 - **Watch your sends.** Each device shows its own progress and a stop button, and a transfer keeps going if the phone goes to sleep.
+- **Keep on reset.** Manuscripts, saved passages, images, videos, themes and studio productions can be marked Keep on reset from their menus, so Reset App to Defaults leaves them in place. Free and signed-out use keeps 5 items, Church 15, Church Pro 25 and Ministry 50.
 - **Backup.** Export your whole library, pictures, videos and studio productions included, into one `.zip` file and bring it back later. The file is checked before anything is imported.
 - **Install it and use it offline.** The app is saved on your device, so it opens with no internet and tells you when a new version is ready.
+- **Help page.** About & Help in the More menu opens `/help`: the story behind the app, every question and answer open on one page, Bible text licensing and Contact us.
 - **Privacy-friendly usage statistics.** The live site counts visits and which features are used with Plausible Analytics: no cookies, no personal data, and never any of your songs, notes, pictures, videos or camera. Anyone can turn it off in Settings under Privacy. See [`src/features/analytics/ANALYTICS.md`](src/features/analytics/ANALYTICS.md).
 
 ### Keyboard shortcuts (presentation)
@@ -176,6 +185,8 @@ When a clip is on screen, the playback keys control the clip: Space and `P` play
 | `+` | Zoom in                                               |
 | `-` | Zoom out                                              |
 | `0` | Reset zoom                                            |
+
+While live, `Enter` sends the zoom and position to the big screen when they are waiting.
 
 ### Keyboard shortcuts (Studio)
 
@@ -290,17 +301,28 @@ Accounts and sync need the address of the API. It is public too:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `VITE_API_URL` | The API's `https://` address. Without it there is no Sign in button, the library stays on each device, and pairing falls back to codes |
 
-The Contact us email in About & Help comes from the environment as well. Use the same address as the API's `SUPPORT_EMAIL`:
+The Contact us email on the Help page comes from the environment as well. Use the same address as the API's `SUPPORT_EMAIL`:
 
-| Variable             | What it is                                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `VITE_SUPPORT_EMAIL` | Where people write with questions, `support@gospelstudio.app`. Without it About & Help has no Contact us email |
+| Variable             | What it is                                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `VITE_SUPPORT_EMAIL` | Where people write with questions, `support@gospelstudio.app`. Without it the Help page has no Contact us email |
 
 ## Deployment
 
 `pnpm build` creates a static `dist/` folder that any static host can serve. The repo includes a `netlify.toml` for Netlify. On other hosts, publish `dist/` and send any unknown path to `index.html` so links inside the app keep working.
 
-The build also writes one HTML file for each main page, such as `manuscripts.html` and `bible.html`, with that page's own title and description. Hosts serve them at `/manuscripts` and `/bible`, so a link shared on WhatsApp or another app shows the right preview. The titles and descriptions live in `src/lib/pageMeta.ts`.
+The build also writes one HTML file for each main page, such as `manuscripts.html`, `bible.html` and `help.html`, with that page's own title and description. Hosts serve them at `/manuscripts`, `/bible` and `/help`, so a link shared on WhatsApp or another app shows the right preview. The titles, headings and descriptions live in `src/lib/pageMeta.ts`, and adding a page there adds its HTML file and its sitemap entry.
+
+### Search engines
+
+Everything search engines read is built from the same sources as the app, in `src/lib/seo/`:
+
+- **Page text.** Each page's HTML holds a heading, its description and links to every other page inside `#root`, and `/help` holds every question and answer, for crawlers and link previews that do not run JavaScript. The app replaces it when it starts, and projector windows hide it before it can show.
+- **Structured data.** Every page carries JSON-LD describing the organisation, the website, the app (with "Gospel Studio" as another spelling of its name, its features and its price range from the plans) and the page itself. `/help` is marked as an FAQ page built from `src/features/about/faqs.ts`.
+- **Sitemap.** `sitemap.xml` is generated at build time from `pageMeta.ts`, with the build date as the last change. Submit `https://gospelstudio.app/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+- **Robots.** `public/robots.txt` allows everything but `/admin/` and `/api/` and points at the sitemap.
+
+The service worker leaves `/sitemap.xml` and `/robots.txt` alone, so they open as files in a browser that has the app installed. Keep one public address: the site fills in the address each request came to, so another address that also serves the site should redirect to the main one.
 
 The app never stores its own web address. In the browser, links such as camera pairing links use the address the app is opened on (`src/lib/appOrigin.ts`). The built pages, `sitemap.xml` and `robots.txt` hold the placeholder `__APP_ORIGIN__` instead, and the Netlify edge function in `netlify/edge-functions/app-origin.ts` replaces it with the address each request came to. Link previews and the sitemap therefore always point at the site being visited, whether that is `gospelstudio.app`, `www.gospelstudio.app` or a `dev--` branch deploy. Netlify picks up the edge function on its own. `pnpm preview` and other hosts serve the placeholder unchanged, so on another host replace `__APP_ORIGIN__` in `dist/` with the site's address after building.
 
@@ -337,7 +359,8 @@ src/
                    analytics event catalog, report periods and report types (relay server), and
                    accounts, sign-in, sync and error codes (API) (pnpm contracts:sync)
   lib/             parser, slide animations, style and background resolution, storage, zod schema, cn() in utils.ts,
-                   the relay server and API addresses (relayServer.ts, apiServer.ts)
+                   the relay server and API addresses (relayServer.ts, apiServer.ts), page titles (pageMeta.ts)
+    seo/           page text, JSON-LD structured data and the sitemap written into the build
     analytics/     Plausible tracking, event properties, URL cleaning, sessions and opt-out
   data/            built-in backgrounds, themes, collections, fonts and seed manuscripts
                    (hymns.json holds the bundled hymnal, generated, not edited by hand)
@@ -380,7 +403,7 @@ src/
     realtime/      The Socket.IO connection, its events, device presence and live-stream
                    activity sharing, and the other-devices views
     settings/      Settings modal, split into one file per section
-    about/         About & Help modal and its FAQ list
+    about/         Help page (/help), the FAQ and the story behind the app
     analytics/     Admin analytics dashboard (/admin/analytics), its charts and report hooks
     appUpdate/     Finds new versions and asks before reloading into them
     onboarding/    First-run welcome guide
@@ -409,6 +432,7 @@ Components are written as `const` functions, each file does one job, and anythin
 - **Cameras on other devices come from the Share camera page.** The studio receives a device through one-tap signalling or a QR code exchange (`features/pairing`), and a dropped link restarts itself for a few minutes. Its picture goes into the same camera list as a webcam, so every scene and the projector window use it the same way.
 - **The projector window gets its state over BroadcastChannel.** The studio sends the live scene, plus the songs, media and backgrounds it uses, to the projector window. Camera streams cannot be sent that way, so the projector window reads them from the studio window through `window.opener`. Camera sound plays from the studio window itself, so it is heard even when no projector window is open.
 - **Live is a copy, not the scene.** GO LIVE copies the preview scene, so editing it afterwards never changes what the room sees until you press GO LIVE again. Live controls, the PiP window and Update scene from an item's editor change the copy and the scene together.
+- **Dragging the live screen is an offset on the copy.** The live copy keeps a `contentOffset` in stage pixels that moves every layer but backgrounds, so the scene's own layout never changes. The projector window sends its drags to the Studio over the same BroadcastChannel, and undo puts the offset back.
 - **Scene items keep their own copy.** Open editor saves into the layer itself (`manuscript`, `passage` or `overrides`), never into the library, so a production can carry a changed song or passage that the library does not have.
 - **Studio productions live in their own database** (`gospelstudio-studio`, version 1), next to the library database, so devices that already had a library get the studio stores without a version change. Reset and Free up space clear both.
 - **The browser encodes, the relay only copies.** Browsers cannot send RTMP, so the Studio encodes H.264 and AAC itself with WebCodecs, with 2 second keyframes and a bitrate that adapts to the upload, and sends FLV over a WebSocket. The relay server copies it to every platform with FFmpeg without re-encoding, so it needs very little CPU and no third-party streaming service.

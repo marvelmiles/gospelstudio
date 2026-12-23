@@ -31,6 +31,20 @@ export interface AppNavigationItem {
   run: () => void;
 }
 
+export interface MoreMenuGroups {
+  places: AppNavigationItem[];
+  customize: AppNavigationItem[];
+}
+
+/* Pages go under Go to; themes, assets, shortcuts and settings change how the app looks and works. */
+export const groupMoreItems = (items: AppNavigationItem[]): MoreMenuGroups => {
+  const places = items.filter((item) => item.path && item.id !== "themes");
+  return {
+    places,
+    customize: items.filter((item) => !places.includes(item)),
+  };
+};
+
 export interface AppNavigation {
   destinations: AppNavigationItem[];
   actions: AppNavigationItem[];
@@ -123,10 +137,11 @@ export const useAppNavigation = (): AppNavigation => {
         {
           id: "about",
           label: "About & Help",
-          description: "FAQs and how everything works",
+          description: "Questions, answers and how to reach us",
           icon: HelpCircle,
+          path: routes.help(),
           primary: false,
-          run: () => openOverlay("about"),
+          run: () => navigate(routes.help()),
         },
         {
           id: "assets",

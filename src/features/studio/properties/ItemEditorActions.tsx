@@ -1,15 +1,27 @@
-import { PictureInPicture2, SquarePen } from "lucide-react";
+import { PictureInPicture2, SquarePen, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Layer } from "../types/layer";
-import { hasItemEditor, hasItemPip } from "../lib/itemEditing";
+import { isDeckLayer } from "../lib/deckContent";
+import { hasEditableText, hasItemEditor, hasItemPip } from "../lib/itemEditing";
 import { useItemOpeners } from "../hooks/useItemOpeners";
 
 export const ItemEditorActions = ({ layer }: { layer: Layer }) => {
-  const { openEditor, openPip } = useItemOpeners();
+  const { openEditor, openPip, editText } = useItemOpeners();
   if (!hasItemEditor(layer)) return null;
 
   return (
     <div className="flex flex-wrap gap-2">
+      {isDeckLayer(layer) && hasEditableText(layer) && (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => editText(layer.id)}
+          title="Type straight into its frame on the Preview. Fixed words also change in your library"
+        >
+          <Type />
+          Edit text
+        </Button>
+      )}
       <Button
         size="sm"
         variant="secondary"

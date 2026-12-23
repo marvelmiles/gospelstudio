@@ -1,45 +1,124 @@
-import type { AudioItem, Background, Manuscript, Theme } from "../types";
+import type { PlanId } from "../contracts/billingContract";
+import type {
+  AudioItem,
+  Background,
+  Manuscript,
+  MediaItem,
+  ScripturePassage,
+  SlideDeckDoc,
+  Theme,
+} from "../types";
 import { NO_AUDIO_ID } from "./media";
+
+/* How many items, of every kind together, can survive "Reset App to Defaults". Signed out counts as Free. */
+export const KEEP_ON_RESET_LIMITS: Record<PlanId, number> = {
+  free: 5,
+  church: 15,
+  churchPro: 25,
+  ministry: 50,
+  test: 15,
+};
+
+export const FREE_KEEP_LIMIT = KEEP_ON_RESET_LIMITS.free;
+
+export const keepLimitFor = (plan: PlanId | null | undefined): number =>
+  KEEP_ON_RESET_LIMITS[plan ?? "free"];
+
+export type KeepableKind =
+  "manuscript" | "theme" | "scripture" | "media" | "production";
+
+export interface Keepable {
+  keepOnReset?: boolean;
+  builtIn?: boolean;
+  deleted?: boolean;
+  /* A passage shown straight from the Bible and never saved. */
+  quick?: boolean;
+}
+
+interface KeepableProduction extends Keepable {
+  id: string;
+  name: string;
+}
+
+export interface KeepableLibrary {
+  manuscripts: Manuscript[];
+  themes: Theme[];
+  scriptures: ScripturePassage[];
+  media: MediaItem[];
+  productions: KeepableProduction[];
+}
+
+export const canKeep = (item: Keepable): boolean =>
+  !item.builtIn && !item.deleted && !item.quick;
+
+const isKept = (item: Keepable): boolean =>
+  Boolean(item.keepOnReset) && canKeep(item);
+
+export const keptOf = <T extends Keepable>(items: T[]): T[] =>
+  items.filter(isKept);
+
+export const keptCount = (library: KeepableLibrary): number =>
+  keptOf(library.themes).length +
+  keptOf(library.manuscripts).length +
+  keptOf(library.scriptures).length +
+  keptOf(library.media).length +
+  keptOf(library.productions).length;
+
+export const keptNames = (library: KeepableLibrary): string[] => [
+  ...keptOf(library.themes).map((theme) => theme.name),
+  ...keptOf(library.manuscripts).map((manuscript) => manuscript.title),
+  ...keptOf(library.scriptures).map((passage) => passage.title),
+  ...keptOf(library.media).map((item) => item.name),
+  ...keptOf(library.productions).map((production) => production.name),
+];
+
+export interface KeptChoice {
+  themes: Theme[];
+  manuscripts: Manuscript[];
+  scriptures: ScripturePassage[];
+  media: MediaItem[];
+  productionIds: string[];
+}
+
+/* What survives when more is kept than the plan allows, such as after moving to a smaller plan. Themes come first because kept manuscripts and passages may use them. */
+export const chooseKept = (
+  library: KeepableLibrary,
+  limit: number,
+): KeptChoice => {
+  let left = limit;
+  const take = <T extends Keepable>(items: T[]): T[] => {
+    const taken = keptOf(items).slice(0, Math.max(0, left));
+    left -= taken.length;
+    return taken;
+  };
+  return {
+    themes: take(library.themes),
+    manuscripts: take(library.manuscripts),
+    scriptures: take(library.scriptures),
+    media: take(library.media),
+    productionIds: take(library.productions).map((production) => production.id),
+  };
+};
 
 const audioSurvives = (
   id: string | null | undefined,
   audioIds: Set<string>,
 ): boolean => id === NO_AUDIO_ID || Boolean(id && audioIds.has(id));
 
-export const MAX_KEPT_ITEMS = 5;
-
-export type KeepableKind = "manuscript" | "theme";
-
-interface Keepable {
-  keepOnReset?: boolean;
-  builtIn?: boolean;
-  deleted?: boolean;
+interface SurvivingLooks {
+  themeIds: Set<string>;
+  backgroundIds: Set<string>;
+  audioIds: Set<string>;
+  defaultThemeId: string;
 }
 
-export const canKeep = (item: Keepable): boolean =>
-  !item.builtIn && !item.deleted;
-
-const isKept = (item: Keepable): boolean =>
-  Boolean(item.keepOnReset) && canKeep(item);
-
-export const keptManuscripts = (manuscripts: Manuscript[]): Manuscript[] =>
-  manuscripts.filter(isKept);
-export const keptThemes = (themes: Theme[]): Theme[] => themes.filter(isKept);
-
-export const keptCount = (manuscripts: Manuscript[], themes: Theme[]): number =>
-  keptManuscripts(manuscripts).length + keptThemes(themes).length;
-
-const rehomeKeptManuscript = (
-  manuscript: Manuscript,
-  surviving: {
-    themeIds: Set<string>;
-    backgroundIds: Set<string>;
-    audioIds: Set<string>;
-    defaultThemeId: string;
-  },
-): Manuscript => {
-  const themeOk = surviving.themeIds.has(manuscript.defaultThemeId);
-  const slides = manuscript.slides.map((slide) => {
+/* A kept manuscript or passage loses the custom theme, background and sound the reset removes, and falls back to the built-in ones. */
+const rehomeKeptDeck = <T extends SlideDeckDoc>(
+  deck: T,
+  surviving: SurvivingLooks,
+): T => {
+  const themeOk = surviving.themeIds.has(deck.defaultThemeId);
+  const slides = deck.slides.map((slide) => {
     const { backgroundId, audioId } = slide.overrides;
     const staleBackground =
       backgroundId && !surviving.backgroundIds.has(backgroundId);
@@ -52,17 +131,15 @@ const rehomeKeptManuscript = (
   });
 
   return {
-    ...manuscript,
-    defaultThemeId: themeOk
-      ? manuscript.defaultThemeId
-      : surviving.defaultThemeId,
+    ...deck,
+    defaultThemeId: themeOk ? deck.defaultThemeId : surviving.defaultThemeId,
     defaultBackgroundId:
-      manuscript.defaultBackgroundId &&
-      surviving.backgroundIds.has(manuscript.defaultBackgroundId)
-        ? manuscript.defaultBackgroundId
+      deck.defaultBackgroundId &&
+      surviving.backgroundIds.has(deck.defaultBackgroundId)
+        ? deck.defaultBackgroundId
         : "",
-    defaultAudioId: audioSurvives(manuscript.defaultAudioId, surviving.audioIds)
-      ? manuscript.defaultAudioId
+    defaultAudioId: audioSurvives(deck.defaultAudioId, surviving.audioIds)
+      ? deck.defaultAudioId
       : null,
     slides,
   };
@@ -75,35 +152,36 @@ const rehomeKeptTheme = (
     audioIds: Set<string>;
     defaultBackgroundId: string;
   },
-): Theme => {
-  return {
-    ...theme,
-    backgroundId: surviving.backgroundIds.has(theme.backgroundId)
-      ? theme.backgroundId
-      : surviving.defaultBackgroundId,
-    defaultAudioId: audioSurvives(theme.defaultAudioId, surviving.audioIds)
-      ? theme.defaultAudioId
-      : null,
-  };
-};
+): Theme => ({
+  ...theme,
+  backgroundId: surviving.backgroundIds.has(theme.backgroundId)
+    ? theme.backgroundId
+    : surviving.defaultBackgroundId,
+  defaultAudioId: audioSurvives(theme.defaultAudioId, surviving.audioIds)
+    ? theme.defaultAudioId
+    : null,
+});
 
-export const survivingAfterReset = (options: {
+export interface SurvivingLibrary {
   manuscripts: Manuscript[];
   themes: Theme[];
+  scriptures: ScripturePassage[];
+  media: MediaItem[];
+  productionIds: string[];
+  keptTotal: number;
+}
+
+export const survivingAfterReset = (options: {
+  library: KeepableLibrary;
+  limit: number;
   seedManuscripts: Manuscript[];
   builtInThemes: Theme[];
   builtInBackgrounds: Background[];
   builtInAudio: AudioItem[];
   defaultThemeId: string;
-}): {
-  manuscripts: Manuscript[];
-  themes: Theme[];
-  keptManuscripts: Manuscript[];
-  keptThemes: Theme[];
-} => {
-  const keptThemeList = keptThemes(options.themes).slice(0, MAX_KEPT_ITEMS);
-  const manuscriptBudget = Math.max(0, MAX_KEPT_ITEMS - keptThemeList.length);
-  const themes = [...options.builtInThemes, ...keptThemeList];
+}): SurvivingLibrary => {
+  const kept = chooseKept(options.library, options.limit);
+  const themes = [...options.builtInThemes, ...kept.themes];
 
   const backgroundIds = new Set(options.builtInBackgrounds.map((b) => b.id));
   const audioIds = new Set(options.builtInAudio.map((a) => a.id));
@@ -112,28 +190,36 @@ export const survivingAfterReset = (options: {
     options.builtInThemes[0]?.backgroundId ||
     options.builtInBackgrounds[0]?.id ||
     "";
-  const defaultThemeId = themeIds.has(options.defaultThemeId)
-    ? options.defaultThemeId
-    : options.builtInThemes[0]?.id || "";
+  const looks: SurvivingLooks = {
+    themeIds,
+    backgroundIds,
+    audioIds,
+    defaultThemeId: themeIds.has(options.defaultThemeId)
+      ? options.defaultThemeId
+      : options.builtInThemes[0]?.id || "",
+  };
 
-  const rehomedThemes = keptThemeList.map((theme) =>
+  const manuscripts = kept.manuscripts.map((manuscript) =>
+    rehomeKeptDeck(manuscript, looks),
+  );
+  const scriptures = kept.scriptures.map((passage) =>
+    rehomeKeptDeck(passage, looks),
+  );
+  const keptThemes = kept.themes.map((theme) =>
     rehomeKeptTheme(theme, { backgroundIds, audioIds, defaultBackgroundId }),
   );
-  const rehomedManuscripts = keptManuscripts(options.manuscripts)
-    .slice(0, manuscriptBudget)
-    .map((manuscript) =>
-      rehomeKeptManuscript(manuscript, {
-        themeIds,
-        backgroundIds,
-        audioIds,
-        defaultThemeId,
-      }),
-    );
 
   return {
-    manuscripts: [...rehomedManuscripts, ...options.seedManuscripts],
-    themes: [...options.builtInThemes, ...rehomedThemes],
-    keptManuscripts: rehomedManuscripts,
-    keptThemes: rehomedThemes,
+    manuscripts: [...manuscripts, ...options.seedManuscripts],
+    themes: [...options.builtInThemes, ...keptThemes],
+    scriptures,
+    media: kept.media,
+    productionIds: kept.productionIds,
+    keptTotal:
+      keptThemes.length +
+      manuscripts.length +
+      scriptures.length +
+      kept.media.length +
+      kept.productionIds.length,
   };
 };

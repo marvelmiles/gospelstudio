@@ -221,6 +221,27 @@ const renameStoredProduction = async (
   await writeProduction(renamed);
 };
 
+/* Marks a production to survive "Reset App to Defaults". It is not an edit, so Ctrl+Z leaves it alone. */
+export const setProductionKept = async (
+  id: string,
+  kept: boolean,
+): Promise<void> => {
+  const keepOnReset = kept ? true : undefined;
+  if (isActiveProduction(id)) {
+    editProduction((production) => ({ ...production, keepOnReset }), {
+      record: false,
+    });
+    await flushSave();
+    return;
+  }
+  const stored = documents.get(id);
+  if (!stored) return;
+  const next: Production = { ...stored, keepOnReset };
+  documents.set(id, next);
+  useProductionStore.setState({ productions: summaries() });
+  await writeProduction(next);
+};
+
 export const renameProduction = async (
   id: string,
   name: string,

@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import {
   Maximize2,
   Minimize2,
@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { useAutoHideChrome } from "../../hooks/useAutoHideChrome";
-import { useFullscreen } from "../../hooks/useFullscreen";
+import { SCREEN_FILL_STYLE, useFullscreen } from "../../hooks/useFullscreen";
 import { Button } from "@/components/ui/button";
 import { StageButton } from "@/components/shared/StageButton";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
@@ -19,6 +19,8 @@ import type { FacingMode } from "../pairing/lib/cameras";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../studio/lib/canvasCoordinates";
 import type { ZoomRange } from "../pairing/lib/cameraZoom";
 import { usePortraitVideo } from "./hooks/usePortraitVideo";
+import { usePhoneOrientation } from "./hooks/usePhoneOrientation";
+import { lockLandscape, unlockOrientation } from "./lib/phoneOrientation";
 import { ZoomControl } from "./ZoomControl";
 import { usePinchZoom } from "./hooks/usePinchZoom";
 
@@ -51,6 +53,31 @@ const audioTitle = (isAudioOn: boolean): string =>
 const flipTitle = (isFrontCamera: boolean): string =>
   isFrontCamera ? "Switch to the back camera" : "Switch to the front camera";
 
+const turnHint = (isStuckUpright: boolean): string =>
+  isStuckUpright
+    ? "Turn off the phone's rotation lock, or press Full screen, so the picture turns with the phone"
+    : "Turn the phone sideways to show more of the scene";
+
+/* Full screen turns the page sideways where the phone allows it, since the Studio shows a wide picture. */
+const useLandscapeInFullscreen = (isFullscreen: boolean): void => {
+  useEffect(() => {
+    if (!isFullscreen) return;
+    void lockLandscape();
+    return unlockOrientation;
+  }, [isFullscreen]);
+};
+
+const useStillPage = (isStill: boolean): void => {
+  useEffect(() => {
+    if (!isStill) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [isStill]);
+};
+
 export const SharingCameraCard = ({
   videoRef,
   badge,
@@ -71,7 +98,13 @@ export const SharingCameraCard = ({
     fillStyle,
     toggle: toggleFullscreen,
   } = useFullscreen(shellRef);
-  const chrome = useAutoHideChrome({ enabled: isFullscreen });
+  const { isLandscape, isStuckUpright } = usePhoneOrientation();
+  /* A phone turned sideways gives the whole screen to the picture, the way a camera app does. */
+  const fills = isFullscreen || isLandscape;
+  const fillsByTurning = isLandscape && !isFullscreen;
+  useLandscapeInFullscreen(isFullscreen);
+  useStillPage(fillsByTurning);
+  const chrome = useAutoHideChrome({ enabled: fills });
   const isPortrait = usePortraitVideo(videoRef);
   const isFrontCamera = facing === "user";
   const pinch = usePinchZoom(zoom, onZoom);
@@ -79,16 +112,19 @@ export const SharingCameraCard = ({
   return (
     <div
       ref={shellRef}
-      style={(isFullscreen && fillStyle) || undefined}
-      className={cn(isFullscreen && "flex size-full bg-black")}
+      style={
+        (isFullscreen && fillStyle) ||
+        (fillsByTurning ? SCREEN_FILL_STYLE : undefined)
+      }
+      className={cn(fills && "flex size-full bg-black")}
     >
       <Panel
         className={cn(
-          isFullscreen &&
+          fills &&
             "flex min-w-0 flex-1 flex-col rounded-none border-none bg-black p-0",
         )}
       >
-        {!isFullscreen && (
+        {!fills && (
           <PanelTitle icon={Radio} title="Your camera" trailing={badge} />
         )}
         <div
@@ -105,7 +141,7 @@ export const SharingCameraCard = ({
           onPointerLeave={pinch.onPointerEnd}
           className={cn(
             "[container-type:size] relative grid touch-none place-items-center overflow-hidden bg-black",
-            isFullscreen ? "min-h-0 flex-1" : "aspect-video rounded-xl",
+            fills ? "min-h-0 flex-1" : "aspect-video rounded-xl",
           )}
         >
           <div style={broadcastFrameStyle} className="overflow-hidden">
@@ -122,7 +158,7 @@ export const SharingCameraCard = ({
               <p role="status" className="m-0 flex justify-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-stage-overlay-strong px-3 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md">
                   <RotateCw size={13} aria-hidden />
-                  Turn the phone sideways to show more of the scene
+                  {turnHint(isStuckUpright)}
                 </span>
               </p>
             )}
@@ -137,7 +173,7 @@ export const SharingCameraCard = ({
               </div>
             )}
           </div>
-          {isFullscreen && (
+          {fills && (
             <div
               onPointerEnter={() => chrome.onHoverChange(true)}
               onPointerLeave={() => chrome.onHoverChange(false)}
@@ -164,18 +200,27 @@ export const SharingCameraCard = ({
                 />
               )}
               <StageButton
-                icon={Minimize2}
-                title="Leave full screen"
+                icon={isFullscreen ? Minimize2 : Maximize2}
+                title={isFullscreen ? "Leave full screen" : "Full screen"}
                 solid
                 onClick={toggleFullscreen}
               />
+              {fillsByTurning && (
+                <StageButton
+                  icon={X}
+                  title="Stop sharing"
+                  solid
+                  className="text-destructive-soft enabled:hover:text-destructive-soft"
+                  onClick={onStop}
+                />
+              )}
             </div>
           )}
         </div>
 
-        {!isFullscreen && statusLine}
+        {!fills && statusLine}
 
-        {!isFullscreen && (
+        {!fills && (
           <div className="mt-3.5 flex flex-wrap gap-2">
             <Button
               variant={isAudioOn ? "default" : "secondary"}

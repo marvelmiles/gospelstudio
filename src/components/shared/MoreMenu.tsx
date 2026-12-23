@@ -4,11 +4,19 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuPortal,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { IconButton } from "./IconButton";
-import { activeMenuItemClassName, type MenuItem } from "./menuItem";
+import {
+  MENU_MAX_HEIGHT,
+  activeMenuItemClassName,
+  type MenuItem,
+} from "./menuItem";
 
 interface MoreMenuProps {
   items: MenuItem[];
@@ -18,6 +26,45 @@ interface MoreMenuProps {
   size?: "sm" | "md";
   filled?: boolean;
 }
+
+const menuHeight = {
+  maxHeight: `min(var(--radix-dropdown-menu-content-available-height), ${MENU_MAX_HEIGHT})`,
+};
+
+const DropdownEntries = ({ items }: { items: MenuItem[] }) =>
+  items.map((item, index) => {
+    if (item.divider) return <DropdownMenuSeparator key={index} />;
+    if (item.items)
+      return (
+        <DropdownMenuSub key={index}>
+          <DropdownMenuSubTrigger title={item.title} disabled={item.disabled}>
+            {item.icon && <item.icon />}
+            {item.label}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent
+              style={menuHeight}
+              className="w-56 overflow-y-auto rounded-xl p-1.5 shadow-overlay"
+            >
+              <DropdownEntries items={item.items} />
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
+      );
+    return (
+      <DropdownMenuItem
+        key={index}
+        title={item.title}
+        disabled={item.disabled}
+        variant={item.danger ? "destructive" : "default"}
+        onSelect={item.onClick}
+        className={cn(item.active && activeMenuItemClassName)}
+      >
+        {item.icon && <item.icon />}
+        {item.label}
+      </DropdownMenuItem>
+    );
+  });
 
 export const MoreMenu = ({
   items,
@@ -36,24 +83,13 @@ export const MoreMenu = ({
         filled={filled}
       />
     </DropdownMenuTrigger>
-    <DropdownMenuContent side={side} align={align} className="min-w-52.5">
-      {items.map((item, index) =>
-        item.divider ? (
-          <DropdownMenuSeparator key={index} />
-        ) : (
-          <DropdownMenuItem
-            key={index}
-            title={item.title}
-            disabled={item.disabled}
-            variant={item.danger ? "destructive" : "default"}
-            onSelect={item.onClick}
-            className={cn(item.active && activeMenuItemClassName)}
-          >
-            {item.icon && <item.icon />}
-            {item.label}
-          </DropdownMenuItem>
-        ),
-      )}
+    <DropdownMenuContent
+      side={side}
+      align={align}
+      className="min-w-52.5"
+      style={menuHeight}
+    >
+      <DropdownEntries items={items} />
     </DropdownMenuContent>
   </DropdownMenu>
 );

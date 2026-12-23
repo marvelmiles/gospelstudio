@@ -37,6 +37,7 @@ export const findSceneItem = (
   };
 };
 
+/* The scene's copy, which holds edits that are not live yet. */
 export const findItemLayer = (
   production: Production | null,
   layerId: string | null,
@@ -44,8 +45,8 @@ export const findItemLayer = (
   if (!production || !layerId) return null;
   const isWanted = (layer: Layer) => layer.id === layerId;
   return (
-    production.program?.layers.find(isWanted) ??
     production.scenes.flatMap((scene) => scene.layers).find(isWanted) ??
+    production.program?.layers.find(isWanted) ??
     null
   );
 };

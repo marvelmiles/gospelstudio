@@ -47,7 +47,7 @@ export interface ContentChoice {
 }
 
 /* Clones share what they show, so a linked group is offered once. */
-const oneOfEachLinkGroup = (layers: ContentLayer[]): ContentLayer[] => {
+export const oneOfEachLinkGroup = <T extends Layer>(layers: T[]): T[] => {
   const seen = new Set<string>();
   return layers.filter((layer) => {
     const group = linkGroupOf(layer);

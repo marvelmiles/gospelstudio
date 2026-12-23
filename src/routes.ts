@@ -53,6 +53,8 @@ const cameraShare = () => `${home()}camera`;
 
 const share = () => `${home()}share`;
 
+const help = () => `${home()}help`;
+
 const assetUsages = () => `${home()}use`;
 const assetUsage = (
   asset: UsageAsset | ":asset" = ":asset",
@@ -108,6 +110,7 @@ const routes = {
   studioItem,
   cameraShare,
   share,
+  help,
   assetUsage,
   signIn,
   signUp,

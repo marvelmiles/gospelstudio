@@ -4,3 +4,14 @@ export const focusDialogItself = (event: Event): void => {
   if (event.currentTarget instanceof HTMLElement)
     event.currentTarget.focus({ preventScroll: true });
 };
+
+/* For a dialog's onOpenAutoFocus: focuses the field marked data-autofocus. React's autoFocus is not enough when the
+   dialog opens from a menu, because the closing menu takes focus back first. */
+export const focusMarkedField = (event: Event): void => {
+  if (!(event.currentTarget instanceof HTMLElement)) return;
+  const field =
+    event.currentTarget.querySelector<HTMLElement>("[data-autofocus]");
+  if (!field) return;
+  event.preventDefault();
+  field.focus();
+};

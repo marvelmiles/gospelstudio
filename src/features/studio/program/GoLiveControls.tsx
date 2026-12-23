@@ -2,12 +2,18 @@ import { CircleCheck, MonitorOff, Radio, Scissors } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { Button } from "@/components/ui/button";
 import { SCENE_TRANSITION_OPTIONS } from "../lib/sceneTransitions";
+import { useStore } from "../../../store/useStore";
 import { isSceneLive } from "../lib/productionFactory";
-import { usePreviewScene, useProgram } from "../store/productionStore";
+import { shownLayerOf } from "../lib/liveWords";
+import type { Layer } from "../types/layer";
+import { saveFrameDraft, useFrameEditingStore } from "../canvas/frameEditing";
+import { useProgram } from "../store/productionStore";
+import { useFollowStore, useShownScene } from "../follow/followStore";
 import {
   BLACK_SCREEN_SCENE_ID,
   goLive,
   showBlackScreen,
+  type TakeMode,
 } from "../store/programActions";
 
 const transitionLabel = (kind: string, durationMs: number): string => {
@@ -16,12 +22,26 @@ const transitionLabel = (kind: string, durationMs: number): string => {
   return `${option?.label ?? "Crossfade"}, ${(durationMs / 1000).toFixed(1)}s`;
 };
 
+/* Words still being typed in a frame count as a change, and go out with the scene. */
+const sendScene = (mode: TakeMode): void => {
+  saveFrameDraft();
+  goLive(mode);
+};
+
 export const GoLiveControls = ({ className }: { className?: string }) => {
-  const scene = usePreviewScene();
+  const scene = useShownScene();
   const program = useProgram();
+  const isSearching = useFollowStore((state) => state.draft !== null);
+  const isTyping = useFrameEditingStore((state) =>
+    Boolean(state.draft?.changed),
+  );
+  const manuscripts = useStore((state) => state.manuscripts);
+  const scriptures = useStore((state) => state.scriptures);
   if (!scene) return null;
 
-  const isUpToDate = isSceneLive(scene, program);
+  const shown = (layer: Layer) =>
+    shownLayerOf(layer, { manuscripts, scriptures });
+  const isUpToDate = !isTyping && isSceneLive(scene, program, shown);
   const isSameScene = program?.sceneId === scene.id;
   const isBlack = program?.sceneId === BLACK_SCREEN_SCENE_ID;
   const transition = transitionLabel(
@@ -33,7 +53,7 @@ export const GoLiveControls = ({ className }: { className?: string }) => {
     <div className={cn("flex min-w-0 flex-col gap-2", className)}>
       <Button
         size="lg"
-        onClick={() => goLive("transition")}
+        onClick={() => sendScene("transition")}
         disabled={isUpToDate}
         title={`Show ${scene.name} on the live screen with a ${transition}`}
         className={cn(
@@ -48,7 +68,9 @@ export const GoLiveControls = ({ className }: { className?: string }) => {
         </span>
         {isSameScene && !isUpToDate && (
           <span className="text-[11px] font-semibold tracking-normal opacity-85">
-            Send your changes
+            {isSearching
+              ? "Send your changes, or press Enter"
+              : "Send your changes"}
           </span>
         )}
       </Button>
@@ -57,7 +79,7 @@ export const GoLiveControls = ({ className }: { className?: string }) => {
         <Button
           size="sm"
           variant="secondary"
-          onClick={() => goLive("cut")}
+          onClick={() => sendScene("cut")}
           disabled={isUpToDate}
           title={`Switch the live screen to ${scene.name} straight away, with no fade`}
         >

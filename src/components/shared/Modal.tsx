@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { focusMarkedField } from "../../lib/focusDialog";
 import { IconButton } from "./IconButton";
 
 interface ModalProps {
@@ -39,6 +40,7 @@ export const Modal = ({
     <DialogContent
       showCloseButton={false}
       aria-describedby={undefined}
+      onOpenAutoFocus={focusMarkedField}
       onInteractOutside={dismissible ? undefined : preventDismiss}
       onEscapeKeyDown={dismissible ? undefined : preventDismiss}
       style={{ maxWidth: `min(${width}px, calc(100% - 1rem))` }}

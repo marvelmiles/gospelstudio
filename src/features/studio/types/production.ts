@@ -1,4 +1,4 @@
-import type { Layer } from "./layer";
+import type { Layer, Position } from "./layer";
 import type { MediaSource } from "./mediaSource";
 import type { Scene, SceneTransition } from "./scene";
 
@@ -7,6 +7,8 @@ export interface ProductionSettings {
   defaultTransition: SceneTransition;
   autoUpdateScene: boolean;
   breakdownText: boolean;
+  /* Words fixed in a passage or manuscript on the Preview also change in the one in the library. */
+  syncWordFixes: boolean;
 }
 
 export interface ProgramSnapshot {
@@ -17,6 +19,8 @@ export interface ProgramSnapshot {
   transition: SceneTransition;
   breakdownText: boolean;
   takenAt: string;
+  /* How far everything but the backgrounds has been dragged on the Live screen, in canvas pixels. */
+  contentOffset?: Position;
 }
 
 export interface Production {
@@ -29,6 +33,8 @@ export interface Production {
   settings: ProductionSettings;
   createdAt: string;
   updatedAt: string;
+  /* Survives "Reset App to Defaults". */
+  keepOnReset?: boolean;
 }
 
 export interface ProductionSummary {
@@ -36,4 +42,5 @@ export interface ProductionSummary {
   name: string;
   sceneCount: number;
   updatedAt: string;
+  keepOnReset?: boolean;
 }
