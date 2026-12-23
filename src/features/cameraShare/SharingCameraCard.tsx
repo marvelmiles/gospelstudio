@@ -24,8 +24,9 @@ import type { FacingMode } from "../pairing/lib/cameras";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../studio/lib/canvasCoordinates";
 import type { ZoomRange } from "../pairing/lib/cameraZoom";
 import { usePhoneOrientation } from "./hooks/usePhoneOrientation";
-import { useVideoAspect } from "./hooks/useVideoAspect";
+import { useVideoAspect } from "../../hooks/useVideoAspect";
 import { lockLandscape, unlockOrientation } from "./lib/phoneOrientation";
+import { isTallPicture } from "../studio/lib/cameraFit";
 import { ZoomControl } from "./ZoomControl";
 import { usePinchZoom } from "./hooks/usePinchZoom";
 
@@ -52,12 +53,8 @@ const frameStyle = (aspect: number): CSSProperties => ({
   width: `min(100cqw, calc(100cqh * ${aspect}))`,
 });
 
-/* The Studio fills its wide screen with the camera, cropping what doesn't fit. The phone shows that same crop, as large as its screen allows, so the operator frames exactly what the audience sees. */
+/* The Studio fills its wide screen with a wide camera picture, cropping what doesn't fit, and shows a tall one whole. The phone shows the same, as large as its screen allows, so the operator frames exactly what the audience sees. */
 const broadcastFrameStyle = frameStyle(BROADCAST_ASPECT);
-
-/* How much of an upright picture's height sits above, and again below, the wide band the Studio shows. */
-const outsideBandShare = (aspect: number): string =>
-  `${((1 - aspect / BROADCAST_ASPECT) / 2) * 100}%`;
 
 const audioTitle = (isAudioOn: boolean): string =>
   isAudioOn
@@ -129,11 +126,8 @@ export const SharingCameraCard = ({
     wakeOnMove: false,
   });
   const videoAspect = useVideoAspect(videoRef);
-  /* Full screen on an upright phone shows the whole tall picture, as a camera app does. The parts the Studio leaves out are dimmed. */
   const uprightAspect =
-    isFullscreen && !isLandscape && videoAspect !== null && videoAspect < 1
-      ? videoAspect
-      : null;
+    videoAspect !== null && isTallPicture(videoAspect) ? videoAspect : null;
   const isFrontCamera = facing === "user";
   const pinch = usePinchZoom(zoom, onZoom);
 
@@ -168,16 +162,25 @@ export const SharingCameraCard = ({
           onPointerUp={pinch.onPointerEnd}
           onPointerCancel={pinch.onPointerEnd}
           onPointerLeave={pinch.onPointerEnd}
+          style={
+            !fills && uprightAspect
+              ? { aspectRatio: `${uprightAspect}` }
+              : undefined
+          }
           className={cn(
             "[container-type:size] relative grid touch-none place-items-center overflow-hidden bg-black",
-            fills ? "min-h-0 flex-1" : "aspect-video rounded-xl",
+            fills
+              ? "min-h-0 flex-1"
+              : uprightAspect
+                ? "max-h-[70dvh] rounded-xl"
+                : "aspect-video rounded-xl",
           )}
         >
           <div
             style={
               uprightAspect ? frameStyle(uprightAspect) : broadcastFrameStyle
             }
-            className="relative overflow-hidden"
+            className="overflow-hidden"
           >
             <video
               ref={videoRef}
@@ -186,20 +189,6 @@ export const SharingCameraCard = ({
               muted
               className="block size-full object-cover"
             />
-            {uprightAspect && (
-              <>
-                <div
-                  aria-hidden
-                  style={{ height: outsideBandShare(uprightAspect) }}
-                  className="pointer-events-none absolute inset-x-0 top-0 border-b border-white/25 bg-black/35"
-                />
-                <div
-                  aria-hidden
-                  style={{ height: outsideBandShare(uprightAspect) }}
-                  className="pointer-events-none absolute inset-x-0 bottom-0 border-t border-white/25 bg-black/35"
-                />
-              </>
-            )}
           </div>
           {zoomRange && (
             <div

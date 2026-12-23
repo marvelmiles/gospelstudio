@@ -42,7 +42,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     icon: SwitchCamera,
     title: "A clear view for the camera operator",
-    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back. In full screen an upright phone shows its whole tall picture, like its camera app, with the parts the big screen leaves out lightly dimmed.",
+    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back. A phone held upright now shows its whole tall picture, on the phone and on the big screen alike.",
   },
   {
     icon: MousePointerClick,
