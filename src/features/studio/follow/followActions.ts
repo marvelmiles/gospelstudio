@@ -5,7 +5,11 @@ import type { ContentPosition } from "../lib/contentPaging";
 import { patchItem } from "../lib/linkedItems";
 import { trackSceneEdited } from "../lib/studioAnalytics";
 import { showItemPage } from "../store/itemActions";
-import { showLayerPage, updateLayer } from "../store/layerActions";
+import {
+  revealLayerInPreview,
+  showLayerPage,
+  updateLayer,
+} from "../store/layerActions";
 import { selectLayer, useEditorStore } from "../store/editorStore";
 import { previewSceneOf } from "../lib/productionFactory";
 import { editProduction, useProductionStore } from "../store/productionStore";
@@ -64,18 +68,19 @@ export const changeDeckLive = (layerId: string, patch: DeckPatch): void => {
   editedSceneIds.forEach(trackSceneEdited);
 };
 
-/* A tile picked in the tray. The Preview shows it and its item is selected, so its frame stands out
- * in the scene. The Live screen keeps what it shows until GO LIVE. */
+/* A tile picked in the tray. The Preview shows it straight away: its item is shown, brought in front of anything covering it and selected. The Live screen keeps what it shows until GO LIVE sends exactly this. */
 export const prepareDeckPage = (
   layer: DeckLayer,
   position: ContentPosition,
 ): void => {
   showLayerPage(layer, position);
+  revealLayerInPreview(layer.id);
   selectLayer(layer.id);
 };
 
 export const prepareDeck = (layerId: string, patch: DeckPatch): void => {
   changeDeckInPreview(layerId, patch);
+  revealLayerInPreview(layerId);
   selectLayer(layerId);
 };
 

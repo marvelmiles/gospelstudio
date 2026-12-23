@@ -15,7 +15,12 @@ import {
   removeItem,
   unlinkItem,
 } from "../lib/linkedItems";
-import { moveLayerTo, stepLayer, type LayerStep } from "../lib/layerOrdering";
+import {
+  moveLayerTo,
+  revealLayer,
+  stepLayer,
+  type LayerStep,
+} from "../lib/layerOrdering";
 import { previewSceneOf } from "../lib/productionFactory";
 import { findSceneItem } from "../lib/sceneItems";
 import { selectLayer } from "./editorStore";
@@ -169,6 +174,10 @@ export const renameLayer = (layerId: string, name: string): void => {
 
 export const moveLayer = (layerId: string, targetIndex: number): void =>
   editPreviewLayers((layers) => moveLayerTo(layers, layerId, targetIndex));
+
+/** Shows an item in the Preview and brings it in front of anything covering it. Ctrl+Z puts it back. */
+export const revealLayerInPreview = (layerId: string): void =>
+  editPreviewLayers((layers) => revealLayer(layers, layerId));
 
 export const stepLayerOrder = (layerId: string, step: LayerStep): void =>
   editPreviewLayers((layers) => stepLayer(layers, layerId, step));

@@ -3,6 +3,7 @@ import { createLayer } from "./layerDefaults";
 import {
   canStepLayer,
   moveLayerTo,
+  revealLayer,
   stepLayer,
   topFirst,
 } from "./layerOrdering";
@@ -43,6 +44,33 @@ describe("layer ordering", () => {
     expect(canStepLayer(layers, layers[2].id, "forward")).toBe(false);
     expect(canStepLayer(layers, layers[0].id, "backward")).toBe(false);
     expect(canStepLayer(layers, layers[1].id, "front")).toBe(true);
+  });
+
+  it("brings a covered item in front and shows it when hidden", () => {
+    const [background, camera, manuscript] = [
+      createLayer("background"),
+      createLayer("camera"),
+      { ...createLayer("manuscript"), visible: false },
+    ];
+    const layers = [background, manuscript, camera];
+    const revealed = revealLayer(layers, manuscript.id);
+
+    expect(idsOf(revealed)).toEqual([background.id, camera.id, manuscript.id]);
+    expect(revealed[2].visible).toBe(true);
+  });
+
+  it("leaves an item in place when nothing shown covers it", () => {
+    const background = createLayer("background");
+    const bible = createLayer("bible");
+    const hiddenCamera = { ...createLayer("camera"), visible: false };
+    const apart = {
+      ...createLayer("camera"),
+      position: { x: bible.position.x + bible.dimensions.width + 10, y: 0 },
+    };
+    const layers = [bible, hiddenCamera, apart, background];
+
+    expect(revealLayer(layers, bible.id)).toBe(layers);
+    expect(revealLayer(layers, "missing")).toBe(layers);
   });
 
   it("lists the front layer first for the layers panel", () => {

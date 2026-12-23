@@ -31,9 +31,14 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-23-13";
+export const RELEASE_ID = "2026-12-23-14";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    icon: MousePointerClick,
+    title: "Picked slides always show in the Preview",
+    text: "Clicking a slide or verse in the bar under the Preview shows it straight away, even if its item was hidden or behind a camera or picture. The item is turned on and brought to the front, so GO LIVE sends exactly what you see. Ctrl+Z puts it back.",
+  },
   {
     icon: RefreshCw,
     title: "Updating is clearer",
