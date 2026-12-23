@@ -31,7 +31,7 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-23-12";
+export const RELEASE_ID = "2026-12-23-13";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
@@ -42,7 +42,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     icon: SwitchCamera,
     title: "A clear view for the camera operator",
-    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back. A phone held upright now shows its whole tall picture, on the phone and on the big screen alike.",
+    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back. The big screen fills its whole width and height with the camera, and the phone shows that exact same area, so the operator frames what the room sees.",
   },
   {
     icon: MousePointerClick,

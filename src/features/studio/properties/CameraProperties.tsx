@@ -99,20 +99,12 @@ export const CameraProperties = ({ layer }: { layer: CameraLayer }) => {
             Connect again
           </Button>
         )}
-        <div className="flex flex-col gap-1.5">
-          <ChoiceField
-            label="How the picture fits the box"
-            value={layer.fit}
-            choices={FIT_CHOICES}
-            onChange={(fit) => edit({ fit })}
-          />
-          {layer.fit === "cover" && (
-            <p className="m-0 text-[11.5px] leading-snug text-subtle-foreground">
-              A phone held upright shows its whole picture, just as the camera
-              operator sees it.
-            </p>
-          )}
-        </div>
+        <ChoiceField
+          label="How the picture fits the box"
+          value={layer.fit}
+          choices={FIT_CHOICES}
+          onChange={(fit) => edit({ fit })}
+        />
         <SwitchField
           label="Mirror the picture"
           checked={layer.mirror}

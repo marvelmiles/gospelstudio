@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import {
   Maximize2,
   Minimize2,
@@ -24,9 +18,7 @@ import type { FacingMode } from "../pairing/lib/cameras";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "../studio/lib/canvasCoordinates";
 import type { ZoomRange } from "../pairing/lib/cameraZoom";
 import { usePhoneOrientation } from "./hooks/usePhoneOrientation";
-import { useVideoAspect } from "../../hooks/useVideoAspect";
 import { lockLandscape, unlockOrientation } from "./lib/phoneOrientation";
-import { isTallPicture } from "../studio/lib/cameraFit";
 import { ZoomControl } from "./ZoomControl";
 import { usePinchZoom } from "./hooks/usePinchZoom";
 
@@ -45,16 +37,11 @@ interface SharingCameraCardProps {
   onZoom: (zoom: number) => void;
 }
 
-const BROADCAST_ASPECT = CANVAS_WIDTH / CANVAS_HEIGHT;
-
-/* A frame of the given shape, as large as the space allows. */
-const frameStyle = (aspect: number): CSSProperties => ({
-  aspectRatio: `${aspect}`,
-  width: `min(100cqw, calc(100cqh * ${aspect}))`,
-});
-
-/* The Studio fills its wide screen with a wide camera picture, cropping what doesn't fit, and shows a tall one whole. The phone shows the same, as large as its screen allows, so the operator frames exactly what the audience sees. */
-const broadcastFrameStyle = frameStyle(BROADCAST_ASPECT);
+/* The Studio fills its wide screen with the camera, cropping what doesn't fit. The phone shows that same crop, as large as its screen allows, so what the operator frames is exactly what the room sees. */
+const broadcastFrameStyle = {
+  aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}`,
+  width: `min(100cqw, calc(100cqh * ${CANVAS_WIDTH / CANVAS_HEIGHT}))`,
+};
 
 const audioTitle = (isAudioOn: boolean): string =>
   isAudioOn
@@ -125,9 +112,6 @@ export const SharingCameraCard = ({
     delayMs: CONTROLS_HIDE_DELAY_MS,
     wakeOnMove: false,
   });
-  const videoAspect = useVideoAspect(videoRef);
-  const uprightAspect =
-    videoAspect !== null && isTallPicture(videoAspect) ? videoAspect : null;
   const isFrontCamera = facing === "user";
   const pinch = usePinchZoom(zoom, onZoom);
 
@@ -162,26 +146,12 @@ export const SharingCameraCard = ({
           onPointerUp={pinch.onPointerEnd}
           onPointerCancel={pinch.onPointerEnd}
           onPointerLeave={pinch.onPointerEnd}
-          style={
-            !fills && uprightAspect
-              ? { aspectRatio: `${uprightAspect}` }
-              : undefined
-          }
           className={cn(
             "[container-type:size] relative grid touch-none place-items-center overflow-hidden bg-black",
-            fills
-              ? "min-h-0 flex-1"
-              : uprightAspect
-                ? "max-h-[70dvh] rounded-xl"
-                : "aspect-video rounded-xl",
+            fills ? "min-h-0 flex-1" : "aspect-video rounded-xl",
           )}
         >
-          <div
-            style={
-              uprightAspect ? frameStyle(uprightAspect) : broadcastFrameStyle
-            }
-            className="overflow-hidden"
-          >
+          <div style={broadcastFrameStyle} className="overflow-hidden">
             <video
               ref={videoRef}
               autoPlay

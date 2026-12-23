@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Camera, CameraOff, Loader, Smartphone } from "lucide-react";
 import { useResumePlaybackOnVisible } from "../../../hooks/useResumePlaybackOnVisible";
-import { useVideoAspect } from "../../../hooks/useVideoAspect";
-import { shownCameraFit } from "../lib/cameraFit";
 import type { CameraLayer } from "../types/layer";
 import type { CameraStatus } from "../types/mediaSource";
 import { useSourceState } from "../store/cameraStore";
@@ -24,7 +22,6 @@ export const CameraElement = ({ layer }: { layer: CameraLayer }) => {
   const stream = useSourceStream(layer.sourceId);
   const videoRef = useRef<HTMLVideoElement>(null);
   useResumePlaybackOnVisible(videoRef);
-  const pictureAspect = useVideoAspect(videoRef);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -41,7 +38,7 @@ export const CameraElement = ({ layer }: { layer: CameraLayer }) => {
         playsInline
         muted
         style={{
-          objectFit: shownCameraFit(layer.fit, pictureAspect),
+          objectFit: layer.fit,
           transform: zoomTransform(layer.zoom, layer.mirror),
         }}
         className="size-full"
