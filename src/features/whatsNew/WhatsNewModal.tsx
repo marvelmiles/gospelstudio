@@ -10,7 +10,7 @@ import {
 import { isAccountsAvailable } from "../../lib/apiServer";
 import { focusDialogItself } from "../../lib/focusDialog";
 import { useStore } from "../../store/useStore";
-import { RELEASE_ID, RELEASE_NOTES } from "./releaseNotes";
+import { RELEASE_GROUPS, RELEASE_ID } from "./releaseNotes";
 import { useScrolledToEnd } from "./useScrolledToEnd";
 import {
   loadSeenRelease,
@@ -80,7 +80,7 @@ export const WhatsNewModal = () => {
           className="min-h-0 flex-1 overflow-y-auto px-6 pb-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <ul className="m-0 grid list-none gap-3 p-0">
-            {RELEASE_NOTES.map(({ icon: Icon, title, text }) => (
+            {RELEASE_GROUPS.map(({ icon: Icon, title, points }) => (
               <li
                 key={title}
                 className="flex gap-3 rounded-2xl border border-border bg-background/40 p-3.5"
@@ -92,9 +92,11 @@ export const WhatsNewModal = () => {
                   <h3 className="m-0 text-[14.5px] font-semibold text-foreground">
                     {title}
                   </h3>
-                  <p className="mt-0.5 mb-0 text-[13px] leading-snug text-muted-foreground">
-                    {text}
-                  </p>
+                  <ul className="mt-1 mb-0 grid list-disc gap-1 pl-4 text-[13px] leading-snug text-muted-foreground marker:text-subtle-foreground">
+                    {points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
                 </div>
               </li>
             ))}
