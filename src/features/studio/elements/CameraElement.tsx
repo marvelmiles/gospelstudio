@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Camera, CameraOff, Loader, Smartphone } from "lucide-react";
+import { DEFAULT_ADJUSTMENTS, buildFilter } from "../../../lib/media";
 import type { CameraLayer } from "../types/layer";
 import type { CameraStatus } from "../types/mediaSource";
 import { useSourceState } from "../store/cameraStore";
@@ -31,7 +32,14 @@ export const CameraElement = ({ layer }: { layer: CameraLayer }) => {
   );
 
   return (
-    <div className="@container-size relative grid size-full place-items-center overflow-hidden">
+    <div
+      style={{
+        filter: stream
+          ? buildFilter({ ...DEFAULT_ADJUSTMENTS, ...layer.look })
+          : undefined,
+      }}
+      className="@container-size relative grid size-full place-items-center overflow-hidden"
+    >
       {hasBackdrop && stream && (
         <CameraBackdrop stream={stream} isMirrored={layer.mirror} />
       )}

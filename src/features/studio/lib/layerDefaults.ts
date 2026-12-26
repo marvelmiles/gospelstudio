@@ -1,6 +1,7 @@
 import { uid } from "../../../lib/id";
 import {
   CAMERA_FIT_REVISION,
+  type CameraLook,
   type LayerAnimation,
   type LayerEntrance,
   type LayerFrame,
@@ -84,6 +85,12 @@ const base = (type: LayerType, frame: LayerFrame, entrance: LayerEntrance) => ({
   animation: animation(entrance),
 });
 
+export const DEFAULT_CAMERA_LOOK: CameraLook = {
+  brightness: 100,
+  contrast: 100,
+  saturation: 100,
+};
+
 type LayerBuilders = { [K in LayerType]: () => LayerOfType<K> };
 
 const BUILDERS: LayerBuilders = {
@@ -94,6 +101,7 @@ const BUILDERS: LayerBuilders = {
     fit: "cover",
     fitRevision: CAMERA_FIT_REVISION,
     mirror: false,
+    look: { ...DEFAULT_CAMERA_LOOK },
     muted: false,
     keepAspect: true,
   }),

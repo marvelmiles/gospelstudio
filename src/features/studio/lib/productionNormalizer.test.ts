@@ -60,6 +60,17 @@ describe("stored productions", () => {
     expect(layer.type === "camera" && layer.fit).toBe("contain");
   });
 
+  it("gives cameras saved before picture sliders their natural look", () => {
+    const { look: _look, ...olderCamera } = createLayer("camera");
+    const [layer] = normalizeLayers([storedAs(olderCamera)]);
+
+    expect(layer.type === "camera" && layer.look).toEqual({
+      brightness: 100,
+      contrast: 100,
+      saturation: 100,
+    });
+  });
+
   it("keeps what was saved over the defaults", () => {
     const saved = createLayer("text", { content: "Welcome home" });
     const [layer] = normalizeLayers([saved]);

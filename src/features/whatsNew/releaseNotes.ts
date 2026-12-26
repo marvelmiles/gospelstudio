@@ -31,9 +31,14 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-26-18";
+export const RELEASE_ID = "2026-12-26-19";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    icon: SwitchCamera,
+    title: "Brighten and colour your cameras",
+    text: "Select a camera in the Studio to change its brightness, contrast and colour under Picture. Phones also keep sending full HD while you zoom in and out.",
+  },
   {
     icon: SwitchCamera,
     title: "The big screen matches the phone",

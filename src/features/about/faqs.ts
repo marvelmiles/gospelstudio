@@ -347,6 +347,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
           "Yes, on the phone itself. The Share camera page has zoom buttons like a phone's camera app (0.5, 1, 2 and so on, depending on the phone), a slider for anything in between, and you can pinch the picture with two fingers. The buttons over the picture hide after a few seconds so they never block the view: tap the picture, or point at it with a mouse, to bring them back. The zoom happens on the phone before the picture is sent, so the Studio, the projector, the recording and the live stream all show exactly what the camera operator sees. Where the phone lets the browser control its camera's zoom, the camera zooms itself. Otherwise the picture is cropped and enlarged, which looks softer the further you go in.",
       },
       {
+        question: "Can I make a camera look brighter or more colourful?",
+        answer:
+          "Yes. Select the camera in the Studio and use the Brightness, Contrast and Colour sliders under Picture. The Preview changes as you drag. If the camera is already on the Live screen, press GO LIVE to send the change to the room. Reset picture puts the natural look back.",
+      },
+      {
         question: "Why can't I hear a phone camera?",
         answer:
           "On the phone, press Include audio on the Share camera page so it shares its microphone. In the Studio, select the camera and check that Play its sound while it is live is on under Sound. The sound then plays from the computer running the Studio whenever that camera is on the Live screen. If your sound desk already carries that microphone, turn it off to avoid an echo.",

@@ -47,13 +47,68 @@ export const currentOpticalZoom = (track: MediaStreamTrack): number | null => {
   return typeof settings.zoom === "number" ? settings.zoom : null;
 };
 
+interface OpticalZoomState {
+  capture: MediaTrackConstraints;
+  takesZoomWithCapture: boolean;
+  requested: number;
+  moving: Promise<void> | null;
+}
+
+const opticalZooms = new WeakMap<MediaStreamTrack, OpticalZoomState>();
+
+const opticalZoomOf = (track: MediaStreamTrack): OpticalZoomState => {
+  const existing = opticalZooms.get(track);
+  if (existing) return existing;
+  const created: OpticalZoomState = {
+    capture: track.getConstraints(),
+    takesZoomWithCapture: true,
+    requested: 1,
+    moving: null,
+  };
+  opticalZooms.set(track, created);
+  return created;
+};
+
+/* New constraints replace the old ones, so a zoom sent alone lets Safari drop the camera to a smaller picture, most of all when it changes lens. The capture size goes with every zoom. Chrome refuses the two together, and there a zoom alone leaves the size as it was. */
+const sendZoom = async (
+  track: MediaStreamTrack,
+  state: OpticalZoomState,
+): Promise<void> => {
+  const advanced = [{ zoom: state.requested } as MediaTrackConstraintSet];
+  if (state.takesZoomWithCapture) {
+    try {
+      await track.applyConstraints({ ...state.capture, advanced });
+      return;
+    } catch {
+      state.takesZoomWithCapture = false;
+    }
+  }
+  await track.applyConstraints({ advanced });
+};
+
+/* Dragging the slider asks for many zooms in a row. One is applied at a time, then the newest. */
+const moveToRequested = async (
+  track: MediaStreamTrack,
+  state: OpticalZoomState,
+): Promise<void> => {
+  let sent: number;
+  do {
+    sent = state.requested;
+    await sendZoom(track, state);
+  } while (state.requested !== sent);
+};
+
 export const applyOpticalZoom = (
   track: MediaStreamTrack,
   zoom: number,
-): Promise<void> =>
-  track.applyConstraints({
-    advanced: [{ zoom } as MediaTrackConstraintSet],
+): Promise<void> => {
+  const state = opticalZoomOf(track);
+  state.requested = zoom;
+  state.moving ??= moveToRequested(track, state).finally(() => {
+    state.moving = null;
   });
+  return state.moving;
+};
 
 export const clampZoom = (range: ZoomRange, zoom: number): number => {
   const clamped = Math.min(range.max, Math.max(range.min, zoom));

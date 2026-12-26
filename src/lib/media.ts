@@ -10,7 +10,7 @@ import type {
   VideoSettings,
 } from "../types";
 
-const DEFAULT_ADJUSTMENTS: MediaAdjustments = {
+export const DEFAULT_ADJUSTMENTS: MediaAdjustments = {
   brightness: 100,
   contrast: 100,
   saturation: 100,

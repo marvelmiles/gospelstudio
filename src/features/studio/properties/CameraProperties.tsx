@@ -1,21 +1,27 @@
 import { useState } from "react";
-import { RefreshCw, Smartphone, Webcam } from "lucide-react";
+import { RefreshCw, RotateCcw, Smartphone, Webcam } from "lucide-react";
 import { cn } from "../../../lib/utils";
 import { Button } from "@/components/ui/button";
 import { SwitchField } from "@/components/shared/SwitchField";
-import type { CameraLayer } from "../types/layer";
+import type { CameraLayer, CameraLook } from "../types/layer";
 import {
   isLocalCamera,
   type CameraSource,
   type CameraStatus,
 } from "../types/mediaSource";
+import { DEFAULT_CAMERA_LOOK } from "../lib/layerDefaults";
 import { retrySource } from "../lib/cameraService";
 import { useCameraStore, useSourceState } from "../store/cameraStore";
 import { useSources } from "../store/productionStore";
 import { updateLocalCamera } from "../store/productionActions";
 import { LayerContentPicker } from "../library/LayerContentPicker";
 import { ContentPickerRow } from "./ContentPickerRow";
-import { ChoiceField, PropertySection, SelectField } from "./fields";
+import {
+  ChoiceField,
+  PropertySection,
+  SelectField,
+  SliderField,
+} from "./fields";
 import { useLayerEditor } from "./useLayerEditor";
 import { FIT_CHOICES } from "./fitChoices";
 
@@ -31,6 +37,16 @@ const STATUS_LABELS: Record<CameraStatus, string> = {
   unsupported: "Not available in this browser",
   error: "Could not start",
 };
+
+const LOOK_SLIDERS: readonly {
+  key: keyof CameraLook;
+  label: string;
+  min: number;
+}[] = [
+  { key: "brightness", label: "Brightness", min: 20 },
+  { key: "contrast", label: "Contrast", min: 20 },
+  { key: "saturation", label: "Colour", min: 0 },
+];
 
 const isProblem = (status: CameraStatus): boolean =>
   status !== "live" && status !== "starting" && status !== "idle";
@@ -117,6 +133,8 @@ export const CameraProperties = ({ layer }: { layer: CameraLayer }) => {
         />
       </PropertySection>
 
+      <LookSection layer={layer} />
+
       <PropertySection
         title="Sound"
         defaultOpen={false}
@@ -140,6 +158,42 @@ export const CameraProperties = ({ layer }: { layer: CameraLayer }) => {
         onClose={() => setIsPicking(false)}
       />
     </>
+  );
+};
+
+const LookSection = ({ layer }: { layer: CameraLayer }) => {
+  const edit = useLayerEditor(layer);
+  const isAdjusted = LOOK_SLIDERS.some(
+    ({ key }) => layer.look[key] !== DEFAULT_CAMERA_LOOK[key],
+  );
+  return (
+    <PropertySection
+      title="Picture"
+      info="Changes how this camera looks on the big screen, the recording and the live stream. The sharing device keeps its own picture."
+    >
+      {LOOK_SLIDERS.map(({ key, label, min }) => (
+        <SliderField
+          key={key}
+          label={label}
+          value={layer.look[key]}
+          min={min}
+          max={200}
+          suffix="%"
+          onChange={(value) =>
+            edit({ look: { ...layer.look, [key]: value } }, `look-${key}`)
+          }
+        />
+      ))}
+      <Button
+        size="sm"
+        variant="secondary"
+        disabled={!isAdjusted}
+        onClick={() => edit({ look: { ...DEFAULT_CAMERA_LOOK } })}
+      >
+        <RotateCcw />
+        Reset picture
+      </Button>
+    </PropertySection>
   );
 };
 

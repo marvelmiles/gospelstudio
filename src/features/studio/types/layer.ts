@@ -2,6 +2,7 @@ import type {
   Align,
   ImageSettings,
   Manuscript,
+  MediaAdjustments,
   MediaFit,
   ScripturePassage,
   VerticalAlign,
@@ -122,6 +123,11 @@ interface LayerBase {
 /* Raised when the default fit of camera layers changes, so stored layers made under the old default move to the new one once. */
 export const CAMERA_FIT_REVISION = 3;
 
+export type CameraLook = Pick<
+  MediaAdjustments,
+  "brightness" | "contrast" | "saturation"
+>;
+
 export interface CameraLayer extends LayerBase {
   type: "camera";
   sourceId: string | null;
@@ -129,6 +135,7 @@ export interface CameraLayer extends LayerBase {
   fit: MediaFit;
   fitRevision?: number;
   mirror: boolean;
+  look: CameraLook;
   muted: boolean;
   keepAspect: boolean;
 }
