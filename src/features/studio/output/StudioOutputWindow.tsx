@@ -4,14 +4,14 @@ import { useProjectionFullscreen } from "../../../hooks/useProjectionFullscreen"
 import { useViewShortcuts } from "../../../hooks/useViewShortcuts";
 import { documentTitle } from "../../../lib/appInfo";
 import { cn } from "../../../lib/utils";
-import { useOpenerStreams } from "../hooks/useOpenerStreams";
+import { useOpenerFeeds } from "../hooks/useOpenerFeeds";
 import { useStageDrag } from "../hooks/useStageDrag";
 import { BLACK_SCREEN_SCENE_ID } from "../store/programActions";
 import { useProgramFeed } from "../hooks/useProgramFeed";
 import { ProgramStage } from "../render/ProgramStage";
 import {
   RenderSurfaceContext,
-  SourceStreamsContext,
+  SourceFeedsContext,
 } from "../render/renderSurface";
 import { ScaledStage } from "../render/ScaledStage";
 import { TestPattern } from "./TestPattern";
@@ -27,7 +27,7 @@ export const StudioOutputWindow = () => {
     moveContentBy,
     canMove,
   );
-  const streams = useOpenerStreams();
+  const feeds = useOpenerFeeds();
   const { isFullscreen, toggle: toggleFullscreen } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
@@ -61,12 +61,12 @@ export const StudioOutputWindow = () => {
       )}
     >
       <RenderSurfaceContext.Provider value="output">
-        <SourceStreamsContext.Provider value={streams}>
+        <SourceFeedsContext.Provider value={feeds}>
           <ScaledStage background="#000000" fit="stretch" className="size-full">
             <ProgramStage program={program} />
             {isTesting && <TestPattern />}
           </ScaledStage>
-        </SourceStreamsContext.Provider>
+        </SourceFeedsContext.Provider>
       </RenderSurfaceContext.Provider>
 
       {!hasOperator && !isFullscreen && (

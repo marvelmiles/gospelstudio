@@ -15,6 +15,7 @@ export interface BroadcasterCallbacks {
   onStream: (stream: MediaStream) => void;
   onStatus: (status: PeerStatus) => void;
   onAudioShared?: (shared: boolean) => void;
+  onViewAspect?: (aspect: number) => void;
   onGaveUp?: () => void;
   onRejected?: () => void;
 }
@@ -100,6 +101,9 @@ export const linkBroadcaster = async (
     onStatus: handleStatus,
     onAudioShared: (shared) => {
       if (!isClosed) callbacks.onAudioShared?.(shared);
+    },
+    onViewAspect: (aspect) => {
+      if (!isClosed) callbacks.onViewAspect?.(aspect);
     },
   });
 

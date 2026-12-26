@@ -9,8 +9,8 @@ import { PreviewMonitor } from "./canvas/PreviewMonitor";
 import { LivePanel } from "./program/LivePanel";
 import { FollowBar } from "./follow/FollowBar";
 import { StudioSidebar } from "./sidebar/StudioSidebar";
-import { SourceStreamsContext } from "./render/renderSurface";
-import { useOperatorStreams } from "./hooks/useOperatorStreams";
+import { SourceFeedsContext } from "./render/renderSurface";
+import { useOperatorFeeds } from "./hooks/useOperatorFeeds";
 import { useStudioShortcuts } from "./hooks/useStudioShortcuts";
 import { useProductionSession } from "./hooks/useProductionSession";
 import { useProductionStore } from "./store/productionStore";
@@ -34,18 +34,18 @@ export const StudioPage = () => {
     (state) => state.status === "ready" && state.production !== null,
   );
   useTrackEventWhen("Studio Opened", isReady);
-  const streams = useOperatorStreams();
+  const feeds = useOperatorFeeds();
   const isWide = useMediaQuery(WIDE_LAYOUT_QUERY);
 
   if (!isReady) return <LoadingArea />;
 
   return (
-    <SourceStreamsContext.Provider value={streams}>
+    <SourceFeedsContext.Provider value={feeds}>
       <div className="flex h-full min-h-0 flex-col">
         <ProductionHeader />
         {isWide ? <WideLayout /> : <CompactLayout />}
       </div>
-    </SourceStreamsContext.Provider>
+    </SourceFeedsContext.Provider>
   );
 };
 

@@ -5,6 +5,7 @@ export const STATUS_CHANNEL_LABEL = "status";
 const statusMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("viewerLive"), live: z.boolean() }),
   z.object({ type: z.literal("audioShared"), on: z.boolean() }),
+  z.object({ type: z.literal("viewAspect"), aspect: z.number().positive() }),
   z.object({ type: z.literal("deviceName"), name: z.string().min(1).max(120) }),
 ]);
 

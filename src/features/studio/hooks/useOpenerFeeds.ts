@@ -1,27 +1,27 @@
 import { useEffect, useState } from "react";
 import {
-  EMPTY_STREAMS,
-  readOpenerStreams,
-  type SourceStreams,
+  EMPTY_FEEDS,
+  readOpenerFeeds,
+  type SourceFeeds,
 } from "../lib/outputStreams";
 
 const POLL_MS = 400;
 
-export const useOpenerStreams = (): SourceStreams => {
-  const [streams, setStreams] = useState<SourceStreams>(EMPTY_STREAMS);
+export const useOpenerFeeds = (): SourceFeeds => {
+  const [feeds, setFeeds] = useState<SourceFeeds>(EMPTY_FEEDS);
 
   useEffect(() => {
     let seenVersion = -1;
     const pull = () => {
-      const read = readOpenerStreams();
+      const read = readOpenerFeeds();
       if (!read || read.version === seenVersion) return;
       seenVersion = read.version;
-      setStreams(read.streams);
+      setFeeds(read.feeds);
     };
     pull();
     const timer = window.setInterval(pull, POLL_MS);
     return () => window.clearInterval(timer);
   }, []);
 
-  return streams;
+  return feeds;
 };

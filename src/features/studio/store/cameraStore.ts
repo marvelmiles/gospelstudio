@@ -12,6 +12,8 @@ export interface SourceState {
   stream: MediaStream | null;
   deviceName: string | null;
   audioShared: boolean;
+  /** Width over height of the crop a sharing device shows its operator, or null for a camera that does not report one. */
+  viewAspect: number | null;
 }
 
 interface CameraStoreState {
@@ -36,6 +38,7 @@ const IDLE_SOURCE: SourceState = {
   stream: null,
   deviceName: null,
   audioShared: false,
+  viewAspect: null,
 };
 
 export const useSourceState = (sourceId: string | null): SourceState =>

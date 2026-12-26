@@ -1,8 +1,17 @@
 export type SourceStreams = Readonly<Record<string, MediaStream | null>>;
 
+type SourceViewAspects = Readonly<Record<string, number | null>>;
+
+export interface SourceFeeds {
+  streams: SourceStreams;
+  viewAspects: SourceViewAspects;
+}
+
 interface StudioStreamBridge {
   version: number;
   getStreams: () => SourceStreams;
+  /* Missing when the Studio window still runs an older version of the app. */
+  getViewAspects?: () => SourceViewAspects;
 }
 
 declare global {
@@ -11,28 +20,38 @@ declare global {
   }
 }
 
-export const EMPTY_STREAMS: SourceStreams = {};
+export const EMPTY_FEEDS: SourceFeeds = { streams: {}, viewAspects: {} };
 
-let published: SourceStreams = EMPTY_STREAMS;
+let published: SourceFeeds = EMPTY_FEEDS;
 let version = 0;
 
 /* Camera streams cannot travel over BroadcastChannel, so the projector window reads them from this window through window.opener. */
-export const publishStreams = (streams: SourceStreams): void => {
-  published = streams;
+export const publishFeeds = (feeds: SourceFeeds): void => {
+  published = feeds;
   version += 1;
-  window.__gsStudioStreams = { version, getStreams: () => published };
+  window.__gsStudioStreams = {
+    version,
+    getStreams: () => published.streams,
+    getViewAspects: () => published.viewAspects,
+  };
 };
 
-export interface OpenerStreams {
+export interface OpenerFeeds {
   version: number;
-  streams: SourceStreams;
+  feeds: SourceFeeds;
 }
 
-export const readOpenerStreams = (): OpenerStreams | null => {
+export const readOpenerFeeds = (): OpenerFeeds | null => {
   try {
     const bridge = (window.opener as Window | null)?.__gsStudioStreams;
     if (!bridge) return null;
-    return { version: bridge.version, streams: bridge.getStreams() };
+    return {
+      version: bridge.version,
+      feeds: {
+        streams: bridge.getStreams(),
+        viewAspects: bridge.getViewAspects?.() ?? {},
+      },
+    };
   } catch {
     return null;
   }

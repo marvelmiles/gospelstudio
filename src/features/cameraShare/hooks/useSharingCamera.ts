@@ -14,6 +14,7 @@ import {
 import type { SenderHandle } from "../../pairing/lib/senderPeer";
 import { useCameraRecovery } from "./useCameraRecovery";
 import { useCameraZoom } from "./useCameraZoom";
+import { useSharedView } from "./useSharedView";
 
 const mergeAudioInto = (
   videoStream: MediaStream,
@@ -133,7 +134,24 @@ export const useSharingCamera = (getSender: () => SenderHandle | null) => {
   }, [facing, pushToast, switchToStream]);
 
   useCameraRecovery({ isCapturing, stream, reopen });
-  const zoom = useCameraZoom({ stream, videoRef, getSender });
+  const { adoptSender: adoptZoom, ...zoom } = useCameraZoom({
+    stream,
+    videoRef,
+    getSender,
+  });
+  const { adoptSender: adoptView } = useSharedView({
+    videoRef,
+    isCapturing,
+    getSender,
+  });
+
+  const adoptSender = useCallback(
+    (sender: SenderHandle) => {
+      adoptZoom(sender);
+      adoptView(sender);
+    },
+    [adoptZoom, adoptView],
+  );
 
   return {
     videoRef,
@@ -145,6 +163,7 @@ export const useSharingCamera = (getSender: () => SenderHandle | null) => {
     stopCapture,
     flipCamera,
     toggleAudio,
+    adoptSender,
     ...zoom,
   };
 };

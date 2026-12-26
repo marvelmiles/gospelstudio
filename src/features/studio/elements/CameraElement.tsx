@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import { Camera, CameraOff, Loader, Smartphone } from "lucide-react";
-import { useResumePlaybackOnVisible } from "../../../hooks/useResumePlaybackOnVisible";
 import type { CameraLayer } from "../types/layer";
 import type { CameraStatus } from "../types/mediaSource";
 import { useSourceState } from "../store/cameraStore";
 import { useSources } from "../store/productionStore";
-import { useSourceStream } from "../render/renderSurface";
+import { useSourceStream, useSourceViewAspect } from "../render/renderSurface";
+import { useStreamVideo } from "../hooks/useStreamVideo";
+import { frameCamera } from "../lib/cameraView";
+import { DEFAULT_ZOOM } from "../lib/layerZoom";
 import { ElementPlaceholder } from "./ElementPlaceholder";
 import { zoomTransform } from "./zoomTransform";
 
@@ -20,35 +22,75 @@ const STATUS_TITLES: Partial<Record<CameraStatus, string>> = {
 
 export const CameraElement = ({ layer }: { layer: CameraLayer }) => {
   const stream = useSourceStream(layer.sourceId);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  useResumePlaybackOnVisible(videoRef);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.srcObject !== stream) video.srcObject = stream;
-    if (stream) void video.play().catch(() => {});
-  }, [stream]);
+  const viewAspect = useSourceViewAspect(layer.sourceId);
+  const videoRef = useStreamVideo(stream);
+  const { boxStyle, pictureFit, hasBackdrop } = frameCamera(
+    viewAspect,
+    layer.dimensions,
+    layer.fit,
+  );
 
   return (
-    <div className="relative size-full overflow-hidden">
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        muted
+    <div className="@container-size relative grid size-full place-items-center overflow-hidden">
+      {hasBackdrop && stream && (
+        <CameraBackdrop stream={stream} isMirrored={layer.mirror} />
+      )}
+      <div
         style={{
-          objectFit: layer.fit,
+          ...boxStyle,
           transform: zoomTransform(layer.zoom, layer.mirror),
         }}
-        className="size-full"
-      />
+        className="relative overflow-hidden"
+      >
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          style={{ objectFit: pictureFit }}
+          className="absolute inset-0 size-full"
+        />
+      </div>
       {!stream && (
         <div className="absolute inset-0">
           <CameraPlaceholder sourceId={layer.sourceId} />
         </div>
       )}
     </div>
+  );
+};
+
+interface CameraBackdropProps {
+  stream: MediaStream;
+  isMirrored: boolean;
+}
+
+const BACKDROP_BLUR_PX = 36;
+/* A blur fades out over about three times its radius, so the backdrop reaches that far past the layer and its edges stay solid. */
+const BACKDROP_BLEED_PX = BACKDROP_BLUR_PX * 3;
+
+const BACKDROP_STYLE: CSSProperties = {
+  inset: -BACKDROP_BLEED_PX,
+  width: `calc(100% + ${BACKDROP_BLEED_PX * 2}px)`,
+  height: `calc(100% + ${BACKDROP_BLEED_PX * 2}px)`,
+  filter: `blur(${BACKDROP_BLUR_PX}px)`,
+};
+
+const CameraBackdrop = ({ stream, isMirrored }: CameraBackdropProps) => {
+  const videoRef = useStreamVideo(stream);
+  return (
+    <video
+      ref={videoRef}
+      aria-hidden
+      autoPlay
+      playsInline
+      muted
+      style={{
+        ...BACKDROP_STYLE,
+        transform: zoomTransform(DEFAULT_ZOOM, isMirrored),
+      }}
+      className="absolute max-w-none object-cover"
+    />
   );
 };
 

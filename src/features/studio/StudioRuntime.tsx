@@ -6,11 +6,11 @@ import { moveLiveContentBy } from "./store/liveMoveActions";
 import { retainSources } from "./lib/cameraService";
 import { retainRemoteCameras, setRemoteViewersLive } from "./lib/remoteCameras";
 import { isLocalCamera } from "./types/mediaSource";
-import { publishStreams } from "./lib/outputStreams";
+import { publishFeeds } from "./lib/outputStreams";
 import { publishProgram, startOutputPublisher } from "./lib/outputPublisher";
 import { publishPreview, startPreviewPublisher } from "./lib/previewPublisher";
 import { previewSceneOf, referencedSourceIds } from "./lib/productionFactory";
-import { useOperatorStreams } from "./hooks/useOperatorStreams";
+import { useOperatorFeeds } from "./hooks/useOperatorFeeds";
 import { useOutputConnection } from "./hooks/useOutputConnection";
 import { useDeckAutoPlay } from "./hooks/useDeckAutoPlay";
 import { ProgramAudio } from "./program/ProgramAudio";
@@ -21,7 +21,7 @@ export const StudioRuntime = () => {
   const production = useProductionStore((state) => state.production);
   const isStudioOpen = useEditorStore((state) => state.isStudioOpen);
   const connection = useOutputConnection();
-  const streams = useOperatorStreams();
+  const feeds = useOperatorFeeds();
   const program = production?.program ?? null;
   const scenes = production?.scenes;
   const sources = production?.sources;
@@ -82,11 +82,11 @@ export const StudioRuntime = () => {
   }, [program]);
 
   useEffect(() => {
-    publishStreams(streams);
-  }, [streams]);
+    publishFeeds(feeds);
+  }, [feeds]);
 
   useDeckAutoPlay(program);
   useTrackedSession("studio", isOutputActive ? [] : null);
 
-  return <ProgramAudio program={program} streams={streams} />;
+  return <ProgramAudio program={program} streams={feeds.streams} />;
 };

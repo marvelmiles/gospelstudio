@@ -17,6 +17,8 @@ export interface SenderHandle {
   /** Sends another picture of the same camera, such as a zoomed crop, without stopping the camera. Null goes back to the camera itself. */
   sendVideoTrack: (track: MediaStreamTrack | null) => Promise<void>;
   setAudioEnabled: (enabled: boolean) => Promise<void>;
+  /** Tells the Studio the shape, width over height, of the crop this device is showing. */
+  setViewAspect: (aspect: number) => void;
   close: () => void;
 }
 
@@ -45,6 +47,7 @@ export const createSender = async (
   const connection = createPeerConnection();
   let currentStream = options.stream;
   let statusChannel: RTCDataChannel | null = null;
+  let viewAspect: number | null = null;
   let isAudioShared = currentStream.getAudioTracks().length > 0;
 
   watchConnectionStatus(connection, options.onStatus, () => {
@@ -57,12 +60,21 @@ export const createSender = async (
       on: isAudioShared,
     });
 
+  const pushViewAspect = () => {
+    if (viewAspect !== null)
+      sendStatusMessage(statusChannel, {
+        type: "viewAspect",
+        aspect: viewAspect,
+      });
+  };
+
   const pushDeviceName = async () => {
     const name = await detectDeviceName().catch(() => "");
     if (name) sendStatusMessage(statusChannel, { type: "deviceName", name });
   };
 
   const announceSelf = () => {
+    pushViewAspect();
     pushAudioShared();
     void pushDeviceName();
   };
@@ -149,6 +161,10 @@ export const createSender = async (
       );
       isAudioShared = enabled;
       pushAudioShared();
+    },
+    setViewAspect: (aspect) => {
+      viewAspect = aspect;
+      pushViewAspect();
     },
     close: () => {
       connection.close();

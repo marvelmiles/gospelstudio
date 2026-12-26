@@ -1,11 +1,11 @@
 import { createContext, useContext } from "react";
-import { EMPTY_STREAMS, type SourceStreams } from "../lib/outputStreams";
+import { EMPTY_FEEDS, type SourceFeeds } from "../lib/outputStreams";
 
 export type RenderSurface = "editor" | "monitor" | "preview" | "output";
 
 export const RenderSurfaceContext = createContext<RenderSurface>("monitor");
 
-export const SourceStreamsContext = createContext<SourceStreams>(EMPTY_STREAMS);
+export const SourceFeedsContext = createContext<SourceFeeds>(EMPTY_FEEDS);
 
 export const StageScaleContext = createContext(1);
 
@@ -18,8 +18,13 @@ export const useRenderSurface = (): RenderSurface =>
 export const useSourceStream = (
   sourceId: string | null,
 ): MediaStream | null => {
-  const streams = useContext(SourceStreamsContext);
+  const { streams } = useContext(SourceFeedsContext);
   return sourceId ? (streams[sourceId] ?? null) : null;
+};
+
+export const useSourceViewAspect = (sourceId: string | null): number | null => {
+  const { viewAspects } = useContext(SourceFeedsContext);
+  return sourceId ? (viewAspects[sourceId] ?? null) : null;
 };
 
 export const useStageScale = (): number => useContext(StageScaleContext);

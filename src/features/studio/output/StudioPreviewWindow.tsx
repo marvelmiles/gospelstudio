@@ -6,12 +6,12 @@ import { useViewShortcuts } from "../../../hooks/useViewShortcuts";
 import { documentTitle } from "../../../lib/appInfo";
 import { cn } from "../../../lib/utils";
 import { Button } from "@/components/ui/button";
-import { useOpenerStreams } from "../hooks/useOpenerStreams";
+import { useOpenerFeeds } from "../hooks/useOpenerFeeds";
 import { usePreviewFeed } from "../hooks/usePreviewFeed";
 import { ProgramStage } from "../render/ProgramStage";
 import {
   RenderSurfaceContext,
-  SourceStreamsContext,
+  SourceFeedsContext,
 } from "../render/renderSurface";
 import { ScaledStage } from "../render/ScaledStage";
 
@@ -20,7 +20,7 @@ const CHROME_HIDE_DELAY_MS = 2500;
 export const StudioPreviewWindow = () => {
   const { shown, latestSceneName, isOutOfDate, hasOperator, update } =
     usePreviewFeed();
-  const streams = useOpenerStreams();
+  const feeds = useOpenerFeeds();
   const { toggle: toggleFullscreen } = useProjectionFullscreen();
   useViewShortcuts({ onToggleFullscreen: toggleFullscreen });
   const { visible: isChromeVisible } = useAutoHideChrome({
@@ -39,11 +39,11 @@ export const StudioPreviewWindow = () => {
       className={cn("fixed inset-0 bg-stage", !isBarVisible && "cursor-none")}
     >
       <RenderSurfaceContext.Provider value="preview">
-        <SourceStreamsContext.Provider value={streams}>
+        <SourceFeedsContext.Provider value={feeds}>
           <ScaledStage background="#000000" fit="stretch" className="size-full">
             <ProgramStage program={shown} />
           </ScaledStage>
-        </SourceStreamsContext.Provider>
+        </SourceFeedsContext.Provider>
       </RenderSurfaceContext.Provider>
 
       <div

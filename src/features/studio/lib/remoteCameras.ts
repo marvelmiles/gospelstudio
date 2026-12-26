@@ -18,6 +18,7 @@ interface RemoteEntry {
   status: PeerStatus;
   deviceName: string | null;
   audioShared: boolean;
+  viewAspect: number | null;
   isPending: boolean;
 }
 
@@ -63,6 +64,7 @@ const publish = (entry: RemoteEntry): void => {
     stream: isConnected ? entry.stream : null,
     deviceName: entry.deviceName,
     audioShared: isConnected && entry.audioShared,
+    viewAspect: entry.viewAspect,
   });
 };
 
@@ -75,6 +77,7 @@ const openEntry = (sourceId: string): RemoteEntry => {
     status: "idle",
     deviceName: null,
     audioShared: false,
+    viewAspect: null,
     isPending: true,
   };
   entries.set(sourceId, entry);
@@ -114,6 +117,7 @@ export const connectNearbyCamera = async (
         onStream: (stream) => updateEntry(entry, { stream }),
         onStatus: (status) => updateEntry(entry, { status }),
         onAudioShared: (audioShared) => updateEntry(entry, { audioShared }),
+        onViewAspect: (viewAspect) => updateEntry(entry, { viewAspect }),
         onRejected: () => updateEntry(entry, { status: "failed" }),
       },
     );
@@ -137,6 +141,7 @@ export const connectAccountCamera = async (
         onStream: (stream) => updateEntry(entry, { stream }),
         onStatus: (status) => updateEntry(entry, { status }),
         onAudioShared: (audioShared) => updateEntry(entry, { audioShared }),
+        onViewAspect: (viewAspect) => updateEntry(entry, { viewAspect }),
         onRejected: () => updateEntry(entry, { status: "failed" }),
       },
     );
@@ -160,6 +165,7 @@ export const startCodePairing = async (
     onStatus: (status) => updateEntry(entry, { status }),
     onDeviceName: (deviceName) => updateEntry(entry, { deviceName }),
     onAudioShared: (audioShared) => updateEntry(entry, { audioShared }),
+    onViewAspect: (viewAspect) => updateEntry(entry, { viewAspect }),
   });
   if (!attach(entry, receiver)) throw new Error("Pairing was cancelled.");
   return { invite: receiver.invite, accept: receiver.accept };

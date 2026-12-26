@@ -25,6 +25,7 @@ interface ReceiverOptions {
   onStatus: (status: PeerStatus) => void;
   onAudioShared?: (shared: boolean) => void;
   onDeviceName?: (name: string) => void;
+  onViewAspect?: (aspect: number) => void;
 }
 
 const createLocalOffer = async (
@@ -68,6 +69,7 @@ export const createReceiver = async (
     const message = parseStatusMessage(event.data);
     if (message?.type === "audioShared") options.onAudioShared?.(message.on);
     if (message?.type === "deviceName") options.onDeviceName?.(message.name);
+    if (message?.type === "viewAspect") options.onViewAspect?.(message.aspect);
   });
 
   const remoteStream = new MediaStream();

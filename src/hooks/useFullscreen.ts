@@ -24,7 +24,7 @@ export const SCREEN_FILL_STYLE: CSSProperties = {
   width: "100vw",
   height: "100dvh",
   zIndex: FILL_Z_INDEX,
-  background: "#000",
+  background: "var(--muted)",
 };
 
 const fullscreenDocument = (): FullscreenDocument => document;

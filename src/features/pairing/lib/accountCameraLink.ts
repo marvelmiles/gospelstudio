@@ -88,6 +88,9 @@ export const linkAccountCamera = async (
     onAudioShared: (shared) => {
       if (!isClosed) callbacks.onAudioShared?.(shared);
     },
+    onViewAspect: (aspect) => {
+      if (!isClosed) callbacks.onViewAspect?.(aspect);
+    },
   });
 
   const onSignal = (signal: CameraSignal): void => {

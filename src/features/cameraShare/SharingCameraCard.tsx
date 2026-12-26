@@ -1,4 +1,10 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   Maximize2,
   Minimize2,
@@ -12,6 +18,7 @@ import { cn } from "../../lib/utils";
 import { useAutoHideChrome } from "../../hooks/useAutoHideChrome";
 import { SCREEN_FILL_STYLE, useFullscreen } from "../../hooks/useFullscreen";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { StageButton } from "@/components/shared/StageButton";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
 import type { FacingMode } from "../pairing/lib/cameras";
@@ -89,6 +96,7 @@ export const SharingCameraCard = ({
   zoomRange,
   onZoom,
 }: SharingCameraCardProps) => {
+  const [hasPicture, setHasPicture] = useState(false);
   const shellRef = useRef<HTMLDivElement>(null);
   const {
     isFullscreen,
@@ -115,12 +123,12 @@ export const SharingCameraCard = ({
         (isFullscreen && fillStyle) ||
         (fillsByTurning ? SCREEN_FILL_STYLE : undefined)
       }
-      className={cn(fills && "flex size-full bg-black")}
+      className={cn(fills && "flex size-full bg-muted")}
     >
       <Panel
         className={cn(
           fills &&
-            "flex min-w-0 flex-1 flex-col rounded-none border-none bg-black p-0 sm:p-0",
+            "flex min-w-0 flex-1 flex-col rounded-none border-none bg-muted p-0 sm:p-0",
         )}
       >
         {!fills && (
@@ -140,18 +148,28 @@ export const SharingCameraCard = ({
           onPointerCancel={pinch.onPointerEnd}
           onPointerLeave={pinch.onPointerEnd}
           className={cn(
-            "relative touch-none overflow-hidden bg-black",
+            "relative touch-none overflow-hidden bg-muted",
             fills ? "min-h-0 flex-1" : "aspect-video rounded-xl",
           )}
         >
-          {/* The picture always fills its box with no black bands, like a camera app. The card is as wide as the Studio's screen, so there it shows exactly what the room sees. */}
+          {/* The picture always fills its box with no bands, like a camera app. The Studio is told the shape of this box and shows the same crop. */}
           <video
             ref={videoRef}
             autoPlay
             playsInline
             muted
-            className="absolute inset-0 size-full object-cover"
+            onLoadedData={() => setHasPicture(true)}
+            onEmptied={() => setHasPicture(false)}
+            className={cn(
+              "absolute inset-0 size-full object-cover",
+              !hasPicture && "opacity-0",
+            )}
           />
+          {!hasPicture && (
+            <div className="pointer-events-none absolute inset-0 grid place-items-center">
+              <Spinner size={24} aria-label="Starting the camera" />
+            </div>
+          )}
           {zoomRange && (
             <div
               className={cn(

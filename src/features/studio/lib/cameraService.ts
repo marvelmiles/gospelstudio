@@ -165,6 +165,7 @@ const publish = (
     stream: runtime.stream,
     deviceName: null,
     audioShared: false,
+    viewAspect: null,
   });
 
 const watchTracks = (sourceId: string, runtime: SourceRuntime): void => {

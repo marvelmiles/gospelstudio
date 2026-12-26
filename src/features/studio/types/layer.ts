@@ -125,7 +125,7 @@ export const CAMERA_FIT_REVISION = 3;
 export interface CameraLayer extends LayerBase {
   type: "camera";
   sourceId: string | null;
-  /** "cover" by default: the picture fills the screen, and the phone shows the camera operator the same crop. */
+  /** "cover" by default: the box is always filled. A shared camera shows exactly the view on its own screen, over a soft copy of itself where the shapes differ. */
   fit: MediaFit;
   fitRevision?: number;
   mirror: boolean;

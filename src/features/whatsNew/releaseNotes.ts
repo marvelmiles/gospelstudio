@@ -31,9 +31,14 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-23-15";
+export const RELEASE_ID = "2026-12-26-16";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    icon: SwitchCamera,
+    title: "The big screen matches the phone",
+    text: "The big screen now shows exactly what the phone sharing its camera shows, and follows it into full screen, upright or sideways. Where the shapes differ, a soft copy of the picture fills the sides, never black bands.",
+  },
   {
     icon: MousePointerClick,
     title: "Picked slides always show in the Preview",
@@ -52,7 +57,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     icon: SwitchCamera,
     title: "A clear view for the camera operator",
-    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back. The big screen fills its whole width and height with the camera, and the phone shows that exact same area, so the operator frames what the room sees.",
+    text: "On a phone or tablet sharing its camera, the zoom and other buttons over the picture now hide after a few seconds. Tap or point at the picture to bring them back.",
   },
   {
     icon: MousePointerClick,
