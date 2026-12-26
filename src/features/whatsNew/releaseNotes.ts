@@ -31,13 +31,13 @@ export interface ReleaseNote {
 }
 
 /* Change this when the notes change, so everyone sees the new list once. */
-export const RELEASE_ID = "2026-12-26-16";
+export const RELEASE_ID = "2026-12-26-17";
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     icon: SwitchCamera,
     title: "The big screen matches the phone",
-    text: "The big screen now shows exactly what the phone sharing its camera shows, and follows it into full screen, upright or sideways. Where the shapes differ, a soft copy of the picture fills the sides, never black bands.",
+    text: "The big screen now shows the same view as the phone sharing its camera. When the phone goes full screen, the camera covers the whole big screen. Hold the phone sideways so the room sees everything on it.",
   },
   {
     icon: MousePointerClick,

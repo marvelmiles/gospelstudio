@@ -19,25 +19,30 @@ describe("framing a shared camera", () => {
     expect(framing.hasBackdrop).toBe(false);
   });
 
-  it("shows an upright view whole, with its empty sides filled", () => {
-    const framing = frameCamera(0.5, WIDE, "cover");
+  it("fills the layer edge to edge while the device is in full screen", () => {
+    for (const aspect of [0.46, 2.15])
+      expect(frameCamera(aspect, WIDE, "cover")).toEqual({
+        boxStyle: { width: "100%", height: "100%" },
+        pictureFit: "cover",
+        hasBackdrop: false,
+      });
+  });
+
+  it("shows the sharing card's view whole in a layer of another shape", () => {
+    const framing = frameCamera(16 / 9, { width: 960, height: 1080 }, "cover");
+
+    expect(framing.boxStyle.aspectRatio).toBe(16 / 9);
+    expect(framing.hasBackdrop).toBe(true);
+  });
+
+  it("leaves the edges alone when the operator chose Fit", () => {
+    const framing = frameCamera(0.5, WIDE, "contain");
 
     expect(framing.boxStyle).toEqual({
       width: "min(100cqw, 50cqh)",
       aspectRatio: 0.5,
     });
-    expect(framing.pictureFit).toBe("cover");
-    expect(framing.hasBackdrop).toBe(true);
-  });
-
-  it("shows a view wider than the screen whole", () => {
-    expect(frameCamera(2, WIDE, "cover").boxStyle.width).toBe(
-      "min(100cqw, 200cqh)",
-    );
-  });
-
-  it("leaves the edges alone when the operator chose Fit", () => {
-    expect(frameCamera(0.5, WIDE, "contain").hasBackdrop).toBe(false);
+    expect(framing.hasBackdrop).toBe(false);
   });
 
   it("stretches the picture when the operator chose Stretch", () => {

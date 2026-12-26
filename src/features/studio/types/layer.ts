@@ -125,7 +125,7 @@ export const CAMERA_FIT_REVISION = 3;
 export interface CameraLayer extends LayerBase {
   type: "camera";
   sourceId: string | null;
-  /** "cover" by default: the box is always filled. A shared camera shows exactly the view on its own screen, over a soft copy of itself where the shapes differ. */
+  /** "cover" by default: the box is always filled. A shared camera shows the view on its own screen, and fills the box edge to edge while that device is in full screen. */
   fit: MediaFit;
   fitRevision?: number;
   mirror: boolean;
