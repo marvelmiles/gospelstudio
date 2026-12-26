@@ -25,8 +25,15 @@ export const compactSdp = (sdp: string): string => {
 };
 
 export const withVideoQualityHints = (sdp: string): string => {
-  return withStartBitrate(withVideoBandwidth(sdp));
+  return withStartBitrate(withVideoBandwidth(withFullHdLevel(sdp)));
 };
+
+const H264_LEVEL_3_1 = /(profile-level-id=[0-9a-f]{4})1f/gi;
+const LEVEL_4_2 = "2a";
+
+/* Browsers offer H.264 at level 3.1, which only covers 720p at 30 frames a second. Some phones, iPhones among them, hold their encoder to the level offered, so the Studio offers the one full HD needs. */
+const withFullHdLevel = (sdp: string): string =>
+  sdp.replace(H264_LEVEL_3_1, `$1${LEVEL_4_2}`);
 
 const VIDEO_ORIENTATION_EXTENSION = "urn:3gpp:video-orientation";
 

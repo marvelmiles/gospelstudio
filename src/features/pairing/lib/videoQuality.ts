@@ -27,10 +27,12 @@ const ASPECT_RATIO = 16 / 9;
 const LOW_END_MEMORY_GB = 2;
 const LOW_END_CORES = 4;
 
+/* Safari reports no memory and hides how many cores an iPhone really has, so only browsers that report memory are judged. */
 const isLowEndDevice = (): boolean => {
   const { deviceMemory } = navigator as Navigator & DeviceMemoryNavigator;
+  if (deviceMemory === undefined) return false;
   return (
-    (deviceMemory !== undefined && deviceMemory <= LOW_END_MEMORY_GB) ||
+    deviceMemory <= LOW_END_MEMORY_GB ||
     navigator.hardwareConcurrency < LOW_END_CORES
   );
 };
@@ -53,9 +55,9 @@ export const preferredVideoCapture = (): MediaTrackConstraints =>
   captureProfile(false);
 
 /* Full HD from a camera needs this much to keep skin, fabric and other fine detail from looking flat on a big screen. The video stays on the local network, and slower WiFi lowers it by itself. */
-export const MAX_VIDEO_BITRATE = 12_000_000;
+export const MAX_VIDEO_BITRATE = 20_000_000;
 
-export const START_VIDEO_BITRATE = 6_000_000;
+export const START_VIDEO_BITRATE = 10_000_000;
 
 export const MAX_VIDEO_FRAMERATE = 30;
 

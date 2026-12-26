@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withUprightVideo } from "./sdp";
+import { withUprightVideo, withVideoQualityHints } from "./sdp";
 
 const offer = [
   "v=0",
@@ -22,5 +22,20 @@ describe("upright video", () => {
   it("leaves an offer without the extension as it was", () => {
     const plain = "v=0\r\nm=video 9 UDP/TLS/RTP/SAVPF 96\r\n";
     expect(withUprightVideo(plain)).toBe(plain);
+  });
+});
+
+describe("video quality hints", () => {
+  it("offers the H.264 level that full HD needs, in the same profile", () => {
+    const hinted = withVideoQualityHints(
+      [
+        "m=video 9 UDP/TLS/RTP/SAVPF 102",
+        "a=rtpmap:102 H264/90000",
+        "a=fmtp:102 packetization-mode=1;profile-level-id=42e01f",
+      ].join("\r\n"),
+    );
+
+    expect(hinted).toContain("profile-level-id=42e02a");
+    expect(hinted).toContain("x-google-start-bitrate=");
   });
 });
