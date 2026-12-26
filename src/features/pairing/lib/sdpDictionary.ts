@@ -1,5 +1,4 @@
 import { strToU8 } from "fflate";
-import { MAX_VIDEO_BITRATE, START_VIDEO_BITRATE } from "./videoQuality";
 
 const SESSION_LINES = [
   "v=0",
@@ -102,10 +101,11 @@ const VIDEO_CODEC_LINES = [
   "a=fmtp:96 level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=64001f",
 ];
 
+/* Fixed text, not today's quality settings, so tuning those never changes the dictionary. */
 const QUALITY_HINT_LINES = [
-  `b=AS:${Math.round(MAX_VIDEO_BITRATE / 1000)}`,
-  `b=TIAS:${MAX_VIDEO_BITRATE}`,
-  `;x-google-start-bitrate=${Math.round(START_VIDEO_BITRATE / 1000)}`,
+  "b=AS:6000",
+  "b=TIAS:6000000",
+  ";x-google-start-bitrate=2500",
 ];
 
 /* Both devices must share this exact text to pair; changing it stops older versions connecting. */

@@ -18,11 +18,13 @@ import { cn } from "../../lib/utils";
 import { useAutoHideChrome } from "../../hooks/useAutoHideChrome";
 import { SCREEN_FILL_STYLE, useFullscreen } from "../../hooks/useFullscreen";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { StageButton } from "@/components/shared/StageButton";
 import { Panel, PanelTitle } from "@/components/shared/Panel";
 import type { FacingMode } from "../pairing/lib/cameras";
 import type { ZoomRange } from "../pairing/lib/cameraZoom";
+import { CAMERA_TOASTER_ID, useLandscapeHint } from "./hooks/useLandscapeHint";
 import { usePhoneOrientation } from "./hooks/usePhoneOrientation";
 import { lockLandscape, unlockOrientation } from "./lib/phoneOrientation";
 import { ZoomControl } from "./ZoomControl";
@@ -61,6 +63,9 @@ const overlayVisibility = (isVisible: boolean): string =>
       ? "pointer-events-auto opacity-100"
       : "pointer-events-none opacity-0",
   );
+
+/* Below the controls at the top of the picture. */
+const TOAST_OFFSET = { top: "6.5rem" };
 
 /* Full screen turns the page sideways where the phone allows it, since the Studio shows a wide picture. */
 const useLandscapeInFullscreen = (isFullscreen: boolean): void => {
@@ -107,6 +112,7 @@ export const SharingCameraCard = ({
   /* A phone turned sideways gives the whole screen to the picture, the way a camera app does. */
   const fills = isFullscreen || isLandscape;
   const fillsByTurning = isLandscape && !isFullscreen;
+  useLandscapeHint(isFullscreen);
   useLandscapeInFullscreen(isFullscreen);
   useStillPage(fillsByTurning);
   const chrome = useAutoHideChrome({
@@ -271,6 +277,12 @@ export const SharingCameraCard = ({
           </div>
         )}
       </Panel>
+      <Toaster
+        id={CAMERA_TOASTER_ID}
+        position="top-center"
+        offset={TOAST_OFFSET}
+        mobileOffset={TOAST_OFFSET}
+      />
     </div>
   );
 };

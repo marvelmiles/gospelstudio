@@ -52,9 +52,10 @@ export const videoCapture = (): MediaTrackConstraints => captureProfile(true);
 export const preferredVideoCapture = (): MediaTrackConstraints =>
   captureProfile(false);
 
-export const MAX_VIDEO_BITRATE = 6_000_000;
+/* Full HD from a camera needs this much to keep skin, fabric and other fine detail from looking flat on a big screen. The video stays on the local network, and slower WiFi lowers it by itself. */
+export const MAX_VIDEO_BITRATE = 12_000_000;
 
-export const START_VIDEO_BITRATE = 2_500_000;
+export const START_VIDEO_BITRATE = 6_000_000;
 
 export const MAX_VIDEO_FRAMERATE = 30;
 
