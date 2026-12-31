@@ -60,6 +60,24 @@ describe("bible search groups", () => {
     expect(chapterNames(groups.chapters)).toEqual(["John 3", "1 John 3"]);
   });
 
+  it.each(["john 3 16", "John 3  16", "john 3.16"])(
+    "reads %s the same as john 3:16",
+    (query) => {
+      expect(referenceGroups(query)).toEqual(referenceGroups("john 3:16"));
+    },
+  );
+
+  it.each(["1 john 3 16-18", "1 john 3 16 18"])(
+    "reads the numbered book and verse range in %s",
+    (query) => {
+      expect(referenceGroups(query)).toEqual(referenceGroups("1 John 3:16-18"));
+    },
+  );
+
+  it("finds no passage for a verse the chapter does not have", () => {
+    expect(referenceGroups("john 3 99").passage).toBeNull();
+  });
+
   it("offers other books a short name could mean", () => {
     const groups = referenceGroups("jn 3:16");
 

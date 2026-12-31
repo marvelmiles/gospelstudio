@@ -21,7 +21,8 @@ const NO_GROUPS: ReferenceGroups = {
   books: [],
 };
 
-const CHAPTER_AND_VERSES = /\s*\d+\s*(?:[:.]\s*\d*\s*(?:[-–—]\s*\d*)?)?\s*$/;
+const CHAPTER_AND_VERSES =
+  /\s*\d+(?:(?:\s*[:.]\s*\d*|\s+\d+)(?:\s*[-–—]\s*\d*|\s+\d+)?)?\s*$/;
 
 const normalize = (text: string): string =>
   text.toLowerCase().replace(/[\s.]+/g, "");

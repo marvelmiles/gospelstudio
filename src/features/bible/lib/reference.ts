@@ -47,7 +47,7 @@ export const parseReference = (input: string): ParsedReference | null => {
   const match = input
     .trim()
     .match(
-      /^(\d?\s*[a-zA-Z][a-zA-Z\s.]*?)\s*(?:(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–—]\s*(\d+))?)?)?$/,
+      /^(\d?\s*[a-zA-Z][a-zA-Z\s.]*?)\s*(?:(\d+)(?:(?:\s*[:.]\s*|\s+)(\d+)(?:(?:\s*[-–—]\s*|\s+)(\d+))?)?)?$/,
     );
   if (!match) return null;
 
