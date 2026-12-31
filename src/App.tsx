@@ -36,6 +36,7 @@ import { SyncResumeDialog } from "./features/sync/components/SyncResumeDialog";
 import { useRealtimeLifecycle } from "./features/realtime/useRealtimeLifecycle";
 import { useSyncLifecycle } from "./features/sync/useSyncLifecycle";
 import { useBillingLifecycle } from "./features/billing/useBillingLifecycle";
+import { useServerWake } from "./features/serverWake/useServerWake";
 import { PricingPage } from "./features/billing/pages/PricingPage";
 import { HelpPage } from "./features/about/HelpPage";
 import routes, { isSelfScrollingRoute } from "./routes";
@@ -164,6 +165,7 @@ const App = () => {
   useActivityReporting();
   useBillingLifecycle();
   useAppWork();
+  useServerWake();
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">

@@ -332,6 +332,12 @@ For local development, clone the relay server next to this project, run `pnpm in
 
 Accounts work the same way. Deploy the API as its README describes, add this app's addresses to its `ALLOWED_ORIGINS`, set `VITE_API_URL` for every deploy context and redeploy. The build log warns when `VITE_API_URL` is missing. Locally, run the API on a free port (for example `PORT=8081`) with MongoDB, and set `VITE_API_URL=http://localhost:8081`.
 
+### Free servers on Render
+
+Render puts a free server to sleep after 15 minutes without a request, and waking it takes about a minute. While at least one person has the app open, on any page, `src/features/serverWake` sends a small request to the `/healthz` of both the API and the relay server every 10 minutes, so both stay awake for everyone. When nobody has the app open, they go to sleep. It runs only in production builds.
+
+Render gives each workspace 750 free hours a month, shared by all its free servers, and stops every one of them until the next month when those run out. With both servers awake that is about 12 hours a day, so an app left open day and night uses the hours up in about 16 days. Close the app when it is not needed, and check the hours left in the Render dashboard.
+
 ### Shared contracts
 
 The request and response shapes this app shares with its servers live in `src/contracts`. From the relay server: the live relay API and its close codes, the FLV format, the stream address rules, the analytics event catalog, and the report periods and types. From the API: the account, sign-in and sync schemas and the error codes. Each server owns its files and this project keeps an exact copy, so it builds and deploys on its own. After changing a contract, run `pnpm contracts:sync` here (it looks for `../gospelstudio-relay-server` and `../gospelstudio-api`, or the folders in `RELAY_SERVER_DIR` and `API_SERVER_DIR`). `pnpm contracts:check` fails when the copies differ. Never edit `src/contracts` in this project directly.
