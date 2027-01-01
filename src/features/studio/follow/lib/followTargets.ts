@@ -73,6 +73,26 @@ export const activeFollowTarget = (
   );
 };
 
+interface SlideKeysChoice extends TargetChoice {
+  /** The item whose slides the sidebar lists. */
+  listedLayerId: string | null;
+}
+
+/* The passage or manuscript the slide keys move. An open list of slides always answers them, whatever is clicked on the Preview. Otherwise it is the selected item, and one of another kind keeps the keys for itself. With nothing selected, it is the one the follow bar shows. */
+export const slideKeysTarget = (
+  layers: Layer[],
+  { selectedLayerId, listedLayerId, chosenLayerId }: SlideKeysChoice,
+): DeckLayer | undefined => {
+  const listed = layers.find((layer) => layer.id === listedLayerId);
+  if (listed && isDeckLayer(listed)) return listed;
+  const selected = layers.find((layer) => layer.id === selectedLayerId);
+  if (selected) return isDeckLayer(selected) ? selected : undefined;
+  return activeFollowTarget(layers, followTargets(layers), {
+    selectedLayerId: null,
+    chosenLayerId,
+  })?.layer;
+};
+
 export const nextFollowTarget = (
   targets: FollowTarget[],
   current: FollowTarget,

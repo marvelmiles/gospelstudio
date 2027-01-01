@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 
 interface HintButtonProps {
-  keyName: string;
+  /** Left out when no key does what the button does. */
+  keyName?: string;
   title: string;
   onClick: () => void;
   disabled?: boolean;
@@ -25,7 +26,9 @@ export const HintButton = ({
     className={cn("h-7 gap-1.5 px-1.5 text-[12px]", className)}
     {...props}
   >
-    <Kbd className="@max-lg/follow:hidden touch:hidden">{keyName}</Kbd>
+    {keyName && (
+      <Kbd className="@max-lg/follow:hidden touch:hidden">{keyName}</Kbd>
+    )}
     {children}
   </Button>
 );

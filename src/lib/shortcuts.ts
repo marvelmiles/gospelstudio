@@ -93,7 +93,7 @@ const tagShortcuts: Shortcut[] = FIXED_TAG_SHORTCUTS.map((tag) => ({
 
 export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
   title: "Studio",
-  note: "Available on the Studio page. The keys that change something act on the item selected on the preview or in the list called In this scene.",
+  note: "Available on the Studio page. The keys that change something act on the item selected on the preview or in the list called In this scene. Changing slides with left, right, Page Up, Page Down and Ctrl can be turned off in Studio settings, under Slide keys.",
   shortcuts: [
     {
       keys: ["A - Z", "1 - 9"],
@@ -113,7 +113,7 @@ export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
     },
     {
       keys: ["Page Dn"],
-      description: "Next verse, slide or part. Live too when it is on screen",
+      description: "Next verse, slide or part in the Preview. GO LIVE sends it",
     },
     { keys: ["Page Up"], description: "Previous verse, slide or part" },
     { keys: ["Ctrl", "+", "Z"], description: "Undo" },
@@ -121,7 +121,16 @@ export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
     { keys: ["Ctrl", "+", "S"], description: "Save now" },
     { keys: ["Ctrl", "+", "D"], description: "Duplicate the selected item" },
     { keys: ["Delete"], description: "Delete the selected item" },
-    { keys: ["arrows"], description: "Nudge the selected item" },
+    {
+      keys: ["left", "right"],
+      description:
+        "Previous or next slide of the scene's passage or manuscript in the Preview. GO LIVE sends it",
+    },
+    {
+      keys: ["arrows"],
+      description:
+        "Nudge the selected item. Left and right change slides instead on a passage or manuscript",
+    },
     { keys: ["Shift", "+", "arrows"], description: "Nudge it further" },
     {
       keys: ["Alt"],
@@ -133,7 +142,7 @@ export const STUDIO_SHORTCUT_GROUP: ShortcutGroup = {
     {
       keys: ["Ctrl", "hold", "3", "then release Ctrl"],
       description:
-        "Jump to slide or verse 3 of the selected item, or of the one whose slides are listed. Live too when it is on screen",
+        "Jump to slide or verse 3 of the scene's passage or manuscript in the Preview. GO LIVE sends it",
     },
     {
       keys: ["Ctrl", "+", "C"],

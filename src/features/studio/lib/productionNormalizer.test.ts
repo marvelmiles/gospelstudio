@@ -160,6 +160,17 @@ describe("stored productions", () => {
     expect(normalized.settings.syncWordFixes).toBe(true);
   });
 
+  it("turns the slide keys on in productions saved before that setting", () => {
+    const production = createProduction("Sunday");
+    const { slideKeys: _choice, ...olderSettings } = production.settings;
+    const normalized = normalizeProduction({
+      ...production,
+      settings: olderSettings as ProductionSettings,
+    });
+
+    expect(normalized.settings.slideKeys).toBe(true);
+  });
+
   it("drops layer types the studio no longer has", () => {
     const layers = normalizeLayers([
       storedAs({ ...createLayer("text"), type: "lyrics" }),

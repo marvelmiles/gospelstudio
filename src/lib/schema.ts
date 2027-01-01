@@ -338,6 +338,7 @@ const productionSettingsSchema = z
     autoUpdateScene: z.boolean(),
     breakdownText: z.boolean(),
     syncWordFixes: z.boolean(),
+    slideKeys: z.boolean(),
   })
   .partial()
   .catch({});

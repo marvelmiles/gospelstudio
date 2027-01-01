@@ -26,6 +26,10 @@ export const useEditorStore = create<EditorStoreState>()(() => ({
   sidebarRevealRequest: 0,
 }));
 
+/* A list of slides stays open while items on the Preview are clicked. Only its back arrow, or opening something else, closes it. */
+const viewAfterSelecting = (view: SidebarView): SidebarView =>
+  view === "slides" ? view : "items";
+
 const NO_GUIDES: Guide[] = [];
 
 export const selectLayer = (layerId: string | null): void =>
@@ -35,7 +39,7 @@ export const selectLayer = (layerId: string | null): void =>
       : layerId
         ? {
             selectedLayerId: layerId,
-            sidebarView: "items",
+            sidebarView: viewAfterSelecting(state.sidebarView),
             textEditLayerId: state.textEditLayerId === layerId ? layerId : null,
           }
         : { selectedLayerId: null, textEditLayerId: null },
@@ -56,6 +60,10 @@ export const showItemSlides = (layerId: string): void =>
     textEditLayerId: null,
     sidebarRevealRequest: state.sidebarRevealRequest + 1,
   }));
+
+/* Leaves the selection alone, so the sidebar goes on to the selected item or the list of items. */
+export const hideItemSlides = (): void =>
+  useEditorStore.setState({ sidebarView: "items" });
 
 /* Selects the item and makes its frame on the Preview a place to type in. */
 export const startTextEdit = (layerId: string): void =>

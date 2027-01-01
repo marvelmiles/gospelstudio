@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, type RefObject } from "react";
 import { targetOwnsKey } from "../../../lib/mediaKeys";
 import { PAGE_STEPS } from "../hooks/useStudioShortcuts";
+import { isTypedElsewhere } from "../lib/keyOwners";
 import { previewSceneOf } from "../lib/productionFactory";
 import { useEditorStore } from "../store/editorStore";
 import { useProductionStore } from "../store/productionStore";
@@ -9,19 +10,6 @@ import type { StepDirection } from "./lib/passageSteps";
 
 /* Zero resets the zoom, and no verse or slide starts with it. */
 const STARTS_SEARCH = /^[\p{L}1-9]$/u;
-
-const OWNS_TYPING = [
-  '[role="dialog"]',
-  '[role="alertdialog"]',
-  '[role="menu"]',
-  '[role="listbox"]',
-  '[role="combobox"]',
-  '[role="region"]',
-].join(", ");
-
-const isTypedElsewhere = (event: KeyboardEvent): boolean =>
-  event.target instanceof HTMLElement &&
-  Boolean(event.target.closest(OWNS_TYPING));
 
 const isTextItemSelected = (): boolean => {
   const { selectedLayerId } = useEditorStore.getState();
@@ -53,6 +41,8 @@ export const useFollowKeys = ({
 
     const direction = PAGE_STEPS[event.key];
     if (direction) {
+      const { production } = useProductionStore.getState();
+      if (!production?.settings.slideKeys) return;
       if (useFollowStore.getState().query || isTextItemSelected()) return;
       event.preventDefault();
       onStep(direction);

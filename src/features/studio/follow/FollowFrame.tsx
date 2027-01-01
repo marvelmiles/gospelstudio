@@ -42,7 +42,8 @@ interface FollowFrameProps extends FollowBarProps {
   reading: string;
   canSubmit: boolean;
   onSubmit: () => void | Promise<void>;
-  onStep: (direction: StepDirection) => void;
+  /** Page Up and Page Down. They only change the Preview, so GO LIVE sends the result. */
+  onKeyStep: (direction: StepDirection) => void;
   /** Moves between the matches. Left out when there is nothing to move through. */
   onChoose?: (direction: StepDirection) => void;
   options?: ReactNode;
@@ -60,14 +61,14 @@ export const FollowFrame = ({
   reading,
   canSubmit,
   onSubmit,
-  onStep,
+  onKeyStep,
   onChoose,
   options,
   children,
 }: FollowFrameProps) => {
   const query = useFollowStore((state) => state.query);
   const isSearching = query !== "";
-  useFollowKeys({ inputRef, onStep });
+  useFollowKeys({ inputRef, onStep: onKeyStep });
 
   useEffect(() => {
     if (claimFollowFocus()) inputRef.current?.focus({ preventScroll: true });

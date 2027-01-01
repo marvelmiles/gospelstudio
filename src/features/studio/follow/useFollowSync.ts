@@ -12,7 +12,6 @@ export interface FollowSync {
   isInStep: boolean;
   /** The slide the Live screen shows while it is in step, so the tray can mark it apart from the Preview's. */
   liveSlideIndex: number | null;
-  step: (patch: DeckPatch) => void;
   submit: (patch: DeckPatch) => void;
 }
 
@@ -25,18 +24,13 @@ export const useFollowSync = (layer: DeckLayer): FollowSync => {
       ? liveLayer.slideIndex
       : null;
 
-  const change = (patch: DeckPatch, isLive: boolean) =>
-    isLive
-      ? changeDeckLive(layer.id, patch)
-      : changeDeckInPreview(layer.id, patch);
-
   return {
     isOnAir,
     isInStep,
     liveSlideIndex,
-    step: (patch) => change(patch, isInStep),
     submit: (patch) => {
-      change(patch, isOnAir);
+      if (isOnAir) changeDeckLive(layer.id, patch);
+      else changeDeckInPreview(layer.id, patch);
       endFollowSearch();
     },
   };

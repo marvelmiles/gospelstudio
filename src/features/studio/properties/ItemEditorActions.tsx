@@ -1,12 +1,23 @@
-import { PictureInPicture2, SquarePen, Type } from "lucide-react";
+import {
+  GalleryVerticalEnd,
+  PictureInPicture2,
+  SquarePen,
+  Type,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Layer } from "../types/layer";
 import { isDeckLayer } from "../lib/deckContent";
-import { hasEditableText, hasItemEditor, hasItemPip } from "../lib/itemEditing";
+import {
+  SHOW_SLIDES_TITLE,
+  hasEditableText,
+  hasItemEditor,
+  hasItemPip,
+  hasSlideList,
+} from "../lib/itemEditing";
 import { useItemOpeners } from "../hooks/useItemOpeners";
 
 export const ItemEditorActions = ({ layer }: { layer: Layer }) => {
-  const { openEditor, openPip, editText } = useItemOpeners();
+  const { openEditor, openPip, openSlides, editText } = useItemOpeners();
   if (!hasItemEditor(layer)) return null;
 
   return (
@@ -40,6 +51,17 @@ export const ItemEditorActions = ({ layer }: { layer: Layer }) => {
         >
           <PictureInPicture2 />
           Open PiP
+        </Button>
+      )}
+      {hasSlideList(layer) && (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => openSlides(layer.id)}
+          title={SHOW_SLIDES_TITLE}
+        >
+          <GalleryVerticalEnd />
+          Show slides
         </Button>
       )}
     </div>

@@ -113,9 +113,9 @@ export const ManuscriptFollow = ({
     if (picked) sync.submit(picked);
   };
 
-  const step = (direction: StepDirection) => {
+  const step = (direction: StepDirection, isLive: boolean) => {
     const page = pages[pageIndex + direction];
-    if (page) showDeckPage(layer, page, sync.isInStep);
+    if (page) showDeckPage(layer, page, isLive);
   };
 
   return (
@@ -133,7 +133,7 @@ export const ManuscriptFollow = ({
         .join(", ")}
       canSubmit={draft !== null}
       onSubmit={submit}
-      onStep={step}
+      onKeyStep={(direction) => step(direction, false)}
       onChoose={
         count > 1
           ? (direction) =>
@@ -156,7 +156,7 @@ export const ManuscriptFollow = ({
           slideIndex={currentSlide}
           liveSlideIndex={sync.liveSlideIndex}
           isLive={sync.isInStep}
-          onStep={step}
+          onStep={(direction) => step(direction, sync.isInStep)}
           onShowSlide={(slideIndex) =>
             prepareDeckPage(layer, { slideIndex, part: 0 })
           }

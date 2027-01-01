@@ -56,6 +56,17 @@ export const StudioSettingsDialog = ({ onClose }: { onClose: () => void }) => {
       </PropertySection>
 
       <PropertySection
+        title="Slide keys"
+        info="They change the slide in the Preview, and GO LIVE sends it to the Live screen. They move the passage or manuscript whose slides are listed, then the selected one, then the one in the bar under the Preview. Up, down and Shift with an arrow still nudge the selected item. With this off, the arrows, Page Up, Page Down and the Ctrl shortcuts leave slides, passages and manuscripts alone."
+      >
+        <SwitchField
+          label="Change slides with the left and right arrows and shortcuts like Ctrl+3 and Ctrl+C"
+          checked={settings.slideKeys}
+          onChange={(slideKeys) => updateSettings({ slideKeys })}
+        />
+      </PropertySection>
+
+      <PropertySection
         title="Long text"
         info="Words are sized to fill their box. When they don't all fit, or you zoom in, the rest moves to another slide that you reach with Next. With this off, everything stays on one slide and words that don't fit are cut off."
       >

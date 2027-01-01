@@ -14,14 +14,14 @@ export const StudioSidebar = () => {
   const slidesLayerId = useEditorStore((state) => state.slidesLayerId);
   if (!scene) return null;
 
-  const layer = scene.layers.find((entry) => entry.id === selectedLayerId);
-  if (layer) return <LayerProperties key={layer.id} layer={layer} />;
-  if (view === "add") return <ElementsPanel />;
-  if (view === "scene") return <SceneProperties scene={scene} />;
   const slidesLayer =
     view === "slides" &&
     scene.layers.find((entry) => entry.id === slidesLayerId);
   if (slidesLayer && isDeckLayer(slidesLayer))
     return <ItemSlidesPanel key={slidesLayer.id} layer={slidesLayer} />;
+  const layer = scene.layers.find((entry) => entry.id === selectedLayerId);
+  if (layer) return <LayerProperties key={layer.id} layer={layer} />;
+  if (view === "add") return <ElementsPanel />;
+  if (view === "scene") return <SceneProperties scene={scene} />;
   return <LayersPanel />;
 };

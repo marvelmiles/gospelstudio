@@ -6,6 +6,7 @@ interface SidebarPaneProps {
   title: string;
   icon?: LucideIcon;
   onBack?: () => void;
+  backTitle?: string;
   actions?: ReactNode;
   toolbar?: ReactNode;
   children: ReactNode;
@@ -15,6 +16,7 @@ export const SidebarPane = ({
   title,
   icon: Icon,
   onBack,
+  backTitle = "Back to the list",
   actions,
   toolbar,
   children,
@@ -24,7 +26,7 @@ export const SidebarPane = ({
       {onBack && (
         <IconButton
           icon={ArrowLeft}
-          title="Back to the list"
+          title={backTitle}
           size="sm"
           onClick={onBack}
           className="-ml-1"

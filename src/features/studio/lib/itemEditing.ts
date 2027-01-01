@@ -17,7 +17,7 @@ export const hasItemEditor = (layer: Layer): boolean =>
 export const hasItemPip = (layer: Layer): boolean =>
   (isDeckLayer(layer) || layer.type === "video") && hasItemEditor(layer);
 
-const hasSlideList = (layer: Layer): boolean =>
+export const hasSlideList = (layer: Layer): boolean =>
   isDeckLayer(layer) && hasContent(layer);
 
 /* Text, passages and manuscripts: the items whose words can be changed from Studio. */
@@ -31,7 +31,7 @@ export interface ItemOpeners {
   editText: (layerId: string) => void;
 }
 
-const SHOW_SLIDES_TITLE =
+export const SHOW_SLIDES_TITLE =
   "List its slides in the sidebar, with their Ctrl shortcuts, to show any of them without opening the editor";
 const EDIT_TEXT_TITLE =
   "Type straight into its frame on the Preview. Select words for bold, colour, size, spacing and more";

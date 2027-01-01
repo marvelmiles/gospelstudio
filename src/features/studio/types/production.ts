@@ -9,6 +9,8 @@ export interface ProductionSettings {
   breakdownText: boolean;
   /* Words fixed in a passage or manuscript on the Preview also change in the one in the library. */
   syncWordFixes: boolean;
+  /* The left and right arrows and the Ctrl shortcuts move the slides of the passage or manuscript in the scene. */
+  slideKeys: boolean;
 }
 
 export interface ProgramSnapshot {

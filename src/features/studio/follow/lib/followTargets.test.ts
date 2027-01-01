@@ -4,6 +4,7 @@ import {
   activeFollowTarget,
   followTargets,
   nextFollowTarget,
+  slideKeysTarget,
 } from "./followTargets";
 
 const NOTHING_CHOSEN = { selectedLayerId: null, chosenLayerId: null };
@@ -82,5 +83,52 @@ describe("what the follow bar can change", () => {
     const next = active && nextFollowTarget(targets, active);
     expect(next?.layer.id).toBe(sermon.id);
     expect(next && nextFollowTarget(targets, next).layer.id).toBe(verse.id);
+  });
+});
+
+describe("the item the slide keys move", () => {
+  const camera = createLayer("camera");
+  const sermon = createLayer("manuscript", { name: "Sermon" });
+  const verse = createLayer("bible", { name: "John 3:16" });
+  const layers = [camera, sermon, verse];
+  const targetId = (
+    choice: Partial<Parameters<typeof slideKeysTarget>[1]>,
+    among = layers,
+  ) =>
+    slideKeysTarget(among, {
+      ...NOTHING_CHOSEN,
+      listedLayerId: null,
+      ...choice,
+    })?.id;
+
+  it("is the one whose slides are listed, whatever is selected", () => {
+    for (const selectedLayerId of [null, camera.id, verse.id])
+      expect(targetId({ selectedLayerId, listedLayerId: sermon.id })).toBe(
+        sermon.id,
+      );
+  });
+
+  it("is the selected passage or manuscript", () => {
+    expect(
+      targetId({ selectedLayerId: sermon.id, chosenLayerId: verse.id }),
+    ).toBe(sermon.id);
+  });
+
+  it("is nothing while another kind of item is selected", () => {
+    expect(targetId({ selectedLayerId: camera.id })).toBeUndefined();
+  });
+
+  it("is the followed item with nothing selected", () => {
+    expect(targetId({ chosenLayerId: sermon.id })).toBe(sermon.id);
+    expect(targetId({})).toBe(verse.id);
+  });
+
+  it("ignores a selection left over from another scene", () => {
+    expect(targetId({ selectedLayerId: "gone" })).toBe(verse.id);
+  });
+
+  it("is nothing in a scene without a visible passage or manuscript", () => {
+    expect(targetId({}, [camera])).toBeUndefined();
+    expect(targetId({}, [{ ...sermon, visible: false }])).toBeUndefined();
   });
 });

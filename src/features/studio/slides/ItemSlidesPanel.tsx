@@ -12,7 +12,8 @@ import { slideShortcuts } from "../lib/slideJumps";
 import { clampIndex } from "../lib/slidePosition";
 import { useDeckLook } from "../hooks/useContentLook";
 import { useItemOpeners } from "../hooks/useItemOpeners";
-import { showSidebarView } from "../store/editorStore";
+import { hideItemSlides } from "../store/editorStore";
+import { useProductionStore } from "../store/productionStore";
 import { showDeckPage } from "../follow/followActions";
 import { useFollowSync } from "../follow/useFollowSync";
 import { SidebarPane } from "../sidebar/SidebarPane";
@@ -23,6 +24,9 @@ export const ItemSlidesPanel = ({ layer }: { layer: DeckLayer }) => {
   const { doc, theme } = useDeckLook(layer);
   const { openEditor } = useItemOpeners();
   const { isInStep, liveSlideIndex } = useFollowSync(layer);
+  const hasSlideKeys = useProductionStore(
+    (state) => state.production?.settings.slideKeys ?? true,
+  );
   const slides = doc?.slides ?? [];
   const current = clampIndex(layer.slideIndex, slides.length);
   const liveSlide =
@@ -32,7 +36,8 @@ export const ItemSlidesPanel = ({ layer }: { layer: DeckLayer }) => {
     <SidebarPane
       title={layer.name}
       icon={LAYER_ICONS[layer.type]}
-      onBack={() => showSidebarView("items")}
+      onBack={hideItemSlides}
+      backTitle="Hide the slides"
       actions={
         doc && (
           <IconButton
@@ -47,8 +52,9 @@ export const ItemSlidesPanel = ({ layer }: { layer: DeckLayer }) => {
         <p className="m-0 text-[12px] leading-snug text-subtle-foreground">
           {isInStep
             ? "Click a slide to show it on the live screen too."
-            : "Click a slide to show it in the preview."}{" "}
-          Hold Ctrl and type a number to jump.
+            : "Click a slide to show it in the preview."}
+          {hasSlideKeys &&
+            " The left and right arrows step through the preview. Hold Ctrl and type a number to jump."}
         </p>
       }
     >
@@ -59,6 +65,7 @@ export const ItemSlidesPanel = ({ layer }: { layer: DeckLayer }) => {
           slides={slides}
           current={current}
           liveSlide={liveSlide}
+          hasSlideKeys={hasSlideKeys}
           onShow={(slideIndex) =>
             showDeckPage(layer, { slideIndex, part: 0 }, isInStep)
           }
@@ -79,6 +86,8 @@ interface SlideRowsProps {
   current: number;
   /** The slide on the live screen, while it shows the same passage or manuscript. */
   liveSlide: number | null;
+  /** The Ctrl shortcuts are on, so each slide shows its own. */
+  hasSlideKeys: boolean;
   onShow: (slideIndex: number) => void;
 }
 
@@ -88,6 +97,7 @@ const SlideRows = ({
   slides,
   current,
   liveSlide,
+  hasSlideKeys,
   onShow,
 }: SlideRowsProps) => {
   const bgMap = useBgMap();
@@ -130,7 +140,11 @@ const SlideRows = ({
                 theme={theme}
                 bgMap={bgMap}
                 selected={tone !== null}
-                badges={slideBadges(shortcuts.get(index), isPassage)}
+                badges={
+                  hasSlideKeys
+                    ? slideBadges(shortcuts.get(index), isPassage)
+                    : []
+                }
                 status={
                   tone && (
                     <span

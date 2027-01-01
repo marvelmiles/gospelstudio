@@ -18,6 +18,7 @@ import { libraryPassageOf, passagePatch } from "../lib/deckContent";
 import type { BibleLayer } from "../types/layer";
 import {
   changeDeckInPreview,
+  changeDeckLive,
   prepareDeck,
   prepareDeckPage,
   showDeckPage,
@@ -133,14 +134,16 @@ export const PassageFollow = ({ layer, ...frame }: PassageFollowProps) => {
     sync.submit(isReady && draft ? draft : patchOf(picked));
   };
 
-  const step = async (direction: StepDirection) => {
+  const step = async (direction: StepDirection, isLive: boolean) => {
     const page = pages[pageIndex + direction];
-    if (page) return showDeckPage(layer, page, sync.isInStep);
+    if (page) return showDeckPage(layer, page, isLive);
     if (!range) return;
     const beside = await readVerseBeside(version, range, direction).catch(
       reportFailure,
     );
-    if (beside) sync.step(patchOf(beside));
+    if (!beside) return;
+    if (isLive) changeDeckLive(layer.id, patchOf(beside));
+    else changeDeckInPreview(layer.id, patchOf(beside));
   };
 
   const changeVersion = async (next: BibleVersionId) => {
@@ -179,7 +182,7 @@ export const PassageFollow = ({ layer, ...frame }: PassageFollowProps) => {
       }
       canSubmit={Boolean(target ?? selection)}
       onSubmit={submit}
-      onStep={(direction) => void step(direction)}
+      onKeyStep={(direction) => void step(direction, false)}
       onChoose={
         !target && matchCount > 1
           ? (direction) =>
@@ -220,7 +223,7 @@ export const PassageFollow = ({ layer, ...frame }: PassageFollowProps) => {
           version={version}
           isLive={sync.isInStep}
           liveSlideIndex={sync.liveSlideIndex}
-          onStep={(direction) => void step(direction)}
+          onStep={(direction) => void step(direction, sync.isInStep)}
           onShowSlide={(slideIndex) =>
             prepareDeckPage(layer, { slideIndex, part: 0 })
           }

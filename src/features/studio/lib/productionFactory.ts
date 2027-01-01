@@ -25,6 +25,7 @@ export const defaultProductionSettings = (): ProductionSettings => ({
   autoUpdateScene: true,
   breakdownText: true,
   syncWordFixes: true,
+  slideKeys: true,
 });
 
 export const createScene = (
